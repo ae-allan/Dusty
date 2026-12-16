@@ -2,6 +2,8 @@
   "use strict";
 
   const STORAGE_KEY = "iron_and_fuel_state_v1";
+  const SYNC_STORAGE_KEY = "iron_and_fuel_sync_v1";
+  const SYNC_GIST_FILENAME = "iron-and-fuel-sync.json";
   const {
     STARTER_WEIGHTS_KG,
     GOAL_WEIGHTS_KG,
@@ -36,10 +38,16 @@
     dislikedTitles: [],
     mealFilter: "all",
     recipeFilter: "all",
-    recipeSearch: ""
+    recipeSearch: "",
+    updatedAt: ""
   };
 
   let state = loadState();
+  let syncConfig = loadSyncConfig();
+  let syncUiState = { status: syncConfig.token ? "connected" : "idle", errorMsg: "" };
+  let syncPushTimer = null;
+  let syncInFlight = false;
+  let lastPullCheckMs = 0;
   let draftSets = {}; // keyed by `${day}:${exId}` -> [{ weight, reps, done }]
   let draftMeta = {}; // keyed by `${day}` -> { warmupDone: [], conditioningDone: false }
   let timerState = {
@@ -60,38 +68,68 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredCloneCompat(DEFAULT_STATE);
-      const parsed = JSON.parse(raw);
-      const validDay = (d) => (d === "A" || d === "B" ? d : "A");
-      const needsV2TargetGoals = (parsed.targetsVersion || 1) < 2;
-      return {
-        ...structuredCloneCompat(DEFAULT_STATE),
-        ...parsed,
-        targetsVersion: 2,
-        activeDay: validDay(parsed.activeDay),
-        nextDay: validDay(parsed.nextDay),
-        weights: { ...STARTER_WEIGHTS_KG, ...(parsed.weights || {}) },
-        goalWeights: needsV2TargetGoals ? { ...GOAL_WEIGHTS_KG } : { ...GOAL_WEIGHTS_KG, ...(parsed.goalWeights || {}) },
-        accessoryWeights: { ...ACCESSORY_WEIGHTS_KG, ...(parsed.accessoryWeights || {}) },
-        history: Array.isArray(parsed.history) ? parsed.history : [],
-        shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
-        dustyWalks: Array.isArray(parsed.dustyWalks) ? parsed.dustyWalks : [],
-        reformerSessions: Array.isArray(parsed.reformerSessions) ? parsed.reformerSessions : [],
-        favoriteRecipes: Array.isArray(parsed.favoriteRecipes) ? parsed.favoriteRecipes : [],
-        savedFavoriteObjects: parsed.savedFavoriteObjects && typeof parsed.savedFavoriteObjects === "object" ? parsed.savedFavoriteObjects : {},
-        dislikedRecipes: Array.isArray(parsed.dislikedRecipes) ? parsed.dislikedRecipes : [],
-        dislikedTitles: Array.isArray(parsed.dislikedTitles) ? parsed.dislikedTitles : []
-      };
+      return sanitizeMergedState(JSON.parse(raw));
     } catch {
       return structuredCloneCompat(DEFAULT_STATE);
     }
+  }
+
+  function loadSyncConfig() {
+    try {
+      const raw = localStorage.getItem(SYNC_STORAGE_KEY);
+      if (!raw) return { token: "", gistId: "", lastSyncedAt: "" };
+      const parsed = JSON.parse(raw);
+      return {
+        token: typeof parsed.token === "string" ? parsed.token.trim() : "",
+        gistId: typeof parsed.gistId === "string" ? parsed.gistId.trim() : "",
+        lastSyncedAt: typeof parsed.lastSyncedAt === "string" ? parsed.lastSyncedAt : ""
+      };
+    } catch {
+      return { token: "", gistId: "", lastSyncedAt: "" };
+    }
+  }
+
+  function saveSyncConfig() {
+    localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(syncConfig));
+  }
+
+  function sanitizeMergedState(parsed) {
+    const validDay = (d) => (d === "A" || d === "B" ? d : "A");
+    const needsV2TargetGoals = (parsed.targetsVersion || 1) < 2;
+    return {
+      ...structuredCloneCompat(DEFAULT_STATE),
+      ...parsed,
+      targetsVersion: 2,
+      activeDay: validDay(parsed.activeDay),
+      nextDay: validDay(parsed.nextDay),
+      weights: { ...STARTER_WEIGHTS_KG, ...(parsed.weights || {}) },
+      goalWeights: needsV2TargetGoals ? { ...GOAL_WEIGHTS_KG } : { ...GOAL_WEIGHTS_KG, ...(parsed.goalWeights || {}) },
+      accessoryWeights: { ...ACCESSORY_WEIGHTS_KG, ...(parsed.accessoryWeights || {}) },
+      history: Array.isArray(parsed.history) ? parsed.history : [],
+      shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
+      dustyWalks: Array.isArray(parsed.dustyWalks) ? parsed.dustyWalks : [],
+      reformerSessions: Array.isArray(parsed.reformerSessions) ? parsed.reformerSessions : [],
+      favoriteRecipes: Array.isArray(parsed.favoriteRecipes) ? parsed.favoriteRecipes : [],
+      savedFavoriteObjects:
+        parsed.savedFavoriteObjects && typeof parsed.savedFavoriteObjects === "object" ? parsed.savedFavoriteObjects : {},
+      dislikedRecipes: Array.isArray(parsed.dislikedRecipes) ? parsed.dislikedRecipes : [],
+      dislikedTitles: Array.isArray(parsed.dislikedTitles) ? parsed.dislikedTitles : [],
+      updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : ""
+    };
   }
 
   function structuredCloneCompat(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
 
-  function saveState() {
+  function saveState(options = {}) {
+    if (!options.skipTimestamp) {
+      state.updatedAt = new Date().toISOString();
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (!options.skipSyncPush && syncConfig.token) {
+      scheduleSyncPush();
+    }
   }
 
   function toDisplayWeight(kgVal, isBarbell = true) {
@@ -173,9 +211,11 @@
   }
 
   // ---------- Navigation ----------
-  function switchTab(tabName) {
+  function switchTab(tabName, persist = true) {
     state.activeTab = tabName;
-    saveState();
+    if (persist) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
 
     document.querySelectorAll(".tab-panel").forEach((panel) => {
       panel.classList.toggle("active", panel.id === `tab-${tabName}`);
@@ -2474,13 +2514,297 @@
     });
   }
 
+  // ---------- Cross-Device Private GitHub Gist Sync ----------
+  function hasMeaningfulUserData(s) {
+    if (!s) return false;
+    return (
+      (s.history && s.history.length > 0) ||
+      (s.dustyWalks && s.dustyWalks.length > 0) ||
+      (s.reformerSessions && s.reformerSessions.length > 0) ||
+      (s.shoppingList && s.shoppingList.length > 0) ||
+      (s.favoriteRecipes && s.favoriteRecipes.length > 0) ||
+      (s.dislikedRecipes && s.dislikedRecipes.length > 0) ||
+      s.weights?.squat !== STARTER_WEIGHTS_KG.squat ||
+      s.weights?.deadlift !== STARTER_WEIGHTS_KG.deadlift ||
+      s.weights?.cleanpress !== STARTER_WEIGHTS_KG.cleanpress ||
+      s.weights?.overheadpress !== STARTER_WEIGHTS_KG.overheadpress
+    );
+  }
+
+  function buildSyncPayload() {
+    return {
+      ...state,
+      updatedAt: state.updatedAt || new Date().toISOString()
+    };
+  }
+
+  function applyRemoteStatePayload(remoteObj) {
+    const keepActiveTab = state.activeTab || "calendar";
+    state = sanitizeMergedState(remoteObj);
+    state.activeTab = keepActiveTab;
+    draftSets = {};
+    saveState({ skipTimestamp: true, skipSyncPush: true });
+    applyTheme();
+    syncUnitLabels();
+    renderBanner();
+    updateShopBadges();
+    if (state.activeTab === "calendar") renderCalendarTab();
+    else if (state.activeTab === "train") renderTrainTab();
+    else if (state.activeTab === "lifts") renderLiftsTab();
+    else if (state.activeTab === "dusty") renderDustyTab();
+    else if (state.activeTab === "recipes") renderRecipesTab();
+    else if (state.activeTab === "shop") renderShopTab();
+  }
+
+  async function githubGistFetch(url, options = {}) {
+    const resp = await fetch(url, {
+      ...options,
+      headers: {
+        Authorization: `Bearer ${syncConfig.token}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    });
+    if (!resp.ok) {
+      let msg = `GitHub API error (${resp.status})`;
+      try {
+        const err = await resp.json();
+        if (err && err.message) msg = err.message;
+      } catch {
+        // ignore parse failure
+      }
+      throw new Error(msg);
+    }
+    return resp.json();
+  }
+
+  async function findOrCreateSyncGist() {
+    if (syncConfig.gistId) {
+      try {
+        const existing = await githubGistFetch(`https://api.github.com/gists/${encodeURIComponent(syncConfig.gistId)}`);
+        if (existing && existing.files && existing.files[SYNC_GIST_FILENAME]) {
+          return { gist: existing, created: false };
+        }
+      } catch {
+        syncConfig.gistId = "";
+      }
+    }
+
+    const list = await githubGistFetch("https://api.github.com/gists?per_page=100");
+    const matched = (Array.isArray(list) ? list : []).find(
+      (g) => g && g.files && Object.prototype.hasOwnProperty.call(g.files, SYNC_GIST_FILENAME)
+    );
+    if (matched) {
+      syncConfig.gistId = matched.id;
+      saveSyncConfig();
+      const full = await githubGistFetch(`https://api.github.com/gists/${encodeURIComponent(matched.id)}`);
+      return { gist: full, created: false };
+    }
+
+    const payload = buildSyncPayload();
+    const created = await githubGistFetch("https://api.github.com/gists", {
+      method: "POST",
+      body: JSON.stringify({
+        description: "Iron & Fuel Cross-Device Sync State (Private)",
+        public: false,
+        files: {
+          [SYNC_GIST_FILENAME]: {
+            content: JSON.stringify(payload, null, 2)
+          }
+        }
+      })
+    });
+    syncConfig.gistId = created.id;
+    syncConfig.lastSyncedAt = new Date().toISOString();
+    saveSyncConfig();
+    return { gist: created, created: true };
+  }
+
+  function parseGistState(gist) {
+    const fileObj = gist?.files?.[SYNC_GIST_FILENAME];
+    if (!fileObj || !fileObj.content) return null;
+    try {
+      return JSON.parse(fileObj.content);
+    } catch {
+      return null;
+    }
+  }
+
+  async function pushLocalStateToGist() {
+    if (!syncConfig.token || syncInFlight) return;
+    syncInFlight = true;
+    syncUiState = { status: "syncing", errorMsg: "" };
+    updateSyncUI();
+    try {
+      if (!syncConfig.gistId) {
+        const { created } = await findOrCreateSyncGist();
+        if (created) {
+          syncUiState = { status: "connected", errorMsg: "" };
+          updateSyncUI();
+          return;
+        }
+      }
+      const payload = buildSyncPayload();
+      await githubGistFetch(`https://api.github.com/gists/${encodeURIComponent(syncConfig.gistId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          files: {
+            [SYNC_GIST_FILENAME]: {
+              content: JSON.stringify(payload, null, 2)
+            }
+          }
+        })
+      });
+      syncConfig.lastSyncedAt = new Date().toISOString();
+      saveSyncConfig();
+      syncUiState = { status: "connected", errorMsg: "" };
+    } catch (err) {
+      syncUiState = { status: "error", errorMsg: err.message || "Sync failed" };
+    } finally {
+      syncInFlight = false;
+      updateSyncUI();
+    }
+  }
+
+  function scheduleSyncPush() {
+    clearTimeout(syncPushTimer);
+    syncPushTimer = setTimeout(() => {
+      pushLocalStateToGist();
+    }, 1200);
+  }
+
+  async function syncWithGist({ forceDirection = null, userInitiated = false } = {}) {
+    if (!syncConfig.token || syncInFlight) return;
+    syncInFlight = true;
+    syncUiState = { status: "syncing", errorMsg: "" };
+    updateSyncUI();
+    try {
+      const { gist, created } = await findOrCreateSyncGist();
+      lastPullCheckMs = Date.now();
+      if (created) {
+        syncUiState = { status: "connected", errorMsg: "" };
+        if (userInitiated) showToast("Private cloud sync created & saved!");
+        return;
+      }
+
+      const remoteObj = parseGistState(gist);
+      const localTs = Date.parse(state.updatedAt || "") || 0;
+      const remoteTs = Date.parse(remoteObj?.updatedAt || "") || 0;
+      const localHasData = hasMeaningfulUserData(state);
+
+      if (forceDirection === "pull" || (!forceDirection && remoteObj && ((!localHasData && hasMeaningfulUserData(remoteObj)) || remoteTs > localTs + 500))) {
+        applyRemoteStatePayload(remoteObj);
+        syncConfig.lastSyncedAt = new Date().toISOString();
+        saveSyncConfig();
+        syncUiState = { status: "connected", errorMsg: "" };
+        if (userInitiated) showToast("Synced latest data from cloud!");
+      } else if (forceDirection === "push" || (!forceDirection && (localTs > remoteTs + 500 || !remoteObj))) {
+        const payload = buildSyncPayload();
+        await githubGistFetch(`https://api.github.com/gists/${encodeURIComponent(syncConfig.gistId)}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            files: {
+              [SYNC_GIST_FILENAME]: {
+                content: JSON.stringify(payload, null, 2)
+              }
+            }
+          })
+        });
+        syncConfig.lastSyncedAt = new Date().toISOString();
+        saveSyncConfig();
+        syncUiState = { status: "connected", errorMsg: "" };
+        if (userInitiated) showToast("Uploaded this device's data to cloud!");
+      } else {
+        syncConfig.lastSyncedAt = new Date().toISOString();
+        saveSyncConfig();
+        syncUiState = { status: "connected", errorMsg: "" };
+        if (userInitiated) showToast("Already up to date!");
+      }
+    } catch (err) {
+      syncUiState = { status: "error", errorMsg: err.message || "Could not connect to GitHub Gist" };
+      if (userInitiated) showToast(`Sync error: ${syncUiState.errorMsg}`);
+    } finally {
+      syncInFlight = false;
+      updateSyncUI();
+    }
+  }
+
+  function pullRemoteSyncIfNewer(userInitiated = false) {
+    if (!syncConfig.token) return;
+    if (!userInitiated && Date.now() - lastPullCheckMs < 10000) return;
+    syncWithGist({ userInitiated });
+  }
+
+  function updateSyncUI() {
+    const dot = document.getElementById("sync-status-dot");
+    const label = document.getElementById("sync-btn-label");
+    const titleEl = document.getElementById("sync-modal-state-title");
+    const subEl = document.getElementById("sync-modal-state-sub");
+    const nowBtn = document.getElementById("sync-now-btn");
+    const advRow = document.getElementById("sync-connected-actions");
+    const tokenInput = document.getElementById("sync-token-input");
+
+    if (dot) {
+      dot.className = "sync-dot";
+      if (syncUiState.status === "connected") dot.classList.add("connected");
+      else if (syncUiState.status === "syncing") dot.classList.add("syncing");
+      else if (syncUiState.status === "error") dot.classList.add("error");
+    }
+    if (label) {
+      if (syncUiState.status === "syncing") label.textContent = "Syncing";
+      else if (syncUiState.status === "connected") label.textContent = "Synced";
+      else if (syncUiState.status === "error") label.textContent = "Sync !";
+      else label.textContent = "Sync";
+    }
+    if (tokenInput && document.activeElement !== tokenInput && syncConfig.token) {
+      tokenInput.value = syncConfig.token;
+    }
+
+    const isConnected = Boolean(syncConfig.token);
+    if (nowBtn) nowBtn.classList.toggle("hidden", !isConnected);
+    if (advRow) advRow.classList.toggle("hidden", !isConnected);
+
+    if (titleEl && subEl) {
+      if (!isConnected) {
+        titleEl.textContent = "Not connected on this device";
+        subEl.textContent = "Paste a free GitHub Gist token below to auto-sync across devices.";
+      } else if (syncUiState.status === "error") {
+        titleEl.textContent = "Sync needs attention";
+        subEl.textContent = syncUiState.errorMsg || "Check your token permissions (needs 'gist' scope).";
+      } else if (syncUiState.status === "syncing") {
+        titleEl.textContent = "Syncing with private GitHub Gist...";
+        subEl.textContent = "Checking for changes across devices.";
+      } else {
+        titleEl.textContent = "Auto-Sync Connected";
+        const timeTxt = syncConfig.lastSyncedAt
+          ? new Date(syncConfig.lastSyncedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
+          : "Just now";
+        subEl.textContent = `Last synced ${timeTxt}${syncConfig.gistId ? ` · Gist ${syncConfig.gistId.slice(0, 8)}` : ""}`;
+      }
+    }
+  }
+
+  function openSyncModal() {
+    updateSyncUI();
+    document.getElementById("sync-modal").classList.remove("hidden");
+  }
+
+  function closeSyncModal() {
+    document.getElementById("sync-modal").classList.add("hidden");
+  }
+
   // ---------- Event Wiring ----------
   function init() {
     applyTheme();
     syncUnitLabels();
     renderBanner();
     updateShopBadges();
-    switchTab("calendar");
+    updateSyncUI();
+    switchTab("calendar", false);
+    if (syncConfig.token) {
+      pullRemoteSyncIfNewer(false);
+    }
 
     // Nav tabs
     document.querySelectorAll(".nav-btn, .mobile-nav-btn").forEach((btn) => {
@@ -2641,6 +2965,82 @@
         closeRecipeModal();
         closeSwapGuideModal();
         closeExerciseModal();
+        closeSyncModal();
+      }
+    });
+
+    // Cross-device Sync modal & backup events
+    document.getElementById("sync-open-btn").addEventListener("click", openSyncModal);
+    document.getElementById("sync-modal-close-btn").addEventListener("click", closeSyncModal);
+    document.getElementById("sync-modal").addEventListener("click", (e) => {
+      if (e.target.id === "sync-modal") closeSyncModal();
+    });
+
+    document.getElementById("sync-connect-btn").addEventListener("click", () => {
+      const tokenVal = document.getElementById("sync-token-input").value.trim();
+      if (!tokenVal) {
+        showToast("Please paste a GitHub Gist token first.");
+        return;
+      }
+      syncConfig.token = tokenVal;
+      syncConfig.gistId = "";
+      saveSyncConfig();
+      syncWithGist({ userInitiated: true });
+    });
+
+    document.getElementById("sync-now-btn").addEventListener("click", () => syncWithGist({ userInitiated: true }));
+    document.getElementById("sync-force-pull-btn").addEventListener("click", () => {
+      syncWithGist({ forceDirection: "pull", userInitiated: true });
+    });
+    document.getElementById("sync-force-push-btn").addEventListener("click", () => {
+      syncWithGist({ forceDirection: "push", userInitiated: true });
+    });
+    document.getElementById("sync-disconnect-btn").addEventListener("click", () => {
+      clearTimeout(syncPushTimer);
+      syncConfig = { token: "", gistId: "", lastSyncedAt: "" };
+      saveSyncConfig();
+      syncUiState = { status: "idle", errorMsg: "" };
+      document.getElementById("sync-token-input").value = "";
+      updateSyncUI();
+      showToast("Disconnected sync on this device.");
+    });
+
+    document.getElementById("sync-copy-backup-btn").addEventListener("click", async () => {
+      const jsonStr = JSON.stringify(buildSyncPayload());
+      const box = document.getElementById("sync-backup-box");
+      const applyBtn = document.getElementById("sync-apply-backup-btn");
+      box.value = jsonStr;
+      box.classList.remove("hidden");
+      applyBtn.classList.add("hidden");
+      try {
+        await navigator.clipboard.writeText(jsonStr);
+        showToast("Backup copied to clipboard!");
+      } catch {
+        box.select();
+        showToast("Backup shown below — copy the text.");
+      }
+    });
+
+    document.getElementById("sync-import-backup-btn").addEventListener("click", () => {
+      const box = document.getElementById("sync-backup-box");
+      const applyBtn = document.getElementById("sync-apply-backup-btn");
+      box.value = "";
+      box.classList.remove("hidden");
+      applyBtn.classList.remove("hidden");
+      box.focus();
+    });
+
+    document.getElementById("sync-apply-backup-btn").addEventListener("click", () => {
+      const box = document.getElementById("sync-backup-box");
+      try {
+        const parsed = JSON.parse(box.value.trim());
+        applyRemoteStatePayload({ ...parsed, updatedAt: new Date().toISOString() });
+        if (syncConfig.token) scheduleSyncPush();
+        box.classList.add("hidden");
+        document.getElementById("sync-apply-backup-btn").classList.add("hidden");
+        showToast("Backup restored cleanly!");
+      } catch {
+        showToast("Invalid backup code — please paste the full JSON.");
       }
     });
 
@@ -2767,10 +3167,21 @@
       });
     });
 
-    window.addEventListener("focus", refreshDailyRecipesIfNeeded);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) refreshDailyRecipesIfNeeded();
+    window.addEventListener("focus", () => {
+      refreshDailyRecipesIfNeeded();
+      if (syncConfig.token) pullRemoteSyncIfNewer(false);
     });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        refreshDailyRecipesIfNeeded();
+        if (syncConfig.token) pullRemoteSyncIfNewer(false);
+      }
+    });
+    setInterval(() => {
+      if (!document.hidden && syncConfig.token) {
+        pullRemoteSyncIfNewer(false);
+      }
+    }, 45000);
   }
 
   document.addEventListener("DOMContentLoaded", init);

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261216-r3" />
+  <link rel="stylesheet" href="styles.css?v=20261216-r4" />
 </head>
 <body>
   <div class="app-shell">
@@ -40,6 +40,10 @@
         </nav>
 
         <div class="topbar-actions">
+          <button type="button" class="sync-pill-btn" id="sync-open-btn" title="Sync workouts, walks & lists across devices">
+            <span class="sync-dot" id="sync-status-dot"></span>
+            <span id="sync-btn-label">Sync</span>
+          </button>
           <div class="unit-toggle" role="group" aria-label="Weight unit">
             <button class="unit-btn active" data-unit="kg" id="unit-kg">kg</button>
             <button class="unit-btn" data-unit="lb" id="unit-lb">lb</button>
@@ -658,10 +662,63 @@
     </div>
   </div>
 
+  <!-- Cross-Device Cloud Sync Modal (Free Private GitHub Gist) -->
+  <div class="modal-backdrop hidden" id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal-dialog">
+      <button class="modal-close" id="sync-modal-close-btn" aria-label="Close sync settings">&times;</button>
+      <span class="pill pill-soft-emerald">Free Cross-Device Sync</span>
+      <h2 id="sync-modal-title" style="margin-top:8px;">Phone ↔ Computer Sync</h2>
+      <p class="muted-text small" style="margin-top:4px;">Uses a <strong>private</strong> GitHub Gist on your own account ($0 forever). Once connected on your phone and computer, any workout, target weight, Dusty walk, Reformer session, favourite recipe, or shopping item syncs automatically.</p>
+
+      <div class="sync-status-box" id="sync-modal-status-box">
+        <div>
+          <strong id="sync-modal-state-title">Not connected on this device</strong>
+          <p class="muted-text small" id="sync-modal-state-sub">Connect with a free GitHub Gist token below.</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-secondary hidden" id="sync-now-btn">Sync Now ↻</button>
+      </div>
+
+      <div class="sync-setup-steps">
+        <p class="small"><strong>Quick 1-time setup per device:</strong></p>
+        <ol class="steps-list" style="margin-top:6px;">
+          <li>
+            Tap <a href="https://github.com/settings/tokens/new?description=Iron%20and%20Fuel%20Sync&scopes=gist" target="_blank" rel="noopener" class="sync-link">Create GitHub Gists Token →</a> (only the <code>gist</code> box is needed), choose an expiration, and copy the token.
+          </li>
+          <li>Paste that same token below on your phone and on your computer — it automatically finds your private sync file.</li>
+        </ol>
+      </div>
+
+      <div class="field-group" style="margin-top:12px;">
+        <label for="sync-token-input">GitHub Gist Token (stored only in this browser)</label>
+        <div class="sync-token-row">
+          <input type="password" id="sync-token-input" placeholder="ghp_... or github_pat_..." autocomplete="off" />
+          <button type="button" class="btn btn-primary btn-sm" id="sync-connect-btn">Connect &amp; Sync</button>
+        </div>
+      </div>
+
+      <div class="sync-advanced-actions hidden" id="sync-connected-actions">
+        <button type="button" class="btn btn-sm btn-secondary" id="sync-force-pull-btn">Pull Cloud → This Device</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="sync-force-push-btn">Push This Device → Cloud</button>
+        <button type="button" class="btn btn-sm btn-danger-outline" id="sync-disconnect-btn">Disconnect</button>
+      </div>
+
+      <div class="modal-section" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+        <h4>Manual Backup (No Token Needed)</h4>
+        <p class="muted-text small" style="margin-bottom:8px;">Copy or restore all your data anytime as a backup code.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-secondary" id="sync-copy-backup-btn">Copy Backup Code</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="sync-import-backup-btn">Paste Backup Code</button>
+        </div>
+        <textarea id="sync-backup-box" class="hidden" rows="3" placeholder="Paste backup JSON here, then click Apply Backup..."></textarea>
+        <button type="button" class="btn btn-primary btn-sm hidden" id="sync-apply-backup-btn" style="margin-top:8px;">Apply Pasted Backup</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=20261216-r3"></script>
-  <script src="app.js?v=20261216-r3"></script>
+  <script src="data.js?v=20261216-r4"></script>
+  <script src="app.js?v=20261216-r4"></script>
 </body>
 </html>
