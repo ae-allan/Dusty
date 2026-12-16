@@ -2713,7 +2713,7 @@
         tone: "tone-emerald",
         name: "Chef Dusty",
         role: "50 Daily Low-FODMAP Meals",
-        quote: "\"Quick UK recipes, zero chicken, zero mushrooms — bone appétit!\"",
+        quote: "\"Quick recipes, zero chicken, zero mushrooms — bone appétit!\"",
         stat: `${RECIPES.length} meals today · ${favCount} favourites`,
         cta: "Recipes"
       },
