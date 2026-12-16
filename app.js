@@ -1,0 +1,1240 @@
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "iron_and_fuel_state_v1";
+  const { STARTER_WEIGHTS_KG, PROGRAM_DAYS, FORM_GUIDES, ONION_GARLIC_SWAPS, RECIPES } = window.APP_DATA;
+
+  const DEFAULT_STATE = {
+    unit: "kg",
+    theme: "light",
+    activeTab: "train",
+    activeDay: "A",
+    nextDay: "A",
+    rampMode: "steady",
+    calibrationOpen: true,
+    bannerRecipeIdx: 0,
+    weights: { ...STARTER_WEIGHTS_KG },
+    history: [],
+    shoppingList: [],
+    recipeFilter: "all",
+    recipeSearch: ""
+  };
+
+  let state = loadState();
+  let draftSets = {}; // keyed by `${day}:${exId}` -> [{ weightDisplay, reps, done }]
+  let timerState = {
+    mode: "rest", // rest | emom | interval
+    totalSec: 120,
+    remainingSec: 120,
+    round: 1,
+    totalRounds: 1,
+    workSec: 40,
+    restSec: 20,
+    phase: "work", // work | rest
+    running: false,
+    intervalId: null
+  };
+
+  // ---------- Storage & Helpers ----------
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredCloneCompat(DEFAULT_STATE);
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredCloneCompat(DEFAULT_STATE),
+        ...parsed,
+        weights: { ...STARTER_WEIGHTS_KG, ...(parsed.weights || {}) },
+        history: Array.isArray(parsed.history) ? parsed.history : [],
+        shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : []
+      };
+    } catch {
+      return structuredCloneCompat(DEFAULT_STATE);
+    }
+  }
+
+  function structuredCloneCompat(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function toDisplayWeight(kgVal) {
+    if (state.unit === "lb") {
+      return Math.round((kgVal * 2.20462) / 2.5) * 2.5;
+    }
+    return Math.round(kgVal / 1.25) * 1.25;
+  }
+
+  function toKgWeight(displayVal) {
+    const num = parseFloat(displayVal);
+    if (Number.isNaN(num) || num <= 0) return 20;
+    if (state.unit === "lb") {
+      return num / 2.20462;
+    }
+    return num;
+  }
+
+  function roundStep(kgVal) {
+    if (state.unit === "lb") {
+      const lbs = Math.round((kgVal * 2.20462) / 5) * 5;
+      return Math.max(45, lbs);
+    }
+    const kgs = Math.round(kgVal / 2.5) * 2.5;
+    return Math.max(20, kgs);
+  }
+
+  function formatWeight(kgVal) {
+    return `${toDisplayWeight(kgVal)} ${state.unit}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  // ---------- Theme & Units ----------
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    const sun = document.getElementById("theme-icon-sun");
+    const moon = document.getElementById("theme-icon-moon");
+    if (state.theme === "dark") {
+      sun.classList.add("hidden");
+      moon.classList.remove("hidden");
+    } else {
+      sun.classList.remove("hidden");
+      moon.classList.add("hidden");
+    }
+  }
+
+  function syncUnitLabels() {
+    document.querySelectorAll(".unit-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.unit === state.unit);
+    });
+    document.querySelectorAll(".unit-label").forEach((el) => {
+      el.textContent = state.unit;
+    });
+  }
+
+  // ---------- Navigation ----------
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+    saveState();
+
+    document.querySelectorAll(".tab-panel").forEach((panel) => {
+      panel.classList.toggle("active", panel.id === `tab-${tabName}`);
+    });
+    document.querySelectorAll(".nav-btn, .mobile-nav-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === tabName);
+    });
+
+    if (tabName === "lifts") {
+      renderLiftsTab();
+    } else if (tabName === "recipes") {
+      renderRecipesTab();
+    } else if (tabName === "shop") {
+      renderShopTab();
+    } else if (tabName === "train") {
+      renderTrainTab();
+    }
+  }
+
+  // ---------- Recipe Spotlight Banner ----------
+  function renderBanner() {
+    const idx = ((state.bannerRecipeIdx % RECIPES.length) + RECIPES.length) % RECIPES.length;
+    const recipe = RECIPES[idx];
+    document.getElementById("banner-recipe-title").textContent = recipe.title;
+    document.getElementById("banner-recipe-meta").innerHTML =
+      `<strong>${recipe.protein}g Protein</strong> · ${recipe.calories} kcal · ${recipe.prepMin} min · Swap: ${escapeHtml(recipe.swapNote)}`;
+  }
+
+  // ---------- Train Tab ----------
+  function renderCalibration() {
+    const body = document.getElementById("calibration-body");
+    body.classList.toggle("hidden", !state.calibrationOpen);
+
+    document.getElementById("start-squat").value = toDisplayWeight(state.weights.squat);
+    document.getElementById("start-deadlift").value = toDisplayWeight(state.weights.deadlift);
+    document.getElementById("start-cleanpress").value = toDisplayWeight(state.weights.cleanpress);
+    document.getElementById("ramp-mode").value = state.rampMode;
+
+    const stepVal = state.unit === "lb" ? "5" : "2.5";
+    ["start-squat", "start-deadlift", "start-cleanpress"].forEach((id) => {
+      document.getElementById(id).step = stepVal;
+    });
+  }
+
+  function ensureDraftSets(dayKey) {
+    const day = PROGRAM_DAYS[dayKey];
+    day.exercises.forEach((ex) => {
+      const key = `${dayKey}:${ex.id}`;
+      const targetKg = ex.liftKey ? state.weights[ex.liftKey] * ex.multiplier : ex.fixedKg;
+      const targetDisplay = roundStep(targetKg);
+      if (!draftSets[key]) {
+        draftSets[key] = Array.from({ length: ex.sets }, () => ({
+          weight: targetDisplay,
+          reps: ex.reps,
+          done: false
+        }));
+      }
+    });
+  }
+
+  function resetDraftSetsForDay(dayKey) {
+    const day = PROGRAM_DAYS[dayKey];
+    day.exercises.forEach((ex) => {
+      delete draftSets[`${dayKey}:${ex.id}`];
+    });
+  }
+
+  function renderTrainTab() {
+    document.getElementById("stat-sessions").textContent = state.history.length;
+    document.getElementById("stat-next-day").textContent = `Day ${state.nextDay}`;
+
+    renderCalibration();
+
+    document.querySelectorAll(".day-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.day === state.activeDay);
+    });
+
+    const dayKey = state.activeDay;
+    const day = PROGRAM_DAYS[dayKey];
+    ensureDraftSets(dayKey);
+
+    const card = document.getElementById("workout-card");
+    const exercisesHtml = day.exercises
+      .map((ex) => {
+        const key = `${dayKey}:${ex.id}`;
+        const sets = draftSets[key];
+        const targetKg = ex.liftKey ? state.weights[ex.liftKey] * ex.multiplier : ex.fixedKg;
+        const targetDisplay = roundStep(targetKg);
+        const barW = state.unit === "lb" ? 45 : 20;
+        const warmup50 = roundStep(targetKg * 0.5);
+        const warmup75 = roundStep(targetKg * 0.75);
+
+        const rowsHtml = sets
+          .map(
+            (s, i) => `
+          <div class="set-row">
+            <span class="set-label">Set ${i + 1}</span>
+            <input class="set-input" type="number" step="${state.unit === "lb" ? 5 : 2.5}" min="0"
+              data-ex="${ex.id}" data-set="${i}" data-field="weight"
+              value="${s.weight}" aria-label="Set ${i + 1} weight (${state.unit})" />
+            <input class="set-input" type="number" min="0"
+              data-ex="${ex.id}" data-set="${i}" data-field="reps"
+              value="${s.reps}" aria-label="Set ${i + 1} reps" />
+            <button type="button" class="set-check-btn ${s.done ? "done" : ""}"
+              data-ex="${ex.id}" data-set="${i}" title="Mark set complete">✓</button>
+          </div>`
+          )
+          .join("");
+
+        return `
+        <div class="exercise-block">
+          <div class="exercise-top">
+            <div>
+              <h3 class="exercise-name">${escapeHtml(ex.name)}</h3>
+              <p class="exercise-cue">${escapeHtml(ex.cue)}</p>
+            </div>
+            <span class="exercise-target">${ex.sets} × ${ex.reps} @ ${targetDisplay} ${state.unit}</span>
+          </div>
+          <div class="ramp-note">
+            <span>Warm-up ramp: Bar (${barW} ${state.unit}) × 5 → ${warmup50} ${state.unit} × 5 → ${warmup75} ${state.unit} × 3</span>
+            <button type="button" class="btn btn-sm btn-secondary load-plate-btn" data-weight="${targetDisplay}">
+              Load Plates (${targetDisplay})
+            </button>
+          </div>
+          <div class="sets-table">
+            ${rowsHtml}
+          </div>
+        </div>`;
+      })
+      .join("");
+
+    card.innerHTML = `
+      <div class="workout-header">
+        <div>
+          <span class="eyebrow">${day.code} ${state.nextDay === dayKey ? "· Recommended Next" : ""}</span>
+          <h2 class="card-title">${escapeHtml(day.title)}</h2>
+          <p class="muted-text small">${escapeHtml(day.focus)}</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-secondary" id="reset-day-sets-btn">Reset Checkboxes</button>
+      </div>
+
+      <div class="warmup-box">
+        <h4>Re-Entry Mobility &amp; CNS Prep (5–7 min)</h4>
+        <ul class="warmup-list">
+          ${day.warmup.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}
+        </ul>
+      </div>
+
+      ${exercisesHtml}
+
+      <div class="conditioning-block">
+        <div class="conditioning-top">
+          <div>
+            <span class="eyebrow">Conditioning Finisher</span>
+            <h3>${escapeHtml(day.conditioning.title)}</h3>
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" id="load-cond-timer-btn" data-preset="${day.conditioning.preset}">
+            Load in Gym Clock
+          </button>
+        </div>
+        <p class="small"><strong>Work:</strong> ${escapeHtml(day.conditioning.prescription)}</p>
+        <p class="muted-text small" style="margin-top:4px;"><strong>Pacing:</strong> ${escapeHtml(day.conditioning.target)}</p>
+      </div>
+
+      <div class="workout-footer">
+        <div class="rpe-notes-row">
+          <div class="field-group">
+            <label for="session-rpe">Session RPE (1–10)</label>
+            <select id="session-rpe">
+              <option value="6">6 — Easy / Crisp</option>
+              <option value="7" selected>7 — Solid (3 reps left)</option>
+              <option value="8">8 — Challenging (2 reps left)</option>
+              <option value="9">9 — Hard (hold weights)</option>
+              <option value="10">10 — Max effort (hold/deload)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="session-notes">Session &amp; Conditioning Notes</label>
+            <input type="text" id="session-notes" placeholder="e.g. Bar speed felt snappy, completed 5 rounds of conditioning" />
+          </div>
+        </div>
+        <div class="workout-submit-row">
+          <span class="muted-text small">Completing all target sets at RPE ≤ 8 auto-progresses your next working weights.</span>
+          <button type="button" class="btn btn-primary" id="complete-workout-btn">Complete ${day.code} &amp; Save</button>
+        </div>
+      </div>
+    `;
+
+    // Bind workout card listeners
+    card.querySelectorAll(".set-input").forEach((input) => {
+      input.addEventListener("change", (e) => {
+        const { ex, set, field } = e.target.dataset;
+        const val = parseFloat(e.target.value) || 0;
+        draftSets[`${dayKey}:${ex}`][Number(set)][field] = val;
+      });
+    });
+
+    card.querySelectorAll(".set-check-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const { ex, set } = e.currentTarget.dataset;
+        const row = draftSets[`${dayKey}:${ex}`][Number(set)];
+        row.done = !row.done;
+        e.currentTarget.classList.toggle("done", row.done);
+        if (row.done) {
+          const exDef = day.exercises.find((item) => item.id === ex);
+          if (exDef && exDef.restSec) {
+            setTimerPreset(`rest:${exDef.restSec}`);
+          }
+        }
+      });
+    });
+
+    card.querySelectorAll(".load-plate-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const w = e.currentTarget.dataset.weight;
+        document.getElementById("plate-target-weight").value = w;
+        renderPlateCalculator();
+      });
+    });
+
+    document.getElementById("reset-day-sets-btn").addEventListener("click", () => {
+      resetDraftSetsForDay(dayKey);
+      renderTrainTab();
+    });
+
+    document.getElementById("load-cond-timer-btn").addEventListener("click", (e) => {
+      setTimerPreset(e.currentTarget.dataset.preset);
+      showToast("Conditioning timer loaded!");
+    });
+
+    document.getElementById("complete-workout-btn").addEventListener("click", completeWorkoutSession);
+
+    renderPlateCalculator();
+  }
+
+  function completeWorkoutSession() {
+    const dayKey = state.activeDay;
+    const day = PROGRAM_DAYS[dayKey];
+    const rpe = parseInt(document.getElementById("session-rpe").value, 10) || 7;
+    const notes = document.getElementById("session-notes").value.trim();
+
+    const loggedExercises = day.exercises.map((ex) => {
+      const sets = draftSets[`${dayKey}:${ex.id}`] || [];
+      const doneSets = sets.filter((s) => s.done);
+      const effectiveSets = doneSets.length > 0 ? doneSets : sets;
+      const topDisplayWeight = Math.max(...effectiveSets.map((s) => Number(s.weight) || 0));
+      const metTarget =
+        sets.length > 0 &&
+        sets.every((s) => s.done && Number(s.reps) >= ex.reps);
+
+      return {
+        id: ex.id,
+        name: ex.name,
+        liftKey: ex.liftKey,
+        topWeightKg: toKgWeight(topDisplayWeight),
+        setsDone: doneSets.length || sets.length,
+        targetSets: ex.sets,
+        targetReps: ex.reps,
+        metTarget
+      };
+    });
+
+    // Auto-progression for primary lifts in this session
+    const progressed = [];
+    const checkedLifts = new Set();
+    loggedExercises.forEach((entry) => {
+      if (!entry.liftKey || checkedLifts.has(entry.liftKey)) return;
+      // Only progress primary working sets (multiplier >= 1.0)
+      const exDef = day.exercises.find((e) => e.id === entry.id);
+      if (!exDef || exDef.multiplier < 1.0) return;
+      checkedLifts.add(entry.liftKey);
+
+      if (entry.metTarget && rpe <= 8) {
+        let incKg = state.unit === "lb" ? 5 / 2.20462 : 2.5;
+        if (state.rampMode === "gentle" && entry.liftKey === "cleanpress") {
+          incKg = state.unit === "lb" ? 2.5 / 2.20462 : 1.25;
+        }
+        state.weights[entry.liftKey] = Math.round((state.weights[entry.liftKey] + incKg) * 100) / 100;
+        progressed.push(`${entry.liftKey === "cleanpress" ? "Clean & Press" : entry.liftKey[0].toUpperCase() + entry.liftKey.slice(1)} → ${formatWeight(state.weights[entry.liftKey])}`);
+      }
+    });
+
+    state.history.unshift({
+      id: Date.now().toString(36),
+      date: new Date().toISOString(),
+      day: dayKey,
+      title: day.title,
+      rpe,
+      notes,
+      snapshotWeightsKg: { ...state.weights },
+      exercises: loggedExercises
+    });
+
+    const order = ["A", "B", "C"];
+    const nextIdx = (order.indexOf(dayKey) + 1) % order.length;
+    state.nextDay = order[nextIdx];
+    state.activeDay = state.nextDay;
+
+    resetDraftSetsForDay(dayKey);
+    saveState();
+    renderTrainTab();
+
+    if (progressed.length > 0) {
+      showToast(`Saved! Progressed: ${progressed.join(" · ")}`);
+    } else {
+      showToast(`Day ${dayKey} logged! Weights held steady for clean reps.`);
+    }
+  }
+
+  // ---------- Plate Calculator ----------
+  function renderPlateCalculator() {
+    const input = document.getElementById("plate-target-weight");
+    const target = parseFloat(input.value) || (state.unit === "lb" ? 135 : 60);
+    const barWeight = state.unit === "lb" ? 45 : 20;
+    const visualEl = document.getElementById("plate-visual");
+    const textEl = document.getElementById("plate-text");
+
+    if (target <= barWeight) {
+      visualEl.innerHTML = `<div class="bar-shaft"></div><div class="bar-collar"></div><span class="muted-text small" style="margin-left:8px;">Empty bar only</span>`;
+      textEl.textContent = `Load the empty ${barWeight} ${state.unit} barbell (no plates needed).`;
+      return;
+    }
+
+    const perSide = (target - barWeight) / 2;
+    const denom =
+      state.unit === "lb"
+        ? [
+            { w: 45, h: 42, color: "#2563eb" },
+            { w: 35, h: 38, color: "#ca8a04" },
+            { w: 25, h: 34, color: "#16a34a" },
+            { w: 10, h: 28, color: "#4b5563" },
+            { w: 5, h: 24, color: "#6b7280" },
+            { w: 2.5, h: 20, color: "#9ca3af" }
+          ]
+        : [
+            { w: 25, h: 42, color: "#dc2626" },
+            { w: 20, h: 40, color: "#2563eb" },
+            { w: 15, h: 36, color: "#ca8a04" },
+            { w: 10, h: 32, color: "#16a34a" },
+            { w: 5, h: 27, color: "#4b5563" },
+            { w: 2.5, h: 23, color: "#6b7280" },
+            { w: 1.25, h: 19, color: "#9ca3af" }
+          ];
+
+    let rem = perSide;
+    const chosen = [];
+    denom.forEach((p) => {
+      while (rem + 0.001 >= p.w) {
+        chosen.push(p);
+        rem -= p.w;
+      }
+    });
+
+    const discsHtml = chosen
+      .map(
+        (p) => `<div class="plate-disc" style="height:${p.h}px;background:${p.color};">${p.w}</div>`
+      )
+      .join("");
+
+    visualEl.innerHTML = `<div class="bar-shaft"></div><div class="bar-collar"></div>${discsHtml}`;
+
+    if (chosen.length === 0) {
+      textEl.textContent = `Target is very close to empty bar (${barWeight} ${state.unit}).`;
+    } else {
+      const summary = chosen.map((c) => c.w).join(" + ");
+      textEl.textContent = `Per side: ${summary} ${state.unit}${rem > 0.2 ? ` (${rem.toFixed(1)} ${state.unit} remainder)` : ""}`;
+    }
+  }
+
+  // ---------- Gym Clock Timer ----------
+  function playBeep(freq = 660, duration = 0.14) {
+    if (!document.getElementById("timer-sound").checked) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch {
+      // Ignore if audio context blocked
+    }
+  }
+
+  function setTimerPreset(presetStr) {
+    stopTimer();
+    const parts = presetStr.split(":");
+    if (parts[0] === "rest") {
+      const sec = Number(parts[1]) || 120;
+      timerState = { ...timerState, mode: "rest", totalSec: sec, remainingSec: sec, round: 1, totalRounds: 1, phase: "rest", running: false };
+    } else if (parts[0] === "emom") {
+      const mins = Number(parts[1]) || 10;
+      timerState = { ...timerState, mode: "emom", totalSec: 60, remainingSec: 60, round: 1, totalRounds: mins, phase: "work", running: false };
+    } else if (parts[0] === "interval") {
+      const work = Number(parts[1]) || 40;
+      const rest = Number(parts[2]) || 20;
+      const rounds = Number(parts[3]) || 5;
+      timerState = { ...timerState, mode: "interval", workSec: work, restSec: rest, totalSec: work, remainingSec: work, round: 1, totalRounds: rounds, phase: "work", running: false };
+    }
+    renderTimer();
+  }
+
+  function startTimer() {
+    if (timerState.running) return;
+    timerState.running = true;
+    playBeep(740, 0.1);
+    timerState.intervalId = setInterval(() => {
+      if (timerState.remainingSec > 1) {
+        timerState.remainingSec -= 1;
+        if (timerState.remainingSec <= 3) playBeep(520, 0.07);
+      } else {
+        // Phase or round transition
+        if (timerState.mode === "rest") {
+          timerState.remainingSec = 0;
+          stopTimer();
+          playBeep(880, 0.35);
+          showToast("Rest complete — hit your next set!");
+        } else if (timerState.mode === "emom") {
+          if (timerState.round < timerState.totalRounds) {
+            timerState.round += 1;
+            timerState.remainingSec = 60;
+            playBeep(880, 0.2);
+          } else {
+            timerState.remainingSec = 0;
+            stopTimer();
+            playBeep(960, 0.4);
+            showToast("EMOM complete! Great engine work.");
+          }
+        } else if (timerState.mode === "interval") {
+          if (timerState.phase === "work") {
+            timerState.phase = "rest";
+            timerState.remainingSec = timerState.restSec;
+            playBeep(440, 0.25);
+          } else if (timerState.round < timerState.totalRounds) {
+            timerState.round += 1;
+            timerState.phase = "work";
+            timerState.remainingSec = timerState.workSec;
+            playBeep(880, 0.22);
+          } else {
+            timerState.remainingSec = 0;
+            stopTimer();
+            playBeep(960, 0.4);
+            showToast("Intervals finished!");
+          }
+        }
+      }
+      renderTimer();
+    }, 1000);
+    renderTimer();
+  }
+
+  function stopTimer() {
+    if (timerState.intervalId) {
+      clearInterval(timerState.intervalId);
+      timerState.intervalId = null;
+    }
+    timerState.running = false;
+    renderTimer();
+  }
+
+  function resetTimer() {
+    stopTimer();
+    if (timerState.mode === "rest") {
+      timerState.remainingSec = timerState.totalSec;
+    } else if (timerState.mode === "emom") {
+      timerState.round = 1;
+      timerState.remainingSec = 60;
+    } else {
+      timerState.round = 1;
+      timerState.phase = "work";
+      timerState.remainingSec = timerState.workSec;
+    }
+    renderTimer();
+  }
+
+  function renderTimer() {
+    const mins = String(Math.floor(timerState.remainingSec / 60)).padStart(2, "0");
+    const secs = String(timerState.remainingSec % 60).padStart(2, "0");
+    document.getElementById("timer-clock").textContent = `${mins}:${secs}`;
+
+    const modeLbl = document.getElementById("timer-mode-label");
+    const roundLbl = document.getElementById("timer-round-info");
+    if (timerState.mode === "rest") {
+      modeLbl.textContent = "REST TIMER";
+      roundLbl.textContent = timerState.running ? "Recovering..." : timerState.remainingSec === 0 ? "Done!" : "Ready";
+    } else if (timerState.mode === "emom") {
+      modeLbl.textContent = "EMOM CONDITIONING";
+      roundLbl.textContent = `Minute ${timerState.round} of ${timerState.totalRounds}`;
+    } else {
+      modeLbl.textContent = timerState.phase === "work" ? "INTERVAL — WORK" : "INTERVAL — REST";
+      roundLbl.textContent = `Round ${timerState.round} of ${timerState.totalRounds}`;
+    }
+  }
+
+  // ---------- Lifts & Form Tab ----------
+  function renderLiftsTab() {
+    const grid = document.getElementById("lift-summary-grid");
+    const cards = [
+      { key: "squat", name: "Back Squat", note: "Day A (3×5) & Day C (3×6)" },
+      { key: "deadlift", name: "Deadlift", note: "Day B (3×5) & Day C RDL" },
+      { key: "cleanpress", name: "Clean & Press", note: "Day A (4×3) & Day C (5×2)" }
+    ];
+
+    grid.innerHTML = cards
+      .map((c) => {
+        const current = formatWeight(state.weights[c.key]);
+        const start = formatWeight(STARTER_WEIGHTS_KG[c.key]);
+        return `
+        <div class="lift-stat-card">
+          <span class="eyebrow">${c.note}</span>
+          <h3>${c.name}</h3>
+          <div class="lift-big-num">${current}</div>
+          <p class="muted-text small">Starter baseline: ${start}</p>
+        </div>`;
+      })
+      .join("");
+
+    renderProgressChart();
+
+    document.getElementById("form-guides-grid").innerHTML = FORM_GUIDES.map(
+      (g) => `
+      <div class="card form-guide-card">
+        <span class="pill pill-soft-accent">${escapeHtml(g.badge)}</span>
+        <h3 class="card-title" style="margin-top:8px;">${escapeHtml(g.lift)}</h3>
+        <p class="muted-text small">${escapeHtml(g.subtitle)}</p>
+        <ul>
+          ${g.cues.map((cue) => `<li>${escapeHtml(cue)}</li>`).join("")}
+        </ul>
+      </div>`
+    ).join("");
+
+    const histEl = document.getElementById("workout-history-list");
+    if (state.history.length === 0) {
+      histEl.innerHTML = `<p class="muted-text small">No completed sessions yet. Finish Day A, B, or C in the Train tab to build your progression chart.</p>`;
+    } else {
+      histEl.innerHTML = state.history
+        .map((h) => {
+          const d = new Date(h.date);
+          const dateStr = d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+          const exSummary = h.exercises
+            .map((e) => `${e.name.split(" (")[0]}: ${formatWeight(e.topWeightKg)} (${e.setsDone}/${e.targetSets} sets)`)
+            .join(" · ");
+          return `
+          <div class="history-item">
+            <div>
+              <strong>Day ${escapeHtml(h.day)} — ${escapeHtml(h.title)}</strong>
+              <p class="muted-text small">${dateStr} · RPE ${h.rpe}/10</p>
+              <p class="small" style="margin-top:4px;">${escapeHtml(exSummary)}</p>
+              ${h.notes ? `<p class="muted-text small" style="margin-top:3px;">Note: "${escapeHtml(h.notes)}"</p>` : ""}
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary delete-hist-btn" data-id="${h.id}">Remove</button>
+          </div>`;
+        })
+        .join("");
+
+      histEl.querySelectorAll(".delete-hist-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const id = e.currentTarget.dataset.id;
+          state.history = state.history.filter((x) => x.id !== id);
+          saveState();
+          renderLiftsTab();
+        });
+      });
+    }
+  }
+
+  function renderProgressChart() {
+    const container = document.getElementById("lift-chart-container");
+    const points = [...state.history].reverse();
+
+    if (points.length === 0) {
+      container.innerHTML = `
+        <div style="padding:26px;text-align:center;background:var(--surface-alt);border-radius:10px;">
+          <p class="muted-text small">Complete your first workout session to plot Squat, Deadlift, and Clean &amp; Press progression over time.</p>
+        </div>`;
+      return;
+    }
+
+    const w = 680;
+    const h = 220;
+    const pad = { top: 20, right: 24, bottom: 32, left: 46 };
+    const plotW = w - pad.left - pad.right;
+    const plotH = h - pad.top - pad.bottom;
+
+    const seriesKeys = [
+      { key: "squat", color: "#d94e28" },
+      { key: "deadlift", color: "#17724d" },
+      { key: "cleanpress", color: "#2563eb" }
+    ];
+
+    const allVals = points.flatMap((p) =>
+      seriesKeys.map((s) => toDisplayWeight(p.snapshotWeightsKg?.[s.key] || state.weights[s.key]))
+    );
+    const minV = Math.max(0, Math.floor(Math.min(...allVals) * 0.85));
+    const maxV = Math.ceil(Math.max(...allVals) * 1.1) || 100;
+
+    const xFor = (i) =>
+      points.length === 1 ? pad.left + plotW / 2 : pad.left + (i / (points.length - 1)) * plotW;
+    const yFor = (val) => pad.top + plotH - ((val - minV) / Math.max(1, maxV - minV)) * plotH;
+
+    const gridLines = [0, 0.25, 0.5, 0.75, 1]
+      .map((frac) => {
+        const val = Math.round(minV + frac * (maxV - minV));
+        const y = yFor(val);
+        return `
+        <line x1="${pad.left}" y1="${y}" x2="${w - pad.right}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3" />
+        <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${val}</text>`;
+      })
+      .join("");
+
+    const pathsHtml = seriesKeys
+      .map((s) => {
+        const coords = points.map((p, i) => {
+          const val = toDisplayWeight(p.snapshotWeightsKg?.[s.key] || state.weights[s.key]);
+          return { x: xFor(i), y: yFor(val), val };
+        });
+        const d = coords.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
+        const dots = coords
+          .map((pt) => `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="${s.color}" />`)
+          .join("");
+        return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.6" stroke-linecap="round" />${dots}`;
+      })
+      .join("");
+
+    const xLabels = points
+      .map((p, i) => `<text x="${xFor(i)}" y="${h - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">#${i + 1} (${p.day})</text>`)
+      .join("");
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" width="100%" style="min-width:460px;display:block;">
+        ${gridLines}
+        ${pathsHtml}
+        ${xLabels}
+      </svg>`;
+  }
+
+  // ---------- Recipes Tab ----------
+  function renderRecipesTab() {
+    document.getElementById("swap-grid").innerHTML = ONION_GARLIC_SWAPS.map(
+      (s) => `
+      <div class="swap-box">
+        <div class="swap-from">Avoid: ${escapeHtml(s.avoid)}</div>
+        <div class="swap-to">Use: ${escapeHtml(s.use)}</div>
+        <p class="muted-text small">${escapeHtml(s.note)}</p>
+      </div>`
+    ).join("");
+
+    document.querySelectorAll("#recipe-filters .chip-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.filter === state.recipeFilter);
+    });
+
+    const query = state.recipeSearch.trim().toLowerCase();
+    const filtered = RECIPES.filter((r) => {
+      const f = state.recipeFilter;
+      if (f === "40plus" && r.protein < 40) return false;
+      if (f === "quick" && r.prepMin > 20) return false;
+      if (f === "beef-pork" && r.category !== "beef-pork") return false;
+      if (f === "seafood" && r.category !== "seafood") return false;
+      if (f === "plant-dairy" && r.category !== "plant-dairy") return false;
+
+      if (query) {
+        const haystack = [r.title, r.swapNote, ...r.tags, ...r.ingredients.map((i) => i.name)]
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+      return true;
+    });
+
+    const grid = document.getElementById("recipes-grid");
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="card"><p class="muted-text">No recipes matched your search. Clear filters to view all high-protein low-FODMAP meals.</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered
+      .map(
+        (r) => `
+      <article class="recipe-card">
+        <div>
+          <div class="recipe-card-top">
+            <h3 class="card-title">${escapeHtml(r.title)}</h3>
+            <span class="protein-badge">${r.protein}g Protein</span>
+          </div>
+          <p class="muted-text small">${r.prepMin} min · Strictly no chicken, no mushrooms</p>
+
+          <div class="macro-strip">
+            <div><span class="macro-val">${r.protein}g</span><span class="macro-lbl">Protein</span></div>
+            <div><span class="macro-val">${r.carbs}g</span><span class="macro-lbl">Carbs</span></div>
+            <div><span class="macro-val">${r.fat}g</span><span class="macro-lbl">Fat</span></div>
+            <div><span class="macro-val">${r.calories}</span><span class="macro-lbl">kcal</span></div>
+          </div>
+
+          <div class="swap-callout">
+            Low-FODMAP Swap: ${escapeHtml(r.swapNote)}
+          </div>
+        </div>
+
+        <div class="recipe-card-actions">
+          <button type="button" class="btn btn-secondary btn-sm view-recipe-btn" data-id="${r.id}">View Recipe</button>
+          <button type="button" class="btn btn-primary btn-sm add-recipe-shop-btn" data-id="${r.id}">+ Shopping List</button>
+        </div>
+      </article>`
+      )
+      .join("");
+
+    grid.querySelectorAll(".view-recipe-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => openRecipeModal(e.currentTarget.dataset.id));
+    });
+    grid.querySelectorAll(".add-recipe-shop-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => addRecipeToShoppingList(e.currentTarget.dataset.id));
+    });
+  }
+
+  function openRecipeModal(recipeId) {
+    const r = RECIPES.find((item) => item.id === recipeId);
+    if (!r) return;
+    const modal = document.getElementById("recipe-modal");
+    const content = document.getElementById("modal-recipe-content");
+
+    content.innerHTML = `
+      <span class="pill pill-soft-emerald">Low-FODMAP · No Chicken · No Mushrooms</span>
+      <h2 id="modal-recipe-title" style="margin-top:8px;">${escapeHtml(r.title)}</h2>
+      <p class="muted-text small" style="margin-top:4px;">${r.prepMin} min · ${r.protein}g Protein · ${r.carbs}g Carbs · ${r.fat}g Fat · ${r.calories} kcal</p>
+
+      <div class="swap-callout" style="margin-top:12px;">
+        <strong>Onion &amp; Garlic Swap:</strong> ${escapeHtml(r.swapNote)}
+      </div>
+
+      <div class="modal-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <h4>Ingredients (1 Serving)</h4>
+          <button type="button" class="btn btn-sm btn-primary" id="modal-add-all-btn">Add All to Shopping List</button>
+        </div>
+        ${r.ingredients
+          .map(
+            (ing, idx) => `
+          <div class="ingredient-row">
+            <span><strong>${escapeHtml(ing.name)}</strong> — <span class="muted-text">${escapeHtml(ing.qty)}</span></span>
+            <button type="button" class="btn btn-sm btn-secondary modal-add-one-btn" data-idx="${idx}">+ List</button>
+          </div>`
+          )
+          .join("")}
+      </div>
+
+      <div class="modal-section">
+        <h4>Method</h4>
+        <ol class="steps-list">
+          ${r.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
+        </ol>
+      </div>
+    `;
+
+    document.getElementById("modal-add-all-btn").addEventListener("click", () => addRecipeToShoppingList(r.id));
+    content.querySelectorAll(".modal-add-one-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const ing = r.ingredients[Number(e.currentTarget.dataset.idx)];
+        addItemToShoppingList({ name: ing.name, qty: ing.qty, category: ing.cat, source: r.title });
+        showToast(`Added "${ing.name}" to shopping list`);
+      });
+    });
+
+    modal.classList.remove("hidden");
+  }
+
+  function closeRecipeModal() {
+    document.getElementById("recipe-modal").classList.add("hidden");
+  }
+
+  // ---------- Shopping List ----------
+  function addItemToShoppingList({ name, qty = "", category = "Household & Other", source = "Custom item" }) {
+    const cleanName = name.trim();
+    if (!cleanName) return;
+
+    const existing = state.shoppingList.find(
+      (item) => item.name.toLowerCase() === cleanName.toLowerCase() && !item.checked
+    );
+
+    if (existing) {
+      if (qty && !existing.qty.includes(qty)) {
+        existing.qty = existing.qty ? `${existing.qty} + ${qty}` : qty;
+      }
+      if (source && !existing.sources.includes(source)) {
+        existing.sources.push(source);
+      }
+    } else {
+      state.shoppingList.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name: cleanName,
+        qty: qty.trim(),
+        category,
+        sources: [source],
+        checked: false
+      });
+    }
+    saveState();
+    updateShopBadges();
+  }
+
+  function addRecipeToShoppingList(recipeId) {
+    const r = RECIPES.find((item) => item.id === recipeId);
+    if (!r) return;
+    r.ingredients.forEach((ing) => {
+      addItemToShoppingList({
+        name: ing.name,
+        qty: ing.qty,
+        category: ing.cat,
+        source: r.title
+      });
+    });
+    if (state.activeTab === "shop") renderShopTab();
+    showToast(`Added ${r.ingredients.length} ingredients from "${r.title}"`);
+  }
+
+  function updateShopBadges() {
+    const uncheckedCount = state.shoppingList.filter((i) => !i.checked).length;
+    document.getElementById("nav-shop-badge").textContent = uncheckedCount;
+    document.getElementById("mobile-shop-badge").textContent = uncheckedCount;
+  }
+
+  function renderShopTab() {
+    updateShopBadges();
+
+    const total = state.shoppingList.length;
+    const checked = state.shoppingList.filter((i) => i.checked).length;
+    const pct = total === 0 ? 0 : Math.round((checked / total) * 100);
+
+    document.getElementById("shop-progress-text").textContent = `${checked} of ${total} items checked`;
+    document.getElementById("shop-progress-fill").style.width = `${pct}%`;
+
+    const recipeSources = new Set();
+    state.shoppingList.forEach((item) =>
+      item.sources.forEach((s) => {
+        if (s !== "Custom item") recipeSources.add(s);
+      })
+    );
+    document.getElementById("shop-recipe-count").textContent =
+      recipeSources.size > 0 ? `${recipeSources.size} recipe(s) included` : "";
+
+    const container = document.getElementById("shopping-categories");
+    if (total === 0) {
+      container.innerHTML = `
+        <div class="card" style="grid-column:1/-1;text-align:center;padding:28px;">
+          <h3>Your shopping list is empty</h3>
+          <p class="muted-text small" style="margin:6px 0 14px;">Add custom items above (groceries, toiletries, gym supplies) or tap "+ Shopping List" on any Low-FODMAP recipe.</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="add-pantry-basics-btn">
+            + Add Low-FODMAP Pantry Essentials (Garlic-Infused Oil, Hing, Chives, Scallions)
+          </button>
+        </div>`;
+      document.getElementById("add-pantry-basics-btn").addEventListener("click", () => {
+        [
+          { name: "Garlic-infused olive oil", qty: "1 bottle", category: "Pantry & Infused Oils" },
+          { name: "Asafoetida (hing) powder", qty: "1 small jar", category: "Pantry & Infused Oils" },
+          { name: "Fresh chives", qty: "1 bunch", category: "Produce & Herbs" },
+          { name: "Spring onions / scallions (use green tops)", qty: "1 bunch", category: "Produce & Herbs" }
+        ].forEach((b) => addItemToShoppingList({ ...b, source: "Low-FODMAP Starter" }));
+        renderShopTab();
+        showToast("Added Low-FODMAP kitchen essentials!");
+      });
+      return;
+    }
+
+    const grouped = {};
+    state.shoppingList.forEach((item) => {
+      if (!grouped[item.category]) grouped[item.category] = [];
+      grouped[item.category].push(item);
+    });
+
+    container.innerHTML = Object.entries(grouped)
+      .map(([cat, items]) => {
+        const itemsHtml = items
+          .map(
+            (item) => `
+          <div class="shop-item ${item.checked ? "checked" : ""}">
+            <label class="shop-item-left">
+              <input type="checkbox" class="shop-checkbox" data-id="${item.id}" ${item.checked ? "checked" : ""} />
+              <div>
+                <div class="shop-item-name">${escapeHtml(item.name)} ${item.qty ? `<span class="muted-text">(${escapeHtml(item.qty)})</span>` : ""}</div>
+                <div class="shop-item-meta">${escapeHtml(item.sources.join(" · "))}</div>
+              </div>
+            </label>
+            <button type="button" class="shop-del-btn" data-id="${item.id}" aria-label="Remove ${escapeHtml(item.name)}">&times;</button>
+          </div>`
+          )
+          .join("");
+
+        return `
+        <div class="shop-cat-card">
+          <div class="shop-cat-header">
+            <h3>${escapeHtml(cat)}</h3>
+            <span class="pill pill-soft-emerald">${items.filter((i) => !i.checked).length} left</span>
+          </div>
+          <div class="shop-items-list">${itemsHtml}</div>
+        </div>`;
+      })
+      .join("");
+
+    container.querySelectorAll(".shop-checkbox").forEach((cb) => {
+      cb.addEventListener("change", (e) => {
+        const target = state.shoppingList.find((i) => i.id === e.target.dataset.id);
+        if (target) {
+          target.checked = e.target.checked;
+          saveState();
+          renderShopTab();
+        }
+      });
+    });
+
+    container.querySelectorAll(".shop-del-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const id = e.currentTarget.dataset.id;
+        state.shoppingList = state.shoppingList.filter((i) => i.id !== id);
+        saveState();
+        renderShopTab();
+      });
+    });
+  }
+
+  // ---------- Event Wiring ----------
+  function init() {
+    applyTheme();
+    syncUnitLabels();
+    renderBanner();
+    updateShopBadges();
+    switchTab(state.activeTab);
+
+    // Nav tabs
+    document.querySelectorAll(".nav-btn, .mobile-nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Unit toggle
+    document.querySelectorAll(".unit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.unit === btn.dataset.unit) return;
+        state.unit = btn.dataset.unit;
+        draftSets = {}; // re-compute display weights cleanly
+        document.getElementById("plate-target-weight").value = state.unit === "lb" ? 135 : 60;
+        saveState();
+        syncUnitLabels();
+        if (state.activeTab === "train") renderTrainTab();
+        if (state.activeTab === "lifts") renderLiftsTab();
+      });
+    });
+
+    // Theme toggle
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      saveState();
+      applyTheme();
+    });
+
+    // Banner actions
+    document.getElementById("banner-next-btn").addEventListener("click", () => {
+      state.bannerRecipeIdx = (state.bannerRecipeIdx + 1) % RECIPES.length;
+      saveState();
+      renderBanner();
+    });
+    document.getElementById("banner-view-btn").addEventListener("click", () => {
+      const idx = ((state.bannerRecipeIdx % RECIPES.length) + RECIPES.length) % RECIPES.length;
+      openRecipeModal(RECIPES[idx].id);
+    });
+    document.getElementById("banner-add-shop-btn").addEventListener("click", () => {
+      const idx = ((state.bannerRecipeIdx % RECIPES.length) + RECIPES.length) % RECIPES.length;
+      addRecipeToShoppingList(RECIPES[idx].id);
+    });
+    document.getElementById("banner-swaps-btn").addEventListener("click", () => {
+      switchTab("recipes");
+      document.getElementById("swap-guide-card").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // Calibration controls
+    document.getElementById("toggle-calibration-btn").addEventListener("click", () => {
+      state.calibrationOpen = !state.calibrationOpen;
+      saveState();
+      renderCalibration();
+    });
+
+    document.getElementById("save-calibration-btn").addEventListener("click", () => {
+      state.weights.squat = toKgWeight(document.getElementById("start-squat").value);
+      state.weights.deadlift = toKgWeight(document.getElementById("start-deadlift").value);
+      state.weights.cleanpress = toKgWeight(document.getElementById("start-cleanpress").value);
+      state.rampMode = document.getElementById("ramp-mode").value;
+      draftSets = {};
+      saveState();
+      renderTrainTab();
+      document.getElementById("calibration-feedback").textContent = "Working weights updated!";
+      setTimeout(() => (document.getElementById("calibration-feedback").textContent = ""), 2500);
+    });
+
+    document.getElementById("preset-fresh-btn").addEventListener("click", () => {
+      state.weights = { ...STARTER_WEIGHTS_KG };
+      draftSets = {};
+      saveState();
+      renderTrainTab();
+      showToast("Reset to conservative starter weights!");
+    });
+
+    // Day selector
+    document.querySelectorAll(".day-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeDay = btn.dataset.day;
+        saveState();
+        renderTrainTab();
+      });
+    });
+
+    // Timer controls
+    document.querySelectorAll(".timer-presets .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setTimerPreset(btn.dataset.timer));
+    });
+    document.getElementById("timer-start-btn").addEventListener("click", startTimer);
+    document.getElementById("timer-pause-btn").addEventListener("click", stopTimer);
+    document.getElementById("timer-reset-btn").addEventListener("click", resetTimer);
+    renderTimer();
+
+    // Plate calc input
+    document.getElementById("plate-target-weight").addEventListener("input", renderPlateCalculator);
+
+    // Clear history
+    document.getElementById("clear-history-btn").addEventListener("click", () => {
+      if (state.history.length === 0) return;
+      state.history = [];
+      saveState();
+      renderLiftsTab();
+      showToast("Workout history cleared");
+    });
+
+    // Recipe filters & search
+    document.querySelectorAll("#recipe-filters .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.recipeFilter = btn.dataset.filter;
+        saveState();
+        renderRecipesTab();
+      });
+    });
+    document.getElementById("recipe-search").addEventListener("input", (e) => {
+      state.recipeSearch = e.target.value;
+      renderRecipesTab();
+    });
+
+    // Modal close
+    document.getElementById("modal-close-btn").addEventListener("click", closeRecipeModal);
+    document.getElementById("recipe-modal").addEventListener("click", (e) => {
+      if (e.target.id === "recipe-modal") closeRecipeModal();
+    });
+
+    // Shopping list custom add & actions
+    document.getElementById("add-shop-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById("custom-item-name");
+      const qtyEl = document.getElementById("custom-item-qty");
+      const catEl = document.getElementById("custom-item-cat");
+      if (!nameEl.value.trim()) return;
+      addItemToShoppingList({
+        name: nameEl.value,
+        qty: qtyEl.value,
+        category: catEl.value,
+        source: "Custom item"
+      });
+      nameEl.value = "";
+      qtyEl.value = "";
+      renderShopTab();
+      showToast("Added to shopping list");
+    });
+
+    document.getElementById("clear-checked-btn").addEventListener("click", () => {
+      state.shoppingList = state.shoppingList.filter((i) => !i.checked);
+      saveState();
+      renderShopTab();
+    });
+
+    document.getElementById("clear-all-shop-btn").addEventListener("click", () => {
+      state.shoppingList = [];
+      saveState();
+      renderShopTab();
+    });
+
+    document.getElementById("copy-shop-btn").addEventListener("click", async () => {
+      if (state.shoppingList.length === 0) {
+        showToast("Shopping list is empty");
+        return;
+      }
+      const lines = state.shoppingList.map(
+        (i) => `${i.checked ? "[x]" : "[ ]"} ${i.name}${i.qty ? ` (${i.qty})` : ""} — ${i.category}`
+      );
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast("Copied shopping list to clipboard!");
+      } catch {
+        showToast("Could not access clipboard in this browser");
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();

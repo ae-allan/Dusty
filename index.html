@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iron &amp; Fuel — Strength, Conditioning &amp; Low-FODMAP Kitchen</title>
+  <meta name="description" content="Personal strength and conditioning return-to-barbell tracker (Squat, Deadlift, Clean & Press) with high-protein, chicken-free, mushroom-free, low-FODMAP recipes and a smart shopping list." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12" />
+            </svg>
+          </div>
+          <div>
+            <span class="brand-title">Iron &amp; Fuel</span>
+            <span class="brand-sub">Return-to-Barbell &amp; Low-FODMAP Kitchen</span>
+          </div>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Primary navigation">
+          <button class="nav-btn active" data-tab="train">Train</button>
+          <button class="nav-btn" data-tab="lifts">Lifts &amp; Form</button>
+          <button class="nav-btn" data-tab="recipes">Recipes</button>
+          <button class="nav-btn" data-tab="shop">
+            Shopping List
+            <span class="nav-badge" id="nav-shop-badge">0</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="unit-toggle" role="group" aria-label="Weight unit">
+            <button class="unit-btn active" data-unit="kg" id="unit-kg">kg</button>
+            <button class="unit-btn" data-unit="lb" id="unit-lb">lb</button>
+          </div>
+          <button class="icon-btn" id="theme-toggle" title="Toggle dark/light mode" aria-label="Toggle theme">
+            <svg id="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="theme-icon-moon" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Persistent Recipe Spotlight Banner -->
+    <section class="recipe-banner" aria-label="Featured Low-FODMAP High-Protein Recipe">
+      <div class="recipe-banner-inner">
+        <div class="recipe-banner-left">
+          <div class="banner-pills">
+            <span class="pill pill-emerald">Low-FODMAP Kitchen</span>
+            <span class="pill pill-outline">No Chicken</span>
+            <span class="pill pill-outline">No Mushrooms</span>
+            <span class="pill pill-outline">Onion &amp; Garlic Swapped</span>
+          </div>
+          <div class="banner-headline-row">
+            <div>
+              <p class="banner-kicker">Today's Post-Lift Fuel Spotlight</p>
+              <h2 class="banner-title" id="banner-recipe-title">Garlic-Oil Seared Sirloin &amp; Herb Potatoes</h2>
+              <p class="banner-meta" id="banner-recipe-meta">
+                <strong>48g Protein</strong> · 540 kcal · Swap: Garlic-infused olive oil + scallion green tops
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="recipe-banner-actions">
+          <button class="btn btn-sm btn-ghost-light" id="banner-next-btn" title="Next featured recipe">Next Meal ↻</button>
+          <button class="btn btn-sm btn-white" id="banner-view-btn">View Recipe</button>
+          <button class="btn btn-sm btn-emerald" id="banner-add-shop-btn">+ Add to Shopping List</button>
+          <button class="btn btn-sm btn-ghost-light" id="banner-swaps-btn">Onion/Garlic Swaps</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- TAB 1: TRAIN -->
+      <section class="tab-panel active" id="tab-train" aria-labelledby="train-heading">
+        <div class="section-header-row">
+          <div>
+            <h1 id="train-heading" class="page-title">Return-to-Strength &amp; Conditioning</h1>
+            <p class="page-subtitle">Rebuilding Squat, Deadlift, Clean &amp; Press and work capacity from the ground up — smart progression without burnout.</p>
+          </div>
+          <div class="header-stats-strip">
+            <div class="mini-stat">
+              <span class="mini-stat-label">Sessions Done</span>
+              <span class="mini-stat-val" id="stat-sessions">0</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Next Up</span>
+              <span class="mini-stat-val" id="stat-next-day">Day A</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Starting Back Calibration Card -->
+        <div class="card calibration-card" id="calibration-card">
+          <div class="card-head-toggle">
+            <div>
+              <span class="eyebrow">Re-Entry Calibration</span>
+              <h2 class="card-title">Starting Weights &amp; Ramp Settings</h2>
+              <p class="muted-text">Set conservative weights you can move with crisp form right now. Completing all target reps automatically advances your next session.</p>
+            </div>
+            <button class="btn btn-sm btn-secondary" id="toggle-calibration-btn">Hide / Edit</button>
+          </div>
+          <div class="calibration-body" id="calibration-body">
+            <div class="calibration-grid">
+              <div class="field-group">
+                <label for="start-squat">Back Squat (<span class="unit-label">kg</span>)</label>
+                <input type="number" id="start-squat" min="10" step="2.5" />
+              </div>
+              <div class="field-group">
+                <label for="start-deadlift">Deadlift (<span class="unit-label">kg</span>)</label>
+                <input type="number" id="start-deadlift" min="20" step="2.5" />
+              </div>
+              <div class="field-group">
+                <label for="start-cleanpress">Clean &amp; Press (<span class="unit-label">kg</span>)</label>
+                <input type="number" id="start-cleanpress" min="10" step="2.5" />
+              </div>
+              <div class="field-group">
+                <label for="ramp-mode">Re-Entry Pace</label>
+                <select id="ramp-mode">
+                  <option value="steady">Steady Rebuild (+2.5 kg / +5 lb per clean session)</option>
+                  <option value="gentle">Gentle Joint Ramp (+1.25 kg / +2.5 lb upper, +2.5 kg lower)</option>
+                </select>
+              </div>
+            </div>
+            <div class="calibration-actions">
+              <button class="btn btn-primary btn-sm" id="save-calibration-btn">Update Working Weights</button>
+              <button class="btn btn-secondary btn-sm" id="preset-fresh-btn">Use Conservative Starter Preset</button>
+              <span class="save-hint" id="calibration-feedback"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Split Selector + Timer Layout -->
+        <div class="train-layout">
+          <div class="train-main">
+            <!-- Day Selector Pills -->
+            <div class="day-tabs" role="tablist" aria-label="Training days">
+              <button class="day-tab active" data-day="A" role="tab">
+                <span class="day-tab-code">DAY A</span>
+                <span class="day-tab-name">Squat &amp; Clean/Press</span>
+              </button>
+              <button class="day-tab" data-day="B" role="tab">
+                <span class="day-tab-code">DAY B</span>
+                <span class="day-tab-name">Deadlift &amp; Hinge Engine</span>
+              </button>
+              <button class="day-tab" data-day="C" role="tab">
+                <span class="day-tab-code">DAY C</span>
+                <span class="day-tab-name">Volume &amp; Conditioning</span>
+              </button>
+            </div>
+
+            <!-- Active Workout Card -->
+            <div class="card workout-card" id="workout-card">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Rest & Conditioning Timer + Plate Calculator -->
+          <aside class="train-sidebar">
+            <div class="card timer-card">
+              <div class="card-header-compact">
+                <div>
+                  <span class="eyebrow">Gym Clock</span>
+                  <h3 class="card-title">Rest &amp; Conditioning Timer</h3>
+                </div>
+                <label class="sound-toggle" title="Toggle timer chime">
+                  <input type="checkbox" id="timer-sound" checked />
+                  <span>Beep</span>
+                </label>
+              </div>
+              <div class="timer-display-box">
+                <div class="timer-mode-label" id="timer-mode-label">REST TIMER</div>
+                <div class="timer-clock" id="timer-clock">02:00</div>
+                <div class="timer-round-info" id="timer-round-info">Ready</div>
+              </div>
+              <div class="timer-presets">
+                <button class="chip-btn" data-timer="rest:90">90s Rest</button>
+                <button class="chip-btn" data-timer="rest:120">2:00 Rest</button>
+                <button class="chip-btn" data-timer="rest:180">3:00 Rest</button>
+                <button class="chip-btn chip-accent" data-timer="emom:10">10m EMOM</button>
+                <button class="chip-btn chip-accent" data-timer="interval:40:20:5">5× 40/20s</button>
+              </div>
+              <div class="timer-controls">
+                <button class="btn btn-primary btn-sm" id="timer-start-btn">Start</button>
+                <button class="btn btn-secondary btn-sm" id="timer-pause-btn">Pause</button>
+                <button class="btn btn-secondary btn-sm" id="timer-reset-btn">Reset</button>
+              </div>
+            </div>
+
+            <div class="card plate-card">
+              <span class="eyebrow">Barbell Loading</span>
+              <h3 class="card-title">Plate Calculator</h3>
+              <div class="plate-input-row">
+                <input type="number" id="plate-target-weight" min="20" step="2.5" value="60" aria-label="Target barbell weight" />
+                <span class="plate-unit-pill unit-label">kg</span>
+                <span class="muted-text small">(20 kg / 45 lb bar)</span>
+              </div>
+              <div class="plate-visual" id="plate-visual">
+                <!-- Populated by app.js -->
+              </div>
+              <p class="plate-text" id="plate-text"></p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 2: LIFTS & FORM -->
+      <section class="tab-panel" id="tab-lifts" aria-labelledby="lifts-heading">
+        <div class="section-header-row">
+          <div>
+            <h1 id="lifts-heading" class="page-title">Core Lifts, Progress &amp; Technique</h1>
+            <p class="page-subtitle">Track working weights across Squat, Deadlift, and Clean &amp; Press and refresh crisp barbell mechanics.</p>
+          </div>
+        </div>
+
+        <!-- Core 3 Lift Summary Cards -->
+        <div class="lift-summary-grid" id="lift-summary-grid">
+          <!-- Populated by app.js -->
+        </div>
+
+        <!-- SVG Progress Chart -->
+        <div class="card chart-card">
+          <div class="chart-header">
+            <div>
+              <span class="eyebrow">Progression Trend</span>
+              <h2 class="card-title">Working Weight History</h2>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><i class="dot dot-squat"></i>Squat</span>
+              <span class="legend-item"><i class="dot dot-deadlift"></i>Deadlift</span>
+              <span class="legend-item"><i class="dot dot-cleanpress"></i>Clean &amp; Press</span>
+            </div>
+          </div>
+          <div class="chart-container" id="lift-chart-container">
+            <!-- SVG Chart rendered by app.js -->
+          </div>
+        </div>
+
+        <!-- Technique & Return-to-Lifting Cues -->
+        <div class="form-guides-grid" id="form-guides-grid">
+          <!-- Populated by app.js -->
+        </div>
+
+        <!-- Workout History Log -->
+        <div class="card history-card">
+          <div class="card-head-toggle">
+            <div>
+              <span class="eyebrow">Training Log</span>
+              <h2 class="card-title">Completed Sessions</h2>
+            </div>
+            <button class="btn btn-sm btn-secondary" id="clear-history-btn">Clear Log</button>
+          </div>
+          <div id="workout-history-list" class="history-list">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: RECIPES -->
+      <section class="tab-panel" id="tab-recipes" aria-labelledby="recipes-heading">
+        <div class="section-header-row">
+          <div>
+            <h1 id="recipes-heading" class="page-title">High-Protein Low-FODMAP Recipes</h1>
+            <p class="page-subtitle">Built to fuel strength recovery — strictly <strong>no chicken</strong>, <strong>no mushrooms</strong>, and <strong>smart onion &amp; garlic swaps</strong>.</p>
+          </div>
+        </div>
+
+        <!-- Low-FODMAP Onion & Garlic Swap Guide Card -->
+        <div class="card swap-guide-card" id="swap-guide-card">
+          <div class="swap-guide-header">
+            <div>
+              <span class="pill pill-emerald">Low-FODMAP Flavor Guide</span>
+              <h2 class="card-title">Onion &amp; Garlic Alternatives Used in Every Meal</h2>
+              <p class="muted-text">Fructans in onion and garlic bulbs are water-soluble, not oil-soluble. That means infused oils and green tops give big savory flavor without gut flare-ups.</p>
+            </div>
+          </div>
+          <div class="swap-grid" id="swap-grid">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="recipe-controls">
+          <div class="filter-chips" id="recipe-filters" role="group" aria-label="Filter recipes">
+            <button class="chip-btn active" data-filter="all">All Meals</button>
+            <button class="chip-btn" data-filter="40plus">40g+ Protein</button>
+            <button class="chip-btn" data-filter="quick">Quick (&le; 20 min)</button>
+            <button class="chip-btn" data-filter="beef-pork">Beef &amp; Pork</button>
+            <button class="chip-btn" data-filter="seafood">Seafood</button>
+            <button class="chip-btn" data-filter="plant-dairy">Tofu, Eggs &amp; Dairy</button>
+          </div>
+          <div class="search-box">
+            <input type="search" id="recipe-search" placeholder="Search ingredients or meals..." aria-label="Search recipes" />
+          </div>
+        </div>
+
+        <!-- Recipes Grid -->
+        <div class="recipes-grid" id="recipes-grid">
+          <!-- Populated by app.js -->
+        </div>
+      </section>
+
+      <!-- TAB 4: SHOPPING LIST -->
+      <section class="tab-panel" id="tab-shop" aria-labelledby="shop-heading">
+        <div class="section-header-row">
+          <div>
+            <h1 id="shop-heading" class="page-title">Smart Shopping List</h1>
+            <p class="page-subtitle">Add ingredients from any high-protein recipe in one tap, plus anything else you need for the week.</p>
+          </div>
+          <div class="shop-header-actions">
+            <button class="btn btn-sm btn-secondary" id="copy-shop-btn">Copy List</button>
+            <button class="btn btn-sm btn-secondary" id="clear-checked-btn">Clear Checked</button>
+            <button class="btn btn-sm btn-danger-outline" id="clear-all-shop-btn">Clear All</button>
+          </div>
+        </div>
+
+        <!-- Add Custom Item Form -->
+        <div class="card add-item-card">
+          <h2 class="card-title">Add Your Own Item</h2>
+          <p class="muted-text small">Add anything else you need to buy — groceries, gym snacks, household supplies, or toiletries.</p>
+          <form id="add-shop-form" class="add-shop-form">
+            <input type="text" id="custom-item-name" placeholder="e.g. Toilet paper, Coffee beans, Electrolytes, Rolled oats..." required />
+            <input type="text" id="custom-item-qty" placeholder="Qty (e.g. 2 packs)" />
+            <select id="custom-item-cat" aria-label="Category">
+              <option value="Household &amp; Other">Household &amp; Other</option>
+              <option value="Produce &amp; Herbs">Produce &amp; Herbs</option>
+              <option value="Meat &amp; Seafood">Meat &amp; Seafood</option>
+              <option value="Pantry &amp; Infused Oils">Pantry &amp; Infused Oils</option>
+              <option value="Dairy, Eggs &amp; Tofu">Dairy, Eggs &amp; Tofu</option>
+            </select>
+            <button type="submit" class="btn btn-primary">+ Add Item</button>
+          </form>
+        </div>
+
+        <!-- Progress & Categories -->
+        <div class="shop-progress-bar-wrap">
+          <div class="shop-progress-info">
+            <span id="shop-progress-text">0 of 0 items checked</span>
+            <span id="shop-recipe-count" class="muted-text small"></span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="shop-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="shopping-categories" class="shopping-categories">
+          <!-- Populated by app.js -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button class="mobile-nav-btn active" data-tab="train">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>
+        <span>Train</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="lifts">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span>Lifts</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="recipes">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+        <span>Recipes</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="shop">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        <span>Shop (<span id="mobile-shop-badge">0</span>)</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Recipe Detail Modal -->
+  <div class="modal-backdrop hidden" id="recipe-modal" role="dialog" aria-modal="true" aria-labelledby="modal-recipe-title">
+    <div class="modal-dialog">
+      <button class="modal-close" id="modal-close-btn" aria-label="Close modal">&times;</button>
+      <div id="modal-recipe-content"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
