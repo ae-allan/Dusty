@@ -11,11 +11,12 @@
     activeDay: "A",
     nextDay: "A",
     rampMode: "steady",
-    calibrationOpen: true,
+    calibrationOpen: false,
     bannerRecipeIdx: 0,
     weights: { ...STARTER_WEIGHTS_KG },
     history: [],
     shoppingList: [],
+    dustyWalks: [],
     recipeFilter: "all",
     recipeSearch: ""
   };
@@ -49,7 +50,8 @@
         nextDay: validDay(parsed.nextDay),
         weights: { ...STARTER_WEIGHTS_KG, ...(parsed.weights || {}) },
         history: Array.isArray(parsed.history) ? parsed.history : [],
-        shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : []
+        shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
+        dustyWalks: Array.isArray(parsed.dustyWalks) ? parsed.dustyWalks : []
       };
     } catch {
       return structuredCloneCompat(DEFAULT_STATE);
@@ -146,8 +148,15 @@
       btn.classList.toggle("active", btn.dataset.tab === tabName);
     });
 
+    const banner = document.getElementById("recipe-banner");
+    if (banner) {
+      banner.classList.toggle("hidden", tabName !== "recipes" && tabName !== "shop");
+    }
+
     if (tabName === "lifts") {
       renderLiftsTab();
+    } else if (tabName === "dusty") {
+      renderDustyTab();
     } else if (tabName === "recipes") {
       renderRecipesTab();
     } else if (tabName === "shop") {
@@ -170,6 +179,14 @@
   function renderCalibration() {
     const body = document.getElementById("calibration-body");
     body.classList.toggle("hidden", !state.calibrationOpen);
+    const toggleBtn = document.getElementById("toggle-calibration-btn");
+    if (toggleBtn) {
+      toggleBtn.textContent = state.calibrationOpen ? "Done Editing" : "Edit Starting Weights";
+    }
+    const summaryEl = document.getElementById("calibration-summary-line");
+    if (summaryEl) {
+      summaryEl.textContent = `Squat ${formatWeight(state.weights.squat)} · Deadlift ${formatWeight(state.weights.deadlift)} · Clean & Press ${formatWeight(state.weights.cleanpress)}`;
+    }
 
     document.getElementById("start-squat").value = toDisplayWeight(state.weights.squat);
     document.getElementById("start-deadlift").value = toDisplayWeight(state.weights.deadlift);
@@ -230,6 +247,26 @@
     ensureDraftSets(dayKey);
 
     const card = document.getElementById("workout-card");
+
+    let totalSetsCount = 0;
+    let doneSetsCount = 0;
+    const overviewItemsHtml = day.exercises
+      .map((ex) => {
+        const sets = draftSets[`${dayKey}:${ex.id}`] || [];
+        totalSetsCount += sets.length;
+        const exDone = sets.filter((s) => s.done).length;
+        doneSetsCount += exDone;
+        const targetKg = ex.liftKey ? state.weights[ex.liftKey] * ex.multiplier : ex.fixedKg;
+        const targetDisplay = roundStep(targetKg);
+        const allDone = sets.length > 0 && exDone === sets.length;
+        return `
+        <div class="overview-item ${allDone ? "done" : ""}">
+          <span class="overview-item-title">${escapeHtml(ex.name.split(" (")[0])}</span>
+          <span class="overview-item-meta">${ex.sets} × ${ex.reps} @ ${targetDisplay} ${state.unit} (${exDone}/${sets.length})</span>
+        </div>`;
+      })
+      .join("");
+
     const exercisesHtml = day.exercises
       .map((ex) => {
         const key = `${dayKey}:${ex.id}`;
@@ -289,7 +326,24 @@
           <h2 class="card-title">${escapeHtml(day.title)}</h2>
           <p class="muted-text small">${escapeHtml(day.focus)}</p>
         </div>
-        <button type="button" class="btn btn-sm btn-secondary" id="reset-day-sets-btn">Reset Checkboxes</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-secondary" id="reset-day-sets-btn">Reset Checkboxes</button>
+          <button type="button" class="btn btn-sm btn-primary" id="quick-complete-workout-btn">Finish &amp; Save Workout</button>
+        </div>
+      </div>
+
+      <div class="workout-overview-box">
+        <div class="workout-overview-top">
+          <strong>Overall Workout at a Glance</strong>
+          <span class="pill pill-soft-emerald" id="workout-sets-progress">${doneSetsCount} / ${totalSetsCount} sets checked</span>
+        </div>
+        <div class="workout-overview-grid">
+          ${overviewItemsHtml}
+          <div class="overview-item">
+            <span class="overview-item-title">${escapeHtml(day.conditioning.title)}</span>
+            <span class="overview-item-meta">Finisher · ${day.conditioning.preset.startsWith("emom") ? "10 min EMOM" : "12 min AMRAP"}</span>
+          </div>
+        </div>
       </div>
 
       <div class="warmup-box">
@@ -335,9 +389,15 @@
             <input type="text" id="session-notes" placeholder="e.g. Bar speed felt snappy, completed 5 rounds of conditioning" />
           </div>
         </div>
-        <div class="workout-submit-row">
-          <span class="muted-text small">Completing all target sets at RPE ≤ 8 auto-progresses your next working weights.</span>
-          <button type="button" class="btn btn-primary" id="complete-workout-btn">Complete ${day.code} &amp; Save</button>
+        <div class="workout-complete-bar">
+          <div>
+            <strong>Finished this session?</strong>
+            <p class="muted-text small">Save to log progress &amp; auto-advance weights when target reps are met at RPE ≤ 8.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="mark-all-sets-btn">Mark All Sets Done</button>
+            <button type="button" class="btn btn-primary" id="complete-workout-btn">Complete ${day.code} &amp; Save</button>
+          </div>
         </div>
       </div>
     `;
@@ -363,6 +423,16 @@
             setTimerPreset(`rest:${exDef.restSec}`);
           }
         }
+        // Refresh overview progress pill
+        let doneTotal = 0;
+        let allTotal = 0;
+        day.exercises.forEach((item) => {
+          const list = draftSets[`${dayKey}:${item.id}`] || [];
+          allTotal += list.length;
+          doneTotal += list.filter((s) => s.done).length;
+        });
+        const pill = document.getElementById("workout-sets-progress");
+        if (pill) pill.textContent = `${doneTotal} / ${allTotal} sets checked`;
       });
     });
 
@@ -389,6 +459,14 @@
     });
 
     document.getElementById("complete-workout-btn").addEventListener("click", completeWorkoutSession);
+    document.getElementById("quick-complete-workout-btn").addEventListener("click", completeWorkoutSession);
+    document.getElementById("mark-all-sets-btn").addEventListener("click", () => {
+      day.exercises.forEach((ex) => {
+        (draftSets[`${dayKey}:${ex.id}`] || []).forEach((s) => (s.done = true));
+      });
+      renderTrainTab();
+      showToast("All sets marked complete!");
+    });
 
     renderPlateCalculator();
   }
@@ -1255,6 +1333,121 @@
     document.getElementById("anim-speed-btn").textContent = animPlayer.speed < 1 ? "Speed: 0.6×" : "Speed: 1×";
   }
 
+  // ---------- Dusty Walk Tracker ----------
+  function toLocalDatetimeValue(dateObj) {
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+  }
+
+  function formatRelativeWalkTime(isoDate) {
+    const walkDate = new Date(isoDate);
+    const diffMs = Date.now() - walkDate.getTime();
+    const diffMins = Math.round(diffMs / 60000);
+    if (diffMins < 0) return "Scheduled";
+    if (diffMins < 2) return "Just now";
+    if (diffMins < 60) return `${diffMins} min ago`;
+    const diffHours = Math.floor(diffMins / 60);
+    if (diffHours < 24) return `${diffHours}h ${diffMins % 60}m ago`;
+    const diffDays = Math.floor(diffHours / 24);
+    return `${diffDays} day${diffDays === 1 ? "" : "s"} ago`;
+  }
+
+  function sameCalendarDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
+  function logDustyWalk({ datetimeIso, duration, type, notes }) {
+    state.dustyWalks.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      date: datetimeIso || new Date().toISOString(),
+      duration: Number(duration) || 25,
+      type: type || "Neighborhood Loop",
+      notes: (notes || "").trim()
+    });
+    state.dustyWalks.sort((a, b) => new Date(b.date) - new Date(a.date));
+    saveState();
+    renderDustyTab();
+  }
+
+  function renderDustyTab() {
+    const dtInput = document.getElementById("dusty-walk-datetime");
+    if (dtInput && !dtInput.value) {
+      dtInput.value = toLocalDatetimeValue(new Date());
+    }
+
+    const now = new Date();
+    const todayWalks = state.dustyWalks.filter((w) => sameCalendarDay(new Date(w.date), now));
+    const sevenDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+    const weekWalks = state.dustyWalks.filter((w) => new Date(w.date) >= sevenDaysAgo);
+
+    document.getElementById("dusty-today-count").textContent = todayWalks.length;
+    document.getElementById("dusty-week-count").textContent = weekWalks.length;
+
+    const statusEl = document.getElementById("dusty-last-walk-status");
+    const subEl = document.getElementById("dusty-last-walk-sub");
+    if (state.dustyWalks.length === 0) {
+      statusEl.textContent = "No walks logged yet";
+      subEl.textContent = "Tap a quick walk below or log custom walk details.";
+    } else {
+      const latest = state.dustyWalks[0];
+      const d = new Date(latest.date);
+      const timeStr = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      const dateStr = sameCalendarDay(d, now)
+        ? `Today at ${timeStr}`
+        : d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + ` at ${timeStr}`;
+      statusEl.textContent = `${dateStr} (${formatRelativeWalkTime(latest.date)})`;
+      subEl.textContent = `${latest.duration} min · ${latest.type}${latest.notes ? ` · "${latest.notes}"` : ""}`;
+    }
+
+    // 7-day consistency strip
+    const stripEl = document.getElementById("dusty-week-strip");
+    const daysHtml = [];
+    for (let offset = 6; offset >= 0; offset--) {
+      const dayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+      const count = state.dustyWalks.filter((w) => sameCalendarDay(new Date(w.date), dayDate)).length;
+      const dayLbl = dayDate.toLocaleDateString(undefined, { weekday: "short" });
+      const isToday = offset === 0;
+      daysHtml.push(`
+        <div class="dusty-day-pill ${count > 0 ? "walked" : ""} ${isToday ? "today" : ""}">
+          <span class="dusty-day-name">${isToday ? "Today" : dayLbl}</span>
+          <span class="dusty-day-count">${count > 0 ? `${count} 🐾` : "—"}</span>
+        </div>`);
+    }
+    stripEl.innerHTML = daysHtml.join("");
+
+    // Walk history list
+    const listEl = document.getElementById("dusty-history-list");
+    if (state.dustyWalks.length === 0) {
+      listEl.innerHTML = `<p class="muted-text small">No walks logged yet for Dusty. Use the quick buttons above whenever you get back!</p>`;
+    } else {
+      listEl.innerHTML = state.dustyWalks
+        .map((w) => {
+          const d = new Date(w.date);
+          const dateStr = d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+          const timeStr = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+          return `
+          <div class="history-item">
+            <div>
+              <strong>${escapeHtml(w.type)} · ${w.duration} min</strong>
+              <p class="muted-text small">${dateStr} at ${timeStr} (${formatRelativeWalkTime(w.date)})</p>
+              ${w.notes ? `<p class="small" style="margin-top:4px;">"${escapeHtml(w.notes)}"</p>` : ""}
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary delete-walk-btn" data-id="${w.id}">Remove</button>
+          </div>`;
+        })
+        .join("");
+
+      listEl.querySelectorAll(".delete-walk-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const id = e.currentTarget.dataset.id;
+          state.dustyWalks = state.dustyWalks.filter((w) => w.id !== id);
+          saveState();
+          renderDustyTab();
+        });
+      });
+    }
+  }
+
   // ---------- Event Wiring ----------
   function init() {
     applyTheme();
@@ -1443,6 +1636,46 @@
       } catch {
         showToast("Could not access clipboard in this browser");
       }
+    });
+
+    // Dusty Walk Tracker
+    document.querySelectorAll(".dusty-quick-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const dur = Number(e.currentTarget.dataset.dur) || 25;
+        const type = e.currentTarget.dataset.type || "Neighborhood Loop";
+        logDustyWalk({
+          datetimeIso: new Date().toISOString(),
+          duration: dur,
+          type,
+          notes: ""
+        });
+        showToast(`Logged Dusty's ${dur} min ${type}!`);
+      });
+    });
+
+    document.getElementById("dusty-walk-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dtVal = document.getElementById("dusty-walk-datetime").value;
+      const durVal = document.getElementById("dusty-walk-duration").value;
+      const typeVal = document.getElementById("dusty-walk-type").value;
+      const notesEl = document.getElementById("dusty-walk-notes");
+      logDustyWalk({
+        datetimeIso: dtVal ? new Date(dtVal).toISOString() : new Date().toISOString(),
+        duration: durVal,
+        type: typeVal,
+        notes: notesEl.value
+      });
+      notesEl.value = "";
+      document.getElementById("dusty-walk-datetime").value = toLocalDatetimeValue(new Date());
+      showToast("Logged Dusty's walk!");
+    });
+
+    document.getElementById("dusty-clear-btn").addEventListener("click", () => {
+      if (state.dustyWalks.length === 0) return;
+      state.dustyWalks = [];
+      saveState();
+      renderDustyTab();
+      showToast("Dusty's walk log cleared");
     });
   }
 

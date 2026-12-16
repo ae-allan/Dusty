@@ -30,6 +30,7 @@
         <nav class="desktop-nav" aria-label="Primary navigation">
           <button class="nav-btn active" data-tab="train">Train</button>
           <button class="nav-btn" data-tab="lifts">Lifts &amp; Form</button>
+          <button class="nav-btn" data-tab="dusty">Dusty</button>
           <button class="nav-btn" data-tab="recipes">Recipes</button>
           <button class="nav-btn" data-tab="shop">
             Shopping List
@@ -55,8 +56,8 @@
       </div>
     </header>
 
-    <!-- Persistent Recipe Spotlight Banner -->
-    <section class="recipe-banner" aria-label="Featured Low-FODMAP High-Protein Recipe">
+    <!-- Recipe Spotlight Banner (shown on Recipes & Shopping List) -->
+    <section class="recipe-banner hidden" id="recipe-banner" aria-label="Featured Low-FODMAP High-Protein Recipe">
       <div class="recipe-banner-inner">
         <div class="recipe-banner-left">
           <div class="banner-pills">
@@ -109,17 +110,16 @@
           </div>
         </div>
 
-        <!-- Starting Back Calibration Card -->
+        <!-- Compact Starting Weights Calibration Bar (Expandable) -->
         <div class="card calibration-card" id="calibration-card">
           <div class="card-head-toggle">
             <div>
-              <span class="eyebrow">Re-Entry Calibration</span>
-              <h2 class="card-title">Starting Weights &amp; Ramp Settings</h2>
-              <p class="muted-text">Set conservative weights you can move with crisp form right now. Completing all target reps automatically advances your next session.</p>
+              <span class="eyebrow">Working Targets</span>
+              <p class="calibration-summary-line" id="calibration-summary-line">Squat 40 kg · Deadlift 60 kg · Clean &amp; Press 30 kg</p>
             </div>
-            <button class="btn btn-sm btn-secondary" id="toggle-calibration-btn">Hide / Edit</button>
+            <button class="btn btn-sm btn-secondary" id="toggle-calibration-btn">Edit Starting Weights</button>
           </div>
-          <div class="calibration-body" id="calibration-body">
+          <div class="calibration-body hidden" id="calibration-body">
             <div class="calibration-grid">
               <div class="field-group">
                 <label for="start-squat">Back Squat (<span class="unit-label">kg</span>)</label>
@@ -367,6 +367,109 @@
           <!-- Populated by app.js -->
         </div>
       </section>
+
+      <!-- TAB 5: DUSTY (DOG WALK TRACKER) -->
+      <section class="tab-panel" id="tab-dusty" aria-labelledby="dusty-heading">
+        <div class="section-header-row">
+          <div>
+            <h1 id="dusty-heading" class="page-title">Dusty's Walk Tracker</h1>
+            <p class="page-subtitle">Keep track of when Dusty was last walked, quick-log daily outings, and see this week's walk streak.</p>
+          </div>
+          <div class="header-stats-strip">
+            <div class="mini-stat">
+              <span class="mini-stat-label">Walks Today</span>
+              <span class="mini-stat-val" id="dusty-today-count">0</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">This Week</span>
+              <span class="mini-stat-val" id="dusty-week-count">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dusty Hero Status & 1-Tap Quick Walk -->
+        <div class="card dusty-hero-card">
+          <div class="dusty-hero-top">
+            <div class="dusty-badge-row">
+              <div class="dusty-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                  <circle cx="7" cy="8" r="2.1"></circle>
+                  <circle cx="12" cy="6" r="2.1"></circle>
+                  <circle cx="17" cy="8" r="2.1"></circle>
+                  <circle cx="19.2" cy="12.5" r="1.9"></circle>
+                  <path d="M12 10.8c-3.4 0-6.1 2.7-6.1 5.5 0 1.8 1.5 3.1 3.3 3.1 1.1 0 1.9-.4 2.8-.4s1.7.4 2.8.4c1.8 0 3.3-1.3 3.3-3.1 0-2.8-2.7-5.5-6.1-5.5z"></path>
+                </svg>
+              </div>
+              <div>
+                <span class="eyebrow">Last Walked</span>
+                <h2 class="card-title" id="dusty-last-walk-status">No walks logged yet</h2>
+                <p class="muted-text small" id="dusty-last-walk-sub">Tap a quick walk below or log custom walk details.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="dusty-quick-row">
+            <button type="button" class="btn btn-primary btn-sm dusty-quick-btn" data-dur="15" data-type="Quick Potty / Sniff">+ Quick Sniff (15 min)</button>
+            <button type="button" class="btn btn-secondary btn-sm dusty-quick-btn" data-dur="25" data-type="Neighborhood Loop">+ Morning / Evening Loop (25 min)</button>
+            <button type="button" class="btn btn-secondary btn-sm dusty-quick-btn" data-dur="45" data-type="Park / Trail Walk">+ Long Park Walk (45 min)</button>
+          </div>
+        </div>
+
+        <!-- 7-Day Walk Calendar Strip -->
+        <div class="card">
+          <span class="eyebrow">Weekly Consistency</span>
+          <h2 class="card-title">Last 7 Days</h2>
+          <div class="dusty-week-strip" id="dusty-week-strip">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+
+        <!-- Log Custom Walk Form -->
+        <div class="card">
+          <span class="eyebrow">Custom Entry</span>
+          <h2 class="card-title">Log a Walk for Dusty</h2>
+          <form id="dusty-walk-form" class="walk-form-grid">
+            <div class="field-group">
+              <label for="dusty-walk-datetime">Date &amp; Time</label>
+              <input type="datetime-local" id="dusty-walk-datetime" required />
+            </div>
+            <div class="field-group">
+              <label for="dusty-walk-duration">Duration (mins)</label>
+              <input type="number" id="dusty-walk-duration" min="5" max="240" value="30" required />
+            </div>
+            <div class="field-group">
+              <label for="dusty-walk-type">Route / Type</label>
+              <select id="dusty-walk-type">
+                <option value="Neighborhood Loop">Neighborhood Loop</option>
+                <option value="Park / Trail Walk">Park / Trail Walk</option>
+                <option value="Quick Potty / Sniff">Quick Potty / Sniff</option>
+                <option value="Off-Lead / Fetch">Off-Lead / Fetch</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="dusty-walk-notes">Notes (optional)</label>
+              <input type="text" id="dusty-walk-notes" placeholder="e.g. Good energy, met dogs at park" />
+            </div>
+            <div class="walk-form-submit">
+              <button type="submit" class="btn btn-primary">Log Dusty's Walk</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Walk History -->
+        <div class="card">
+          <div class="card-head-toggle">
+            <div>
+              <span class="eyebrow">Walk Log</span>
+              <h2 class="card-title">Recent Walks</h2>
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary" id="dusty-clear-btn">Clear Log</button>
+          </div>
+          <div id="dusty-history-list" class="history-list">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- Mobile Bottom Navigation -->
@@ -378,6 +481,10 @@
       <button class="mobile-nav-btn" data-tab="lifts">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
         <span>Lifts</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="dusty">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="8" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="17" cy="8" r="1.5"/><path d="M12 11c-3 0-5 2.2-5 4.6 0 1.4 1.2 2.4 2.7 2.4.9 0 1.5-.3 2.3-.3s1.4.3 2.3.3c1.5 0 2.7-1 2.7-2.4 0-2.4-2-4.6-5-4.6z"/></svg>
+        <span>Dusty</span>
       </button>
       <button class="mobile-nav-btn" data-tab="recipes">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
