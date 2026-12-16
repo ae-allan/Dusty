@@ -179,6 +179,11 @@
     document.getElementById("banner-recipe-title").textContent = recipe.title;
     document.getElementById("banner-recipe-meta").innerHTML =
       `<strong>${recipe.protein}g Protein</strong> · ${recipe.calories} kcal · ${recipe.prepMin} min · Swap: ${escapeHtml(recipe.swapNote)}`;
+    const bannerFavBtn = document.getElementById("banner-fav-btn");
+    if (bannerFavBtn) {
+      const saved = isFavoriteRecipe(recipe.id);
+      bannerFavBtn.textContent = saved ? "♥ Saved Favourite" : "☆ Save Favourite";
+    }
   }
 
   // ---------- Train Tab ----------
@@ -906,6 +911,7 @@
       showToast("Saved to Favourites ♥");
     }
     saveState();
+    renderBanner();
     if (state.activeTab === "recipes") renderRecipesTab();
   }
 
@@ -1013,11 +1019,32 @@
       recBanner.classList.add("hidden");
     }
 
+    const favStrip = document.getElementById("saved-favorites-strip");
+    if (favStrip) {
+      const favRecipes = RECIPES.filter((r) => isFavoriteRecipe(r.id));
+      if (favRecipes.length > 0) {
+        favStrip.innerHTML =
+          `<strong class="small">♥ Your Favourites:</strong>` +
+          favRecipes
+            .map(
+              (r) =>
+                `<button type="button" class="chip-btn chip-sm fav-quick-open" data-id="${r.id}">${escapeHtml(r.title)}</button>`
+            )
+            .join("");
+        favStrip.classList.remove("hidden");
+        favStrip.querySelectorAll(".fav-quick-open").forEach((btn) => {
+          btn.addEventListener("click", (e) => openRecipeModal(e.currentTarget.dataset.id));
+        });
+      } else {
+        favStrip.classList.add("hidden");
+      }
+    }
+
     const grid = document.getElementById("recipes-grid");
     if (scored.length === 0) {
       const msg =
         state.recipeFilter === "favorites"
-          ? "No favourite recipes saved yet. Tap \"☆ Save\" on any meal to keep your go-to favourites here."
+          ? "No favourite recipes saved yet. Tap \"☆ Save Favourite\" on any meal to keep your go-to favourites here."
           : "No recipes matched your filter. Try switching back to All Meals.";
       grid.innerHTML = `<div class="card"><p class="muted-text">${msg}</p></div>`;
       return;
@@ -1032,16 +1059,14 @@
             : "";
         return `
       <article class="recipe-card">
-        <div>
-          <div class="recipe-card-top">
-            <h3 class="card-title">${escapeHtml(r.title)}</h3>
-            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-              <button type="button" class="fav-btn ${saved ? "saved" : ""}" data-fav-id="${r.id}" aria-label="Save ${escapeHtml(r.title)} to favourites">
-                ${saved ? "♥ Saved" : "☆ Save"}
-              </button>
-              <span class="protein-badge">${r.protein}g Protein</span>
-            </div>
+        <div class="recipe-card-clickable" data-open-id="${r.id}">
+          <div class="recipe-card-badges">
+            <span class="protein-badge">${r.protein}g Protein</span>
+            <button type="button" class="fav-btn ${saved ? "saved" : ""}" data-fav-id="${r.id}" aria-label="Save ${escapeHtml(r.title)} to favourites">
+              ${saved ? "♥ Saved" : "☆ Save Favourite"}
+            </button>
           </div>
+          <h3 class="card-title">${escapeHtml(r.title)}</h3>
           <p class="muted-text small">${r.prepMin} min · Strictly no chicken, no mushrooms</p>
           ${matchHtml}
 
@@ -1066,7 +1091,13 @@
       .join("");
 
     grid.querySelectorAll(".fav-btn").forEach((btn) => {
-      btn.addEventListener("click", (e) => toggleFavoriteRecipe(e.currentTarget.dataset.favId));
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleFavoriteRecipe(e.currentTarget.dataset.favId);
+      });
+    });
+    grid.querySelectorAll(".recipe-card-clickable").forEach((el) => {
+      el.addEventListener("click", (e) => openRecipeModal(e.currentTarget.dataset.openId));
     });
     grid.querySelectorAll(".view-recipe-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => openRecipeModal(e.currentTarget.dataset.id));
@@ -1962,6 +1993,10 @@
       state.bannerRecipeIdx = (state.bannerRecipeIdx + 1) % RECIPES.length;
       saveState();
       renderBanner();
+    });
+    document.getElementById("banner-fav-btn").addEventListener("click", () => {
+      const idx = ((state.bannerRecipeIdx % RECIPES.length) + RECIPES.length) % RECIPES.length;
+      toggleFavoriteRecipe(RECIPES[idx].id);
     });
     document.getElementById("banner-view-btn").addEventListener("click", () => {
       const idx = ((state.bannerRecipeIdx % RECIPES.length) + RECIPES.length) % RECIPES.length;

@@ -2022,3 +2022,33 @@ button, input, select {
   border-radius: 7px;
   margin-top: 8px;
 }
+
+
+/* Saved Favourites Quick Strip & Card Header Bar */
+.saved-favorites-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(200, 75, 42, 0.28);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.recipe-card-badges {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.recipe-card-clickable {
+  cursor: pointer;
+}
+
+.recipe-card-clickable:hover .card-title {
+  color: var(--accent);
+}
