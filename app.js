@@ -2208,9 +2208,9 @@
         });
       }
       if (showReformer) {
-        dayReformer.forEach((r) => {
+        dayReformer.forEach(() => {
           eventBars.push(
-            `<span class="cal-event-bar cal-event-reformer" title="Reformer Pilates: ${escapeHtml(r.focus)}">Reformer · ${r.duration}m</span>`
+            `<span class="cal-event-bar cal-event-reformer" title="Reformer Pilates">Reformer</span>`
           );
         });
       }
@@ -2269,19 +2269,17 @@
     );
   }
 
-  function logReformerOnDate(dateKey, focus = "Full Body Reformer", duration = 50) {
+  function logReformerOnDate(dateKey) {
     const [y, m, d] = dateKey.split("-").map(Number);
     const entryDate = new Date(y, m - 1, d, 10, 0, 0);
     state.reformerSessions.unshift({
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-      date: entryDate.toISOString(),
-      focus,
-      duration: Number(duration) || 50
+      date: entryDate.toISOString()
     });
     state.reformerSessions.sort((a, b) => new Date(b.date) - new Date(a.date));
     saveState();
     renderCalendarTab();
-    showToast(`Logged Reformer session (${focus}) on ${dateKey}`);
+    showToast(`Logged Reformer on ${dateKey}`);
   }
 
   function quickLogWorkoutOnDate(dayKey, dateKey) {
@@ -2362,8 +2360,8 @@
               (r) => `
               <div class="cal-entry-row">
                 <div>
-                  <strong>Reformer Pilates · ${escapeHtml(r.focus)}</strong>
-                  <p class="muted-text small">${r.duration} min</p>
+                  <strong>Reformer Pilates</strong>
+                  <p class="muted-text small">Completed</p>
                 </div>
                 <button type="button" class="shop-del-btn cal-del-reformer" data-id="${r.id}" title="Remove Reformer session">&times;</button>
               </div>`
@@ -2406,8 +2404,7 @@
         <h3>Reformer Pilates (${dayReformer.length})</h3>
         ${reformerHtml}
         <div class="cal-quick-actions">
-          <button type="button" class="btn btn-sm btn-secondary cal-quick-reformer-btn" data-focus="Full Body Reformer" data-dur="50">+ Log Reformer Session (50m Full Body)</button>
-          <button type="button" class="btn btn-sm btn-secondary cal-quick-reformer-btn" data-focus="Core &amp; Mobility Reformer" data-dur="45">+ Log Reformer Session (45m Core &amp; Mobility)</button>
+          <button type="button" class="btn btn-sm btn-secondary cal-quick-reformer-btn">+ Log Reformer</button>
         </div>
       </div>
 
@@ -2428,8 +2425,8 @@
     });
 
     detailEl.querySelectorAll(".cal-quick-reformer-btn").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        logReformerOnDate(dateKey, e.currentTarget.dataset.focus, e.currentTarget.dataset.dur);
+      btn.addEventListener("click", () => {
+        logReformerOnDate(dateKey);
       });
     });
 
