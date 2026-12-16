@@ -94,8 +94,8 @@
       <section class="tab-panel active" id="tab-train" aria-labelledby="train-heading">
         <div class="section-header-row">
           <div>
-            <h1 id="train-heading" class="page-title">2-Day Strength &amp; Conditioning</h1>
-            <p class="page-subtitle">Built for 2 focused weekly sessions — rebuilding Squat, Deadlift, Clean &amp; Press and conditioning from the ground up.</p>
+            <h1 id="train-heading" class="page-title">Workout Checklist</h1>
+            <p class="page-subtitle">Tick off warm-up, each set (Target vs Actual), and your finisher. Adjust your weight targets anytime on the <button type="button" class="link-inline-btn" id="go-to-lifts-targets-btn">Lifts page →</button></p>
           </div>
           <div class="header-stats-strip">
             <div class="mini-stat">
@@ -113,53 +113,9 @@
           </div>
         </div>
 
-        <!-- Compact Starting Weights Calibration Bar (Expandable) -->
-        <div class="card calibration-card" id="calibration-card">
-          <div class="card-head-toggle">
-            <div>
-              <span class="eyebrow">Working Targets</span>
-              <p class="calibration-summary-line" id="calibration-summary-line">Squat 40 kg · Deadlift 60 kg · Clean &amp; Press 30 kg</p>
-            </div>
-            <button class="btn btn-sm btn-secondary" id="toggle-calibration-btn">Edit Starting Weights</button>
-          </div>
-          <div class="calibration-body hidden" id="calibration-body">
-            <div class="calibration-grid">
-              <div class="field-group">
-                <label for="start-squat">Back Squat (<span class="unit-label">kg</span>)</label>
-                <input type="number" id="start-squat" min="10" step="2.5" />
-              </div>
-              <div class="field-group">
-                <label for="start-deadlift">Deadlift (<span class="unit-label">kg</span>)</label>
-                <input type="number" id="start-deadlift" min="20" step="2.5" />
-              </div>
-              <div class="field-group">
-                <label for="start-cleanpress">Clean &amp; Press (<span class="unit-label">kg</span>)</label>
-                <input type="number" id="start-cleanpress" min="10" step="2.5" />
-              </div>
-              <div class="field-group">
-                <label for="ramp-mode">Re-Entry Pace</label>
-                <select id="ramp-mode">
-                  <option value="steady">Steady Rebuild (+2.5 kg / +5 lb per clean session)</option>
-                  <option value="gentle">Gentle Joint Ramp (+1.25 kg / +2.5 lb upper, +2.5 kg lower)</option>
-                </select>
-              </div>
-            </div>
-            <div class="calibration-actions">
-              <button class="btn btn-primary btn-sm" id="save-calibration-btn">Update Working Weights</button>
-              <button class="btn btn-secondary btn-sm" id="preset-fresh-btn">Use Conservative Starter Preset</button>
-              <span class="save-hint" id="calibration-feedback"></span>
-            </div>
-          </div>
-        </div>
-
         <!-- Split Selector + Timer Layout -->
         <div class="train-layout">
           <div class="train-main">
-            <div class="weekly-rhythm-bar">
-              <span><strong>Weekly Cadence (~45 min/session):</strong> Complete Session 1 &amp; Session 2 each week — barbell pillars plus dumbbell &amp; gym-machine variety.</span>
-              <span class="pill pill-soft-emerald">2× / Week · ~45 min</span>
-            </div>
-
             <!-- Session Selector Pills -->
             <div class="day-tabs" role="tablist" aria-label="Weekly training sessions">
               <button class="day-tab active" data-day="A" role="tab">
@@ -172,7 +128,7 @@
               </button>
             </div>
 
-            <!-- Active Workout Card -->
+            <!-- Active Workout Checklist Card -->
             <div class="card workout-card" id="workout-card">
               <!-- Populated by app.js -->
             </div>
@@ -231,13 +187,59 @@
       <section class="tab-panel" id="tab-lifts" aria-labelledby="lifts-heading">
         <div class="section-header-row">
           <div>
-            <h1 id="lifts-heading" class="page-title">Core Lifts, Progress &amp; Technique</h1>
-            <p class="page-subtitle">Track working weights across Squat, Deadlift, and Clean &amp; Press and refresh crisp barbell mechanics.</p>
+            <h1 id="lifts-heading" class="page-title">Lifts, Weight Targets &amp; Technique</h1>
+            <p class="page-subtitle">Set your workout targets and milestone goals below. Your Train checklist tracks Actual vs Target automatically on every set.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="go-to-train-checklist-btn">Open Workout Checklist →</button>
+        </div>
+
+        <!-- Core 3 Lift Target Cards -->
+        <div class="lift-summary-grid" id="lift-summary-grid">
+          <!-- Populated by app.js -->
+        </div>
+
+        <!-- Accessory Targets & Progression Pace -->
+        <div class="card targets-config-card" id="accessory-targets-card">
+          <div class="card-head-toggle" style="margin-bottom:12px;">
+            <div>
+              <span class="eyebrow">Dumbbell, Machine &amp; Ramp Settings</span>
+              <h2 class="card-title">Accessory Weight Targets &amp; Progression</h2>
+            </div>
+          </div>
+          <div class="calibration-grid">
+            <div class="field-group">
+              <label for="target-row_a">Seated Cable / Machine Row (<span class="unit-label">kg</span>)</label>
+              <input type="number" id="target-row_a" min="5" step="2.5" />
+            </div>
+            <div class="field-group">
+              <label for="target-db_incline_a">Incline Dumbbell Press, per DB (<span class="unit-label">kg</span>)</label>
+              <input type="number" id="target-db_incline_a" min="2" step="1" />
+            </div>
+            <div class="field-group">
+              <label for="target-lat_pulldown_b">Lat Pulldown Machine (<span class="unit-label">kg</span>)</label>
+              <input type="number" id="target-lat_pulldown_b" min="5" step="2.5" />
+            </div>
+            <div class="field-group">
+              <label for="target-db_lunge_b">DB Reverse Lunges, per DB (<span class="unit-label">kg</span>)</label>
+              <input type="number" id="target-db_lunge_b" min="2" step="1" />
+            </div>
+            <div class="field-group">
+              <label for="ramp-mode">Auto-Progression Pace</label>
+              <select id="ramp-mode">
+                <option value="steady">Steady Rebuild (+2.5 kg / +5 lb per clean session)</option>
+                <option value="gentle">Gentle Joint Ramp (+1.25 kg / +2.5 lb upper, +2.5 kg lower)</option>
+              </select>
+            </div>
+          </div>
+          <div class="calibration-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="save-targets-btn">Save All Targets</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="preset-fresh-btn">Reset to Starter Preset</button>
+            <span class="save-hint" id="targets-feedback"></span>
           </div>
         </div>
 
-        <!-- Core 3 Lift Summary Cards -->
-        <div class="lift-summary-grid" id="lift-summary-grid">
+        <!-- Latest Workout Target vs Actual Breakdown -->
+        <div class="card" id="target-vs-actual-card">
           <!-- Populated by app.js -->
         </div>
 

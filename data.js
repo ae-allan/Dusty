@@ -7,6 +7,19 @@ window.APP_DATA = {
     cleanpress: 30
   },
 
+  GOAL_WEIGHTS_KG: {
+    squat: 60,
+    deadlift: 90,
+    cleanpress: 45
+  },
+
+  ACCESSORY_WEIGHTS_KG: {
+    row_a: 35,
+    db_incline_a: 16,
+    lat_pulldown_b: 40,
+    db_lunge_b: 12
+  },
+
   PROGRAM_DAYS: {
     A: {
       code: "SESSION 1",

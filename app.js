@@ -2,7 +2,16 @@
   "use strict";
 
   const STORAGE_KEY = "iron_and_fuel_state_v1";
-  const { STARTER_WEIGHTS_KG, PROGRAM_DAYS, EXERCISE_ANIMATIONS, FORM_GUIDES, ONION_GARLIC_SWAPS, RECIPES } = window.APP_DATA;
+  const {
+    STARTER_WEIGHTS_KG,
+    GOAL_WEIGHTS_KG,
+    ACCESSORY_WEIGHTS_KG,
+    PROGRAM_DAYS,
+    EXERCISE_ANIMATIONS,
+    FORM_GUIDES,
+    ONION_GARLIC_SWAPS,
+    RECIPES
+  } = window.APP_DATA;
 
   const DEFAULT_STATE = {
     unit: "kg",
@@ -11,10 +20,11 @@
     activeDay: "A",
     nextDay: "A",
     rampMode: "steady",
-    calibrationOpen: false,
     bannerRecipeIdx: 0,
     bannerDateKey: "",
     weights: { ...STARTER_WEIGHTS_KG },
+    goalWeights: { ...GOAL_WEIGHTS_KG },
+    accessoryWeights: { ...ACCESSORY_WEIGHTS_KG },
     history: [],
     shoppingList: [],
     dustyWalks: [],
@@ -29,7 +39,8 @@
   };
 
   let state = loadState();
-  let draftSets = {}; // keyed by `${day}:${exId}` -> [{ weightDisplay, reps, done }]
+  let draftSets = {}; // keyed by `${day}:${exId}` -> [{ weight, reps, done }]
+  let draftMeta = {}; // keyed by `${day}` -> { warmupDone: [], conditioningDone: false }
   let timerState = {
     mode: "rest", // rest | emom | interval
     totalSec: 120,
@@ -56,6 +67,8 @@
         activeDay: validDay(parsed.activeDay),
         nextDay: validDay(parsed.nextDay),
         weights: { ...STARTER_WEIGHTS_KG, ...(parsed.weights || {}) },
+        goalWeights: { ...GOAL_WEIGHTS_KG, ...(parsed.goalWeights || {}) },
+        accessoryWeights: { ...ACCESSORY_WEIGHTS_KG, ...(parsed.accessoryWeights || {}) },
         history: Array.isArray(parsed.history) ? parsed.history : [],
         shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
         dustyWalks: Array.isArray(parsed.dustyWalks) ? parsed.dustyWalks : [],
@@ -78,33 +91,41 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
-  function toDisplayWeight(kgVal) {
+  function toDisplayWeight(kgVal, isBarbell = true) {
     if (state.unit === "lb") {
       return Math.round((kgVal * 2.20462) / 2.5) * 2.5;
+    }
+    if (!isBarbell) {
+      return Math.round(kgVal * 2) / 2;
     }
     return Math.round(kgVal / 1.25) * 1.25;
   }
 
-  function toKgWeight(displayVal) {
+  function toKgWeight(displayVal, fallbackKg = 20) {
     const num = parseFloat(displayVal);
-    if (Number.isNaN(num) || num <= 0) return 20;
+    if (Number.isNaN(num) || num <= 0) return fallbackKg;
     if (state.unit === "lb") {
       return num / 2.20462;
     }
     return num;
   }
 
-  function roundStep(kgVal) {
+  function roundStep(kgVal, isBarbell = true) {
     if (state.unit === "lb") {
-      const lbs = Math.round((kgVal * 2.20462) / 5) * 5;
-      return Math.max(45, lbs);
+      const lbs = isBarbell
+        ? Math.round((kgVal * 2.20462) / 5) * 5
+        : Math.round((kgVal * 2.20462) / 2.5) * 2.5;
+      return Math.max(isBarbell ? 45 : 5, lbs);
+    }
+    if (!isBarbell) {
+      return Math.max(2, Math.round(kgVal * 2) / 2);
     }
     const kgs = Math.round(kgVal / 2.5) * 2.5;
     return Math.max(20, kgs);
   }
 
-  function formatWeight(kgVal) {
-    return `${toDisplayWeight(kgVal)} ${state.unit}`;
+  function formatWeight(kgVal, isBarbell = true) {
+    return `${toDisplayWeight(kgVal, isBarbell)} ${state.unit}`;
   }
 
   function escapeHtml(str) {
@@ -232,36 +253,23 @@
     }
   }
 
-  // ---------- Train Tab ----------
-  function renderCalibration() {
-    const body = document.getElementById("calibration-body");
-    body.classList.toggle("hidden", !state.calibrationOpen);
-    const toggleBtn = document.getElementById("toggle-calibration-btn");
-    if (toggleBtn) {
-      toggleBtn.textContent = state.calibrationOpen ? "Done Editing" : "Edit Starting Weights";
+  // ---------- Train Tab (Workout Checklist) ----------
+  function getExerciseTargetKg(ex) {
+    if (ex.liftKey) {
+      return (state.weights[ex.liftKey] || STARTER_WEIGHTS_KG[ex.liftKey]) * ex.multiplier;
     }
-    const summaryEl = document.getElementById("calibration-summary-line");
-    if (summaryEl) {
-      summaryEl.textContent = `Squat ${formatWeight(state.weights.squat)} · Deadlift ${formatWeight(state.weights.deadlift)} · Clean & Press ${formatWeight(state.weights.cleanpress)}`;
+    if (state.accessoryWeights && state.accessoryWeights[ex.id] !== undefined) {
+      return state.accessoryWeights[ex.id];
     }
-
-    document.getElementById("start-squat").value = toDisplayWeight(state.weights.squat);
-    document.getElementById("start-deadlift").value = toDisplayWeight(state.weights.deadlift);
-    document.getElementById("start-cleanpress").value = toDisplayWeight(state.weights.cleanpress);
-    document.getElementById("ramp-mode").value = state.rampMode;
-
-    const stepVal = state.unit === "lb" ? "5" : "2.5";
-    ["start-squat", "start-deadlift", "start-cleanpress"].forEach((id) => {
-      document.getElementById(id).step = stepVal;
-    });
+    return ex.fixedKg || 20;
   }
 
   function ensureDraftSets(dayKey) {
     const day = PROGRAM_DAYS[dayKey];
     day.exercises.forEach((ex) => {
       const key = `${dayKey}:${ex.id}`;
-      const targetKg = ex.liftKey ? state.weights[ex.liftKey] * ex.multiplier : ex.fixedKg;
-      const targetDisplay = roundStep(targetKg);
+      const targetKg = getExerciseTargetKg(ex);
+      const targetDisplay = roundStep(targetKg, ex.isBarbell !== false);
       if (!draftSets[key]) {
         draftSets[key] = Array.from({ length: ex.sets }, () => ({
           weight: targetDisplay,
@@ -270,6 +278,12 @@
         }));
       }
     });
+    if (!draftMeta[dayKey]) {
+      draftMeta[dayKey] = {
+        warmupDone: day.warmup.map(() => false),
+        conditioningDone: false
+      };
+    }
   }
 
   function resetDraftSetsForDay(dayKey) {
@@ -277,6 +291,28 @@
     day.exercises.forEach((ex) => {
       delete draftSets[`${dayKey}:${ex.id}`];
     });
+    delete draftMeta[dayKey];
+  }
+
+  function getTargetDiffInfo(actualDisplay, targetDisplay, hasDone) {
+    const diff = Math.round((actualDisplay - targetDisplay) * 100) / 100;
+    if (!hasDone && diff === 0) {
+      return { diff: 0, text: `Target ${targetDisplay} ${state.unit}`, cls: "diff-neutral" };
+    }
+    if (diff === 0) {
+      return { diff: 0, text: `Hit Target (${targetDisplay} ${state.unit}) ✓`, cls: "diff-hit" };
+    }
+    if (diff > 0) {
+      return { diff, text: `+${diff} ${state.unit} vs Target`, cls: "diff-ahead" };
+    }
+    return { diff, text: `${diff} ${state.unit} vs Target`, cls: "diff-under" };
+  }
+
+  function getExerciseActualDisplay(sets) {
+    const doneSets = sets.filter((s) => s.done);
+    const activeSets = doneSets.length > 0 ? doneSets : sets;
+    if (activeSets.length === 0) return 0;
+    return Math.max(...activeSets.map((s) => Number(s.weight) || 0));
   }
 
   function getSessionsThisWeekCount() {
@@ -286,14 +322,34 @@
     return state.history.filter((h) => new Date(h.date) >= weekStart).length;
   }
 
+  function computeChecklistProgress(dayKey) {
+    const day = PROGRAM_DAYS[dayKey];
+    const meta = draftMeta[dayKey] || { warmupDone: [], conditioningDone: false };
+    let total = day.warmup.length + 1;
+    let done = meta.warmupDone.filter(Boolean).length + (meta.conditioningDone ? 1 : 0);
+    day.exercises.forEach((ex) => {
+      const sets = draftSets[`${dayKey}:${ex.id}`] || [];
+      total += sets.length;
+      done += sets.filter((s) => s.done).length;
+    });
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    return { done, total, pct };
+  }
+
+  function updateChecklistProgressUI(dayKey) {
+    const { done, total, pct } = computeChecklistProgress(dayKey);
+    const pill = document.getElementById("workout-sets-progress");
+    const bar = document.getElementById("checklist-progress-fill");
+    if (pill) pill.textContent = `${done} / ${total} checked (${pct}%)`;
+    if (bar) bar.style.width = `${pct}%`;
+  }
+
   function renderTrainTab() {
     const weekCount = getSessionsThisWeekCount();
     const weekEl = document.getElementById("stat-week-progress");
     if (weekEl) weekEl.textContent = `${Math.min(weekCount, 2)} / 2`;
     document.getElementById("stat-sessions").textContent = state.history.length;
     document.getElementById("stat-next-day").textContent = state.nextDay === "B" ? "Session 2" : "Session 1";
-
-    renderCalibration();
 
     document.querySelectorAll(".day-tab").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.day === state.activeDay);
@@ -302,25 +358,19 @@
     const dayKey = state.activeDay;
     const day = PROGRAM_DAYS[dayKey];
     ensureDraftSets(dayKey);
+    const meta = draftMeta[dayKey];
+    const { done: doneTotal, total: allTotal, pct } = computeChecklistProgress(dayKey);
 
     const card = document.getElementById("workout-card");
 
-    let totalSetsCount = 0;
-    let doneSetsCount = 0;
-    const overviewItemsHtml = day.exercises
-      .map((ex) => {
-        const sets = draftSets[`${dayKey}:${ex.id}`] || [];
-        totalSetsCount += sets.length;
-        const exDone = sets.filter((s) => s.done).length;
-        doneSetsCount += exDone;
-        const targetKg = ex.liftKey ? state.weights[ex.liftKey] * ex.multiplier : ex.fixedKg;
-        const targetDisplay = roundStep(targetKg);
-        const allDone = sets.length > 0 && exDone === sets.length;
+    const warmupHtml = day.warmup
+      .map((w, idx) => {
+        const isDone = Boolean(meta.warmupDone[idx]);
         return `
-        <div class="overview-item ${allDone ? "done" : ""}">
-          <span class="overview-item-title">${escapeHtml(ex.name.split(" (")[0])}</span>
-          <span class="overview-item-meta">${ex.sets} × ${ex.reps} @ ${targetDisplay} ${state.unit} (${exDone}/${sets.length})</span>
-        </div>`;
+        <button type="button" class="checklist-row ${isDone ? "done" : ""}" data-warmup="${idx}">
+          <span class="check-box ${isDone ? "done" : ""}" aria-hidden="true">${isDone ? "✓" : ""}</span>
+          <span class="checklist-row-text">${escapeHtml(w)}</span>
+        </button>`;
       })
       .join("");
 
@@ -328,52 +378,78 @@
       .map((ex) => {
         const key = `${dayKey}:${ex.id}`;
         const sets = draftSets[key];
-        const targetKg = ex.liftKey ? state.weights[ex.liftKey] * ex.multiplier : ex.fixedKg;
-        const targetDisplay = roundStep(targetKg);
+        const targetKg = getExerciseTargetKg(ex);
+        const targetDisplay = roundStep(targetKg, ex.isBarbell !== false);
+        const allDone = sets.length > 0 && sets.every((s) => s.done);
+        const anyDone = sets.some((s) => s.done);
+        const actualTop = getExerciseActualDisplay(sets);
+        const diffInfo = getTargetDiffInfo(actualTop, targetDisplay, anyDone);
+
         const barW = state.unit === "lb" ? 45 : 20;
         const warmup50 = roundStep(targetKg * 0.5);
         const warmup75 = roundStep(targetKg * 0.75);
 
         const rowsHtml = sets
-          .map(
-            (s, i) => `
-          <div class="set-row">
-            <span class="set-label">Set ${i + 1}</span>
-            <input class="set-input" type="number" step="${state.unit === "lb" ? 5 : 2.5}" min="0"
-              data-ex="${ex.id}" data-set="${i}" data-field="weight"
-              value="${s.weight}" aria-label="Set ${i + 1} weight (${state.unit})" />
-            <input class="set-input" type="number" min="0"
-              data-ex="${ex.id}" data-set="${i}" data-field="reps"
-              value="${s.reps}" aria-label="Set ${i + 1} reps" />
-            <button type="button" class="set-check-btn ${s.done ? "done" : ""}"
-              data-ex="${ex.id}" data-set="${i}" title="Mark set complete">✓</button>
-          </div>`
-          )
+          .map((s, i) => {
+            const setDiff = getTargetDiffInfo(Number(s.weight) || 0, targetDisplay, s.done);
+            return `
+            <div class="set-row checklist-set-row ${s.done ? "done" : ""}" data-set-row="${ex.id}:${i}">
+              <button type="button" class="set-check-btn ${s.done ? "done" : ""}"
+                data-ex="${ex.id}" data-set="${i}" title="Mark set complete">${s.done ? "✓" : ""}</button>
+              <div class="set-info-col">
+                <span class="set-label">Set ${i + 1}</span>
+                <span class="set-target-hint">Target: ${targetDisplay} ${state.unit} × ${ex.reps}</span>
+              </div>
+              <div class="set-actual-inputs">
+                <label class="actual-field">
+                  <span class="actual-tag">Actual</span>
+                  <input class="set-input" type="number" step="${ex.isBarbell === false ? (state.unit === "lb" ? 2.5 : 1) : state.unit === "lb" ? 5 : 2.5}" min="0"
+                    data-ex="${ex.id}" data-set="${i}" data-field="weight"
+                    value="${s.weight}" aria-label="Set ${i + 1} actual weight (${state.unit})" />
+                  <span class="actual-unit">${state.unit}</span>
+                </label>
+                <span class="actual-times">×</span>
+                <label class="actual-field actual-reps-field">
+                  <input class="set-input" type="number" min="0"
+                    data-ex="${ex.id}" data-set="${i}" data-field="reps"
+                    value="${s.reps}" aria-label="Set ${i + 1} actual reps" />
+                  <span class="actual-unit">reps</span>
+                </label>
+              </div>
+              <span class="set-diff-tag ${setDiff.cls}" id="set-diff-${ex.id}-${i}">${setDiff.diff === 0 ? (s.done ? "✓" : "=") : (setDiff.diff > 0 ? `+${setDiff.diff}` : setDiff.diff)}</span>
+            </div>`;
+          })
           .join("");
 
         return `
-        <div class="exercise-block">
+        <div class="exercise-block ${allDone ? "ex-done" : ""}" id="ex-block-${ex.id}">
           <div class="exercise-top">
-            <div>
-              <h3 class="exercise-name">${escapeHtml(ex.name)}</h3>
-              <p class="exercise-cue">${escapeHtml(ex.cue)}</p>
+            <div class="exercise-check-title">
+              <button type="button" class="ex-check-all-btn ${allDone ? "done" : ""}" data-ex-all="${ex.id}" title="Check or uncheck all sets for this exercise">
+                ${allDone ? "✓" : ""}
+              </button>
+              <div>
+                <h3 class="exercise-name">${escapeHtml(ex.name)}</h3>
+                <p class="exercise-cue">${escapeHtml(ex.cue)}</p>
+              </div>
             </div>
             <div class="exercise-actions-inline">
-              ${ex.animKey ? `<button type="button" class="watch-anim-btn" data-anim="${ex.animKey}">▶ Watch Demo</button>` : ""}
               <span class="exercise-target">${ex.sets} × ${ex.reps} @ ${targetDisplay} ${state.unit}</span>
+              <span class="diff-pill ${diffInfo.cls}" id="ex-diff-${ex.id}">${diffInfo.text}</span>
+              ${ex.animKey ? `<button type="button" class="watch-anim-btn" data-anim="${ex.animKey}">▶ Demo</button>` : ""}
+              ${
+                ex.isBarbell !== false && ex.liftKey !== null
+                  ? `<button type="button" class="btn btn-sm btn-secondary load-plate-btn" data-weight="${targetDisplay}">Plates</button>`
+                  : ""
+              }
             </div>
           </div>
           ${
             ex.isBarbell !== false && ex.liftKey !== null
               ? `<div class="ramp-note">
                    <span>Warm-up ramp: Bar (${barW} ${state.unit}) × 5 → ${warmup50} ${state.unit} × 5 → ${warmup75} ${state.unit} × 3</span>
-                   <button type="button" class="btn btn-sm btn-secondary load-plate-btn" data-weight="${targetDisplay}">
-                     Load Plates (${targetDisplay})
-                   </button>
                  </div>`
-              : `<div class="ramp-note">
-                   <span>Dumbbell / Machine accessory · ${ex.restSec || 75}s rest between sets</span>
-                 </div>`
+              : ""
           }
           <div class="sets-table">
             ${rowsHtml}
@@ -387,52 +463,54 @@
         <div>
           <span class="eyebrow">${day.code} ${state.nextDay === dayKey ? "· Recommended Next" : ""}</span>
           <h2 class="card-title">${escapeHtml(day.title)}</h2>
-          <p class="muted-text small">${escapeHtml(day.focus)}</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-secondary" id="reset-day-sets-btn">Reset Checkboxes</button>
-          <button type="button" class="btn btn-sm btn-primary" id="quick-complete-workout-btn">Finish &amp; Save Workout</button>
-        </div>
-      </div>
-
-      <div class="workout-overview-box">
-        <div class="workout-overview-top">
-          <strong>Overall Workout at a Glance</strong>
-          <span class="pill pill-soft-emerald" id="workout-sets-progress">${doneSetsCount} / ${totalSetsCount} sets checked</span>
-        </div>
-        <div class="workout-overview-grid">
-          ${overviewItemsHtml}
-          <div class="overview-item">
-            <span class="overview-item-title">${escapeHtml(day.conditioning.title)}</span>
-            <span class="overview-item-meta">${escapeHtml(day.conditioning.summaryMeta || "Finisher · ~7–8 min")}</span>
-          </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="pill pill-soft-emerald" id="workout-sets-progress">${doneTotal} / ${allTotal} checked (${pct}%)</span>
+          <button type="button" class="btn btn-sm btn-secondary" id="reset-day-sets-btn">Reset</button>
         </div>
       </div>
 
-      <div class="warmup-box">
-        <h4>Re-Entry Mobility &amp; CNS Prep (5–7 min)</h4>
-        <ul class="warmup-list">
-          ${day.warmup.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}
-        </ul>
+      <div class="checklist-progress-track" aria-hidden="true">
+        <div class="checklist-progress-fill" id="checklist-progress-fill" style="width:${pct}%"></div>
       </div>
 
-      ${exercisesHtml}
+      <div class="checklist-section">
+        <div class="checklist-section-head">
+          <h4>1. Warm-Up Checklist (5–7 min)</h4>
+          <span class="muted-text small">Tap each step as you go</span>
+        </div>
+        <div class="checklist-rows">
+          ${warmupHtml}
+        </div>
+      </div>
 
-      <div class="conditioning-block">
+      <div class="checklist-section">
+        <div class="checklist-section-head">
+          <h4>2. Working Sets · Target vs Actual</h4>
+          <span class="muted-text small">Targets come from your Lifts tab</span>
+        </div>
+        ${exercisesHtml}
+      </div>
+
+      <div class="conditioning-block ${meta.conditioningDone ? "done" : ""}" id="cond-block">
         <div class="conditioning-top">
-          <div>
-            <span class="eyebrow">Conditioning Finisher</span>
-            <h3>${escapeHtml(day.conditioning.title)}</h3>
+          <div class="exercise-check-title">
+            <button type="button" class="ex-check-all-btn ${meta.conditioningDone ? "done" : ""}" id="cond-check-btn" title="Mark conditioning complete">
+              ${meta.conditioningDone ? "✓" : ""}
+            </button>
+            <div>
+              <span class="eyebrow">3. Conditioning Finisher</span>
+              <h3>${escapeHtml(day.conditioning.title)}</h3>
+            </div>
           </div>
           <div class="exercise-actions-inline">
-            ${day.conditioning.animKey ? `<button type="button" class="watch-anim-btn" data-anim="${day.conditioning.animKey}">▶ Watch Moves</button>` : ""}
+            ${day.conditioning.animKey ? `<button type="button" class="watch-anim-btn" data-anim="${day.conditioning.animKey}">▶ Moves</button>` : ""}
             <button type="button" class="btn btn-sm btn-primary" id="load-cond-timer-btn" data-preset="${day.conditioning.preset}">
-              Load in Gym Clock
+              Load Timer
             </button>
           </div>
         </div>
         <p class="small"><strong>Work:</strong> ${escapeHtml(day.conditioning.prescription)}</p>
-        <p class="muted-text small" style="margin-top:4px;"><strong>Pacing:</strong> ${escapeHtml(day.conditioning.target)}</p>
       </div>
 
       <div class="workout-footer">
@@ -448,56 +526,137 @@
             </select>
           </div>
           <div class="field-group">
-            <label for="session-notes">Session &amp; Conditioning Notes</label>
-            <input type="text" id="session-notes" placeholder="e.g. Bar speed felt snappy, completed 5 rounds of conditioning" />
+            <label for="session-notes">Session Notes (optional)</label>
+            <input type="text" id="session-notes" placeholder="e.g. Felt strong on squats, bumped row weight" />
           </div>
         </div>
         <div class="workout-complete-bar">
           <div>
-            <strong>Finished this session?</strong>
-            <p class="muted-text small">Save to log progress &amp; auto-advance weights when target reps are met at RPE ≤ 8.</p>
+            <strong>All done?</strong>
+            <p class="muted-text small">Logs Target vs Actual to Lifts &amp; Calendar and advances clean barbell lifts.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" id="mark-all-sets-btn">Mark All Sets Done</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="mark-all-sets-btn">Check All Done</button>
             <button type="button" class="btn btn-primary" id="complete-workout-btn">Complete ${day.code} &amp; Save</button>
           </div>
         </div>
       </div>
     `;
 
-    // Bind workout card listeners
-    card.querySelectorAll(".set-input").forEach((input) => {
-      input.addEventListener("change", (e) => {
-        const { ex, set, field } = e.target.dataset;
-        const val = parseFloat(e.target.value) || 0;
-        draftSets[`${dayKey}:${ex}`][Number(set)][field] = val;
+    // Warmup checklist toggles
+    card.querySelectorAll(".checklist-row").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const idx = Number(e.currentTarget.dataset.warmup);
+        meta.warmupDone[idx] = !meta.warmupDone[idx];
+        e.currentTarget.classList.toggle("done", meta.warmupDone[idx]);
+        const box = e.currentTarget.querySelector(".check-box");
+        if (box) {
+          box.classList.toggle("done", meta.warmupDone[idx]);
+          box.textContent = meta.warmupDone[idx] ? "✓" : "";
+        }
+        updateChecklistProgressUI(dayKey);
       });
     });
 
+    // Helper to sync live Target vs Actual UI for an exercise without losing input focus
+    function syncExerciseLiveUI(exId) {
+      const exDef = day.exercises.find((item) => item.id === exId);
+      if (!exDef) return;
+      const sets = draftSets[`${dayKey}:${exId}`] || [];
+      const targetKg = getExerciseTargetKg(exDef);
+      const targetDisplay = roundStep(targetKg, exDef.isBarbell !== false);
+      const anyDone = sets.some((s) => s.done);
+      const allDone = sets.length > 0 && sets.every((s) => s.done);
+      const actualTop = getExerciseActualDisplay(sets);
+      const diffInfo = getTargetDiffInfo(actualTop, targetDisplay, anyDone);
+
+      const exDiffEl = document.getElementById(`ex-diff-${exId}`);
+      if (exDiffEl) {
+        exDiffEl.textContent = diffInfo.text;
+        exDiffEl.className = `diff-pill ${diffInfo.cls}`;
+      }
+      const exBlock = document.getElementById(`ex-block-${exId}`);
+      if (exBlock) exBlock.classList.toggle("ex-done", allDone);
+      const allBtn = card.querySelector(`.ex-check-all-btn[data-ex-all="${exId}"]`);
+      if (allBtn) {
+        allBtn.classList.toggle("done", allDone);
+        allBtn.textContent = allDone ? "✓" : "";
+      }
+
+      sets.forEach((s, i) => {
+        const setDiff = getTargetDiffInfo(Number(s.weight) || 0, targetDisplay, s.done);
+        const sDiffEl = document.getElementById(`set-diff-${exId}-${i}`);
+        if (sDiffEl) {
+          sDiffEl.className = `set-diff-tag ${setDiff.cls}`;
+          sDiffEl.textContent = setDiff.diff === 0 ? (s.done ? "✓" : "=") : (setDiff.diff > 0 ? `+${setDiff.diff}` : setDiff.diff);
+        }
+      });
+      updateChecklistProgressUI(dayKey);
+    }
+
+    // Bind actual weight & reps inputs
+    card.querySelectorAll(".set-input").forEach((input) => {
+      input.addEventListener("input", (e) => {
+        const { ex, set, field } = e.target.dataset;
+        const val = parseFloat(e.target.value);
+        draftSets[`${dayKey}:${ex}`][Number(set)][field] = Number.isNaN(val) ? 0 : val;
+        syncExerciseLiveUI(ex);
+      });
+    });
+
+    // Individual set check toggle
     card.querySelectorAll(".set-check-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         const { ex, set } = e.currentTarget.dataset;
         const row = draftSets[`${dayKey}:${ex}`][Number(set)];
         row.done = !row.done;
         e.currentTarget.classList.toggle("done", row.done);
+        e.currentTarget.textContent = row.done ? "✓" : "";
+        const rowEl = card.querySelector(`.set-row[data-set-row="${ex}:${set}"]`);
+        if (rowEl) rowEl.classList.toggle("done", row.done);
+
         if (row.done) {
           const exDef = day.exercises.find((item) => item.id === ex);
           if (exDef && exDef.restSec) {
             setTimerPreset(`rest:${exDef.restSec}`);
           }
         }
-        // Refresh overview progress pill
-        let doneTotal = 0;
-        let allTotal = 0;
-        day.exercises.forEach((item) => {
-          const list = draftSets[`${dayKey}:${item.id}`] || [];
-          allTotal += list.length;
-          doneTotal += list.filter((s) => s.done).length;
-        });
-        const pill = document.getElementById("workout-sets-progress");
-        if (pill) pill.textContent = `${doneTotal} / ${allTotal} sets checked`;
+        syncExerciseLiveUI(ex);
       });
     });
+
+    // Check/uncheck all sets in one exercise
+    card.querySelectorAll(".ex-check-all-btn[data-ex-all]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const exId = e.currentTarget.dataset.exAll;
+        const sets = draftSets[`${dayKey}:${exId}`] || [];
+        const nextDone = !sets.every((s) => s.done);
+        sets.forEach((s, i) => {
+          s.done = nextDone;
+          const setBtn = card.querySelector(`.set-check-btn[data-ex="${exId}"][data-set="${i}"]`);
+          const rowEl = card.querySelector(`.set-row[data-set-row="${exId}:${i}"]`);
+          if (setBtn) {
+            setBtn.classList.toggle("done", nextDone);
+            setBtn.textContent = nextDone ? "✓" : "";
+          }
+          if (rowEl) rowEl.classList.toggle("done", nextDone);
+        });
+        syncExerciseLiveUI(exId);
+      });
+    });
+
+    // Conditioning finisher check toggle
+    const condBtn = document.getElementById("cond-check-btn");
+    if (condBtn) {
+      condBtn.addEventListener("click", () => {
+        meta.conditioningDone = !meta.conditioningDone;
+        condBtn.classList.toggle("done", meta.conditioningDone);
+        condBtn.textContent = meta.conditioningDone ? "✓" : "";
+        const condBlock = document.getElementById("cond-block");
+        if (condBlock) condBlock.classList.toggle("done", meta.conditioningDone);
+        updateChecklistProgressUI(dayKey);
+      });
+    }
 
     card.querySelectorAll(".load-plate-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
@@ -522,13 +681,14 @@
     });
 
     document.getElementById("complete-workout-btn").addEventListener("click", completeWorkoutSession);
-    document.getElementById("quick-complete-workout-btn").addEventListener("click", completeWorkoutSession);
     document.getElementById("mark-all-sets-btn").addEventListener("click", () => {
+      meta.warmupDone = meta.warmupDone.map(() => true);
+      meta.conditioningDone = true;
       day.exercises.forEach((ex) => {
         (draftSets[`${dayKey}:${ex.id}`] || []).forEach((s) => (s.done = true));
       });
       renderTrainTab();
-      showToast("All sets marked complete!");
+      showToast("Entire checklist marked complete!");
     });
 
     renderPlateCalculator();
@@ -544,16 +704,22 @@
       const sets = draftSets[`${dayKey}:${ex.id}`] || [];
       const doneSets = sets.filter((s) => s.done);
       const effectiveSets = doneSets.length > 0 ? doneSets : sets;
+      const targetKg = getExerciseTargetKg(ex);
+      const targetDisplay = roundStep(targetKg, ex.isBarbell !== false);
       const topDisplayWeight = Math.max(...effectiveSets.map((s) => Number(s.weight) || 0));
+      const actualKg = toKgWeight(topDisplayWeight, targetKg);
       const metTarget =
         sets.length > 0 &&
-        sets.every((s) => s.done && Number(s.reps) >= ex.reps);
+        sets.every((s) => s.done && Number(s.reps) >= ex.reps && Number(s.weight) >= targetDisplay);
 
       return {
         id: ex.id,
         name: ex.name,
         liftKey: ex.liftKey,
-        topWeightKg: toKgWeight(topDisplayWeight),
+        isBarbell: ex.isBarbell !== false,
+        targetWeightKg: targetKg,
+        actualWeightKg: actualKg,
+        topWeightKg: actualKg,
         setsDone: doneSets.length || sets.length,
         targetSets: ex.sets,
         targetReps: ex.reps,
@@ -566,7 +732,6 @@
     const checkedLifts = new Set();
     loggedExercises.forEach((entry) => {
       if (!entry.liftKey || checkedLifts.has(entry.liftKey)) return;
-      // Only progress primary working sets (multiplier >= 1.0)
       const exDef = day.exercises.find((e) => e.id === entry.id);
       if (!exDef || exDef.multiplier < 1.0) return;
       checkedLifts.add(entry.liftKey);
@@ -576,8 +741,11 @@
         if (state.rampMode === "gentle" && entry.liftKey === "cleanpress") {
           incKg = state.unit === "lb" ? 2.5 / 2.20462 : 1.25;
         }
-        state.weights[entry.liftKey] = Math.round((state.weights[entry.liftKey] + incKg) * 100) / 100;
-        progressed.push(`${entry.liftKey === "cleanpress" ? "Clean & Press" : entry.liftKey[0].toUpperCase() + entry.liftKey.slice(1)} → ${formatWeight(state.weights[entry.liftKey])}`);
+        const baseKg = Math.max(state.weights[entry.liftKey], entry.actualWeightKg || 0);
+        state.weights[entry.liftKey] = Math.round((baseKg + incKg) * 100) / 100;
+        progressed.push(
+          `${entry.liftKey === "cleanpress" ? "Clean & Press" : entry.liftKey[0].toUpperCase() + entry.liftKey.slice(1)} → ${formatWeight(state.weights[entry.liftKey])}`
+        );
       }
     });
 
@@ -603,9 +771,9 @@
 
     const sessionLabel = dayKey === "B" ? "Session 2" : "Session 1";
     if (progressed.length > 0) {
-      showToast(`Saved ${sessionLabel}! Progressed: ${progressed.join(" · ")}`);
+      showToast(`Saved ${sessionLabel}! New targets: ${progressed.join(" · ")}`);
     } else {
-      showToast(`${sessionLabel} logged! Weights held steady for clean reps.`);
+      showToast(`${sessionLabel} logged! Target vs Actual saved to Lifts.`);
     }
   }
 
@@ -801,6 +969,111 @@
   }
 
   // ---------- Lifts & Form Tab ----------
+  function findLatestActualForLift(liftKey) {
+    for (const h of state.history) {
+      const dayDef = PROGRAM_DAYS[h.day];
+      const match = (h.exercises || []).find((e) => {
+        if (e.liftKey !== liftKey) return false;
+        const exDef = dayDef?.exercises?.find((d) => d.id === e.id);
+        return !exDef || exDef.multiplier >= 1.0;
+      });
+      if (match) return { entry: match, date: h.date };
+    }
+    return null;
+  }
+
+  function saveTargetsFromLiftsInputs(showFeedback = false) {
+    ["squat", "deadlift", "cleanpress"].forEach((key) => {
+      const workInput = document.querySelector(`.lift-target-input[data-lift-target="${key}"]`);
+      const goalInput = document.querySelector(`.lift-goal-input[data-lift-goal="${key}"]`);
+      if (workInput) {
+        state.weights[key] = toKgWeight(workInput.value, STARTER_WEIGHTS_KG[key]);
+      }
+      if (goalInput) {
+        state.goalWeights[key] = toKgWeight(goalInput.value, GOAL_WEIGHTS_KG[key]);
+      }
+    });
+
+    Object.keys(ACCESSORY_WEIGHTS_KG).forEach((accId) => {
+      const el = document.getElementById(`target-${accId}`);
+      if (el) {
+        state.accessoryWeights[accId] = toKgWeight(el.value, ACCESSORY_WEIGHTS_KG[accId]);
+      }
+    });
+
+    const rampEl = document.getElementById("ramp-mode");
+    if (rampEl) state.rampMode = rampEl.value;
+
+    draftSets = {}; // re-sync Train checklist targets cleanly
+    saveState();
+    renderLiftsTab();
+    if (state.activeTab === "train") renderTrainTab();
+
+    if (showFeedback) {
+      const fb = document.getElementById("targets-feedback");
+      if (fb) {
+        fb.textContent = "Targets saved! Updated in Workout Checklist.";
+        setTimeout(() => {
+          if (fb) fb.textContent = "";
+        }, 2500);
+      }
+      showToast("Targets updated! Ready in Workout Checklist.");
+    }
+  }
+
+  function renderTargetVsActualCard() {
+    const container = document.getElementById("target-vs-actual-card");
+    if (!container) return;
+    if (state.history.length === 0) {
+      container.innerHTML = `
+        <div class="card-head-toggle">
+          <div>
+            <span class="eyebrow">Workout Comparison</span>
+            <h2 class="card-title">Target vs Actual (Latest Workout)</h2>
+          </div>
+        </div>
+        <p class="muted-text small" style="margin-top:8px;">Complete your first workout in the Train checklist to compare your Target weights against Actual weights lifted.</p>`;
+      return;
+    }
+
+    const latest = state.history[0];
+    const dateStr = new Date(latest.date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    const rowsHtml = (latest.exercises || [])
+      .map((ex) => {
+        const isBarbell = ex.isBarbell !== false;
+        const targetKg = ex.targetWeightKg !== undefined ? ex.targetWeightKg : ex.topWeightKg;
+        const actualKg = ex.actualWeightKg !== undefined ? ex.actualWeightKg : ex.topWeightKg;
+        const targetDisp = roundStep(targetKg, isBarbell);
+        const actualDisp = toDisplayWeight(actualKg, isBarbell);
+        const diff = getTargetDiffInfo(actualDisp, targetDisp, true);
+        return `
+        <div class="tva-row">
+          <div>
+            <strong>${escapeHtml(ex.name.split(" (")[0])}</strong>
+            <span class="muted-text small" style="display:block;">${ex.setsDone}/${ex.targetSets} sets × ${ex.targetReps} reps</span>
+          </div>
+          <div class="tva-nums">
+            <span>Target: <strong>${targetDisp} ${state.unit}</strong></span>
+            <span>Actual: <strong>${actualDisp} ${state.unit}</strong></span>
+            <span class="diff-pill ${diff.cls}">${diff.text}</span>
+          </div>
+        </div>`;
+      })
+      .join("");
+
+    container.innerHTML = `
+      <div class="card-head-toggle" style="margin-bottom:10px;">
+        <div>
+          <span class="eyebrow">Workout Comparison · ${dateStr}</span>
+          <h2 class="card-title">Target vs Actual (${latest.day === "B" ? "Session 2" : "Session 1"})</h2>
+        </div>
+        <span class="pill pill-soft-emerald">RPE ${latest.rpe}/10</span>
+      </div>
+      <div class="tva-list">
+        ${rowsHtml}
+      </div>`;
+  }
+
   function renderLiftsTab() {
     const grid = document.getElementById("lift-summary-grid");
     const cards = [
@@ -808,21 +1081,70 @@
       { key: "deadlift", name: "Deadlift", note: "Session 2 (3×5) & Hinge Progression" },
       { key: "cleanpress", name: "Clean & Press", note: "Session 1 (4×3) & Session 2 Complex (3×4)" }
     ];
+    const stepVal = state.unit === "lb" ? "5" : "2.5";
 
     grid.innerHTML = cards
       .map((c) => {
-        const current = formatWeight(state.weights[c.key]);
-        const start = formatWeight(STARTER_WEIGHTS_KG[c.key]);
+        const workDisp = toDisplayWeight(state.weights[c.key]);
+        const goalKg = state.goalWeights?.[c.key] || GOAL_WEIGHTS_KG[c.key];
+        const goalDisp = toDisplayWeight(goalKg);
+        const pctToGoal = goalDisp > 0 ? Math.min(100, Math.round((workDisp / goalDisp) * 100)) : 0;
+        const latest = findLatestActualForLift(c.key);
+        let latestLine = `Starter baseline: ${formatWeight(STARTER_WEIGHTS_KG[c.key])}`;
+        if (latest) {
+          const tKg = latest.entry.targetWeightKg !== undefined ? latest.entry.targetWeightKg : latest.entry.topWeightKg;
+          const aKg = latest.entry.actualWeightKg !== undefined ? latest.entry.actualWeightKg : latest.entry.topWeightKg;
+          const diff = getTargetDiffInfo(toDisplayWeight(aKg), roundStep(tKg), true);
+          latestLine = `Last workout: Actual ${formatWeight(aKg)} vs Target ${formatWeight(tKg)} (${diff.text})`;
+        }
+
         return `
         <div class="lift-stat-card">
           <span class="eyebrow">${c.note}</span>
           <h3>${c.name}</h3>
-          <div class="lift-big-num">${current}</div>
-          <p class="muted-text small">Starter baseline: ${start}</p>
+          <div class="lift-target-inputs">
+            <div class="field-group">
+              <label>Workout Target (${state.unit})</label>
+              <input type="number" class="lift-target-input" data-lift-target="${c.key}"
+                min="10" step="${stepVal}" value="${workDisp}" />
+            </div>
+            <div class="field-group">
+              <label>Milestone Goal (${state.unit})</label>
+              <input type="number" class="lift-goal-input" data-lift-goal="${c.key}"
+                min="10" step="${stepVal}" value="${goalDisp}" />
+            </div>
+          </div>
+          <div class="goal-progress-wrap">
+            <div class="goal-progress-meta">
+              <span>${workDisp} / ${goalDisp} ${state.unit}</span>
+              <span>${pctToGoal}% of goal</span>
+            </div>
+            <div class="goal-progress-track">
+              <div class="goal-progress-fill" style="width:${pctToGoal}%"></div>
+            </div>
+          </div>
+          <p class="muted-text small" style="margin-top:8px;">${latestLine}</p>
         </div>`;
       })
       .join("");
 
+    grid.querySelectorAll(".lift-target-input, .lift-goal-input").forEach((input) => {
+      input.addEventListener("change", () => saveTargetsFromLiftsInputs(true));
+    });
+
+    // Populate accessory inputs & ramp pace
+    Object.keys(ACCESSORY_WEIGHTS_KG).forEach((accId) => {
+      const el = document.getElementById(`target-${accId}`);
+      if (el) {
+        const kg = state.accessoryWeights?.[accId] ?? ACCESSORY_WEIGHTS_KG[accId];
+        el.value = toDisplayWeight(kg, false);
+        el.step = accId.startsWith("db_") ? (state.unit === "lb" ? "2.5" : "1") : state.unit === "lb" ? "5" : "2.5";
+      }
+    });
+    const rampEl = document.getElementById("ramp-mode");
+    if (rampEl) rampEl.value = state.rampMode;
+
+    renderTargetVsActualCard();
     renderProgressChart();
 
     document.getElementById("form-guides-grid").innerHTML = FORM_GUIDES.map(
@@ -846,19 +1168,27 @@
 
     const histEl = document.getElementById("workout-history-list");
     if (state.history.length === 0) {
-      histEl.innerHTML = `<p class="muted-text small">No completed sessions yet. Finish Session 1 or Session 2 in the Train tab to build your progression chart.</p>`;
+      histEl.innerHTML = `<p class="muted-text small">No completed sessions yet. Finish Session 1 or Session 2 in the Train checklist to build your progression chart.</p>`;
     } else {
       histEl.innerHTML = state.history
         .map((h) => {
           const d = new Date(h.date);
           const dateStr = d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
           const exSummary = h.exercises
-            .map((e) => `${e.name.split(" (")[0]}: ${formatWeight(e.topWeightKg)} (${e.setsDone}/${e.targetSets} sets)`)
+            .map((e) => {
+              const isBarbell = e.isBarbell !== false;
+              const actualKg = e.actualWeightKg !== undefined ? e.actualWeightKg : e.topWeightKg;
+              const targetKg = e.targetWeightKg !== undefined ? e.targetWeightKg : actualKg;
+              const actualTxt = formatWeight(actualKg, isBarbell);
+              const targetTxt = formatWeight(targetKg, isBarbell);
+              const cmp = actualKg !== targetKg ? ` vs ${targetTxt} target` : " (on target)";
+              return `${e.name.split(" (")[0]}: ${actualTxt}${cmp} (${e.setsDone}/${e.targetSets} sets)`;
+            })
             .join(" · ");
           return `
           <div class="history-item">
             <div>
-              <strong>Day ${escapeHtml(h.day)} — ${escapeHtml(h.title)}</strong>
+              <strong>${h.day === "B" ? "Session 2" : "Session 1"} — ${escapeHtml(h.title)}</strong>
               <p class="muted-text small">${dateStr} · RPE ${h.rpe}/10</p>
               <p class="small" style="margin-top:4px;">${escapeHtml(exSummary)}</p>
               ${h.notes ? `<p class="muted-text small" style="margin-top:3px;">Note: "${escapeHtml(h.notes)}"</p>` : ""}
@@ -1952,11 +2282,14 @@
     const entryDate = new Date(y, m - 1, d, 17, 0, 0);
 
     const loggedExercises = day.exercises.map((ex) => {
-      const targetKg = ex.liftKey ? state.weights[ex.liftKey] * ex.multiplier : ex.fixedKg;
+      const targetKg = getExerciseTargetKg(ex);
       return {
         id: ex.id,
         name: ex.name,
         liftKey: ex.liftKey,
+        isBarbell: ex.isBarbell !== false,
+        targetWeightKg: targetKg,
+        actualWeightKg: targetKg,
         topWeightKg: targetKg,
         setsDone: ex.sets,
         targetSets: ex.sets,
@@ -2191,31 +2524,24 @@
     document.getElementById("banner-swaps-btn").addEventListener("click", openSwapGuideModal);
     document.getElementById("open-swap-guide-btn").addEventListener("click", openSwapGuideModal);
 
-    // Calibration controls
-    document.getElementById("toggle-calibration-btn").addEventListener("click", () => {
-      state.calibrationOpen = !state.calibrationOpen;
-      saveState();
-      renderCalibration();
-    });
+    // Lifts target configuration & Train<->Lifts navigation
+    document.getElementById("go-to-lifts-targets-btn").addEventListener("click", () => switchTab("lifts"));
+    document.getElementById("go-to-train-checklist-btn").addEventListener("click", () => switchTab("train"));
 
-    document.getElementById("save-calibration-btn").addEventListener("click", () => {
-      state.weights.squat = toKgWeight(document.getElementById("start-squat").value);
-      state.weights.deadlift = toKgWeight(document.getElementById("start-deadlift").value);
-      state.weights.cleanpress = toKgWeight(document.getElementById("start-cleanpress").value);
-      state.rampMode = document.getElementById("ramp-mode").value;
-      draftSets = {};
-      saveState();
-      renderTrainTab();
-      document.getElementById("calibration-feedback").textContent = "Working weights updated!";
-      setTimeout(() => (document.getElementById("calibration-feedback").textContent = ""), 2500);
+    document.getElementById("save-targets-btn").addEventListener("click", () => saveTargetsFromLiftsInputs(true));
+    document.querySelectorAll("#accessory-targets-card input, #accessory-targets-card select").forEach((el) => {
+      el.addEventListener("change", () => saveTargetsFromLiftsInputs(true));
     });
 
     document.getElementById("preset-fresh-btn").addEventListener("click", () => {
       state.weights = { ...STARTER_WEIGHTS_KG };
+      state.goalWeights = { ...GOAL_WEIGHTS_KG };
+      state.accessoryWeights = { ...ACCESSORY_WEIGHTS_KG };
       draftSets = {};
       saveState();
-      renderTrainTab();
-      showToast("Reset to conservative starter weights!");
+      renderLiftsTab();
+      if (state.activeTab === "train") renderTrainTab();
+      showToast("Reset to conservative starter targets!");
     });
 
     // Day selector
