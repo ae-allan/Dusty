@@ -1052,10 +1052,7 @@
     return { matched, missingCount: tokens.length - matched.length };
   }
 
-  function renderRecipesTab() {
-    const batchDateEl = document.getElementById("recipes-batch-date");
-    if (batchDateEl) batchDateEl.textContent = window.APP_DATA.RECIPES_BATCH_DATE || "Today";
-
+  function openSwapGuideModal() {
     document.getElementById("swap-grid").innerHTML = ONION_GARLIC_SWAPS.map(
       (s) => `
       <div class="swap-box">
@@ -1064,6 +1061,16 @@
         <p class="muted-text small">${escapeHtml(s.note)}</p>
       </div>`
     ).join("");
+    document.getElementById("swap-guide-modal").classList.remove("hidden");
+  }
+
+  function closeSwapGuideModal() {
+    document.getElementById("swap-guide-modal").classList.add("hidden");
+  }
+
+  function renderRecipesTab() {
+    const batchDateEl = document.getElementById("recipes-batch-date");
+    if (batchDateEl) batchDateEl.textContent = window.APP_DATA.RECIPES_BATCH_DATE || "Today";
 
     const allKnown = getAllKnownRecipes();
     // Backfill savedFavoriteObjects for any legacy IDs still present in RECIPES
@@ -1215,7 +1222,7 @@
             </div>
           </div>
           <h3 class="card-title">${escapeHtml(r.title)}</h3>
-          <p class="muted-text small">${r.prepMin} min · Strictly no chicken, no mushrooms</p>
+          <p class="muted-text small">${r.prepMin} min</p>
           ${matchHtml}
 
           <div class="macro-strip">
@@ -1273,7 +1280,6 @@
     content.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-right:34px;">
         <span class="meal-type-badge meal-${r.mealType || "dinner"}">${mealLbl}</span>
-        <span class="pill pill-soft-emerald">Low-FODMAP · No Chicken · No Mushrooms</span>
         <button type="button" class="fav-btn ${saved ? "saved" : ""}" id="modal-fav-btn">${saved ? "♥ Saved to Favourites" : "☆ Save Favourite"}</button>
         <button type="button" class="dislike-btn" id="modal-dislike-btn">${disliked ? "↺ Restore Recipe" : "✕ Not for me (Hide)"}</button>
       </div>
@@ -2169,10 +2175,8 @@
     document.getElementById("banner-add-shop-btn").addEventListener("click", () => {
       addRecipeToShoppingList(getCurrentBannerRecipe().id);
     });
-    document.getElementById("banner-swaps-btn").addEventListener("click", () => {
-      switchTab("recipes");
-      document.getElementById("swap-guide-card").scrollIntoView({ behavior: "smooth" });
-    });
+    document.getElementById("banner-swaps-btn").addEventListener("click", openSwapGuideModal);
+    document.getElementById("open-swap-guide-btn").addEventListener("click", openSwapGuideModal);
 
     // Calibration controls
     document.getElementById("toggle-calibration-btn").addEventListener("click", () => {
@@ -2275,6 +2279,10 @@
     document.getElementById("recipe-modal").addEventListener("click", (e) => {
       if (e.target.id === "recipe-modal") closeRecipeModal();
     });
+    document.getElementById("swap-modal-close-btn").addEventListener("click", closeSwapGuideModal);
+    document.getElementById("swap-guide-modal").addEventListener("click", (e) => {
+      if (e.target.id === "swap-guide-modal") closeSwapGuideModal();
+    });
 
     // Exercise animation modal controls
     document.getElementById("exercise-modal-close-btn").addEventListener("click", closeExerciseModal);
@@ -2286,6 +2294,7 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeRecipeModal();
+        closeSwapGuideModal();
         closeExerciseModal();
       }
     });
