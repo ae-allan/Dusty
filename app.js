@@ -16,7 +16,7 @@
   const DEFAULT_STATE = {
     unit: "kg",
     theme: "light",
-    activeTab: "train",
+    activeTab: "calendar",
     activeDay: "A",
     nextDay: "A",
     rampMode: "steady",
@@ -2480,7 +2480,7 @@
     syncUnitLabels();
     renderBanner();
     updateShopBadges();
-    switchTab(state.activeTab);
+    switchTab("calendar");
 
     // Nav tabs
     document.querySelectorAll(".nav-btn, .mobile-nav-btn").forEach((btn) => {
