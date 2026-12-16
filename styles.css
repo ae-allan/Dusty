@@ -163,6 +163,7 @@ button, input, select {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  white-space: nowrap;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
@@ -1388,7 +1389,7 @@ button, input, select {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .desktop-nav {
     display: none;
   }
@@ -1398,6 +1399,9 @@ button, input, select {
   .brand-sub {
     display: none;
   }
+}
+
+@media (max-width: 720px) {
   .day-tabs {
     grid-template-columns: 1fr;
   }
