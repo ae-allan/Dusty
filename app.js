@@ -35,6 +35,8 @@
     shoppingList: [],
     dustyWalks: [],
     reformerSessions: [],
+    cycleRides: [],
+    gymClasses: [],
     favoriteRecipes: [],
     savedFavoriteObjects: {},
     dislikedRecipes: [],
@@ -112,6 +114,8 @@
       shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
       dustyWalks: Array.isArray(parsed.dustyWalks) ? parsed.dustyWalks : [],
       reformerSessions: Array.isArray(parsed.reformerSessions) ? parsed.reformerSessions : [],
+      cycleRides: Array.isArray(parsed.cycleRides) ? parsed.cycleRides : [],
+      gymClasses: Array.isArray(parsed.gymClasses) ? parsed.gymClasses : [],
       favoriteRecipes: Array.isArray(parsed.favoriteRecipes) ? parsed.favoriteRecipes : [],
       savedFavoriteObjects:
         parsed.savedFavoriteObjects && typeof parsed.savedFavoriteObjects === "object" ? parsed.savedFavoriteObjects : {},
@@ -242,6 +246,8 @@
       renderLiftsTab();
     } else if (tabName === "calendar") {
       renderCalendarTab();
+    } else if (tabName === "cycle") {
+      renderCycleTab();
     } else if (tabName === "dusty") {
       renderDustyTab();
     } else if (tabName === "recipes") {
@@ -479,6 +485,22 @@
         <circle cx="54" cy="36" r="2.6" fill="#d99a1c"/>
       </svg>`;
     }
+    if (variant === "cycle") {
+      return `
+      <svg viewBox="0 0 96 64" width="74" height="48" aria-hidden="true">
+        <circle cx="24" cy="46" r="11" fill="none" stroke="#1e6f78" stroke-width="2.5" class="dog-bike-wheel"/>
+        <circle cx="72" cy="46" r="11" fill="none" stroke="#1e6f78" stroke-width="2.5" class="dog-bike-wheel"/>
+        <path d="M24 46 L46 32 L72 46 M46 32 L46 46 L24 46 M64 25 L72 46" fill="none" stroke="#d9532f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="dog-wag-tail"><path d="M26 27 Q17 19 21 13" fill="none" stroke="#5c341d" stroke-width="3.6" stroke-linecap="round"/></g>
+        <rect x="26" y="21" width="32" height="13" rx="6.5" fill="#6d3e23"/>
+        <ellipse cx="42" cy="29" rx="10" ry="4" fill="#d98a42" opacity="0.88"/>
+        <circle cx="56" cy="17" r="7.5" fill="#6d3e23"/>
+        <rect x="59" y="15" width="10" height="5" rx="2.5" fill="#d98a42"/>
+        <circle cx="69" cy="16.5" r="1.7" fill="#1e1815"/>
+        <ellipse cx="51" cy="18" rx="3" ry="6" transform="rotate(14 51 18)" fill="#4a2815" class="dog-ear-bob"/>
+        <path d="M49 12 A7.5 7.5 0 0 1 63 12 Z" fill="#1e6f78"/>
+      </svg>`;
+    }
     return renderMiniWeightDogSvg();
   }
 
@@ -486,6 +508,7 @@
     calendar: { title: "Planner Dusty", badge: "T · Tracking" },
     weights: { title: "Coach Dusty", badge: "S · Strength" },
     lifts: { title: "Strongman Dusty", badge: "U · Understanding" },
+    cycle: { title: "Cyclist Dusty", badge: "Cardio · Rides" },
     chef: { title: "Chef Dusty", badge: "D · Diet" },
     shop: { title: "Shopper Dusty", badge: "D · Pantry Trolley" }
   };
@@ -2457,6 +2480,39 @@
           <ellipse cx="155" cy="78" rx="6" ry="12" transform="rotate(14 155 78)" fill="#4a2815" class="dog-ear-bob"/>
           <path d="M150 82 L172 82 L161 98 Z" fill="#d9532f"/>
         </svg>`;
+    } else if (scene === "cycle") {
+      caption = "Cyclist Dusty pedalling hard — ears flapping in the breeze!";
+      sceneSvg = `${svgHead}${mcmDecor}
+          <!-- Spinning Bicycle Wheels -->
+          <g class="dog-bike-wheel">
+            <circle cx="96" cy="116" r="24" fill="none" stroke="#1e6f78" stroke-width="5"/>
+            <line x1="96" y1="92" x2="96" y2="140" stroke="#1e6f78" stroke-width="2" opacity="0.5"/>
+            <line x1="72" y1="116" x2="120" y2="116" stroke="#1e6f78" stroke-width="2" opacity="0.5"/>
+          </g>
+          <g class="dog-bike-wheel">
+            <circle cx="222" cy="116" r="24" fill="none" stroke="#1e6f78" stroke-width="5"/>
+            <line x1="222" y1="92" x2="222" y2="140" stroke="#1e6f78" stroke-width="2" opacity="0.5"/>
+            <line x1="198" y1="116" x2="246" y2="116" stroke="#1e6f78" stroke-width="2" opacity="0.5"/>
+          </g>
+          <!-- Mid-Century Frame -->
+          <path d="M96 116 L154 78 L222 116 M154 78 L154 116 L96 116 M198 62 L222 116" fill="none" stroke="#d9532f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="188" y1="62" x2="206" y2="62" stroke="#261d17" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Sausage Dog Cyclist with Helmet -->
+          <g class="dog-walk-body">
+            <g class="dog-wag-tail"><path d="M104 66 Q84 52 92 38" fill="none" stroke="#5c341d" stroke-width="7.5" stroke-linecap="round"/></g>
+            <rect x="104" y="54" width="84" height="30" rx="15" fill="#6d3e23"/>
+            <ellipse cx="146" cy="70" rx="28" ry="9" fill="#d98a42" opacity="0.88"/>
+            <rect x="148" y="80" width="10" height="24" rx="5" fill="#d98a42" class="dog-leg-a"/>
+            <rect x="176" y="70" width="10" height="20" rx="5" transform="rotate(-35 176 70)" fill="#d98a42"/>
+            <circle cx="186" cy="44" r="16" fill="#6d3e23"/>
+            <rect x="193" y="40" width="22" height="12" rx="6" fill="#d98a42"/>
+            <circle cx="215" cy="44" r="3.6" fill="#1e1815"/>
+            <circle cx="195" cy="40" r="2.2" fill="#1e1815"/>
+            <ellipse cx="176" cy="48" rx="6" ry="12" transform="rotate(24 176 48)" fill="#4a2815" class="dog-ear-bob"/>
+            <path d="M170 36 A16 14 0 0 1 202 36 Z" fill="#d99a1c"/>
+            <rect x="173" y="49" width="7" height="16" rx="3.5" transform="rotate(-14 173 49)" fill="#d9532f"/>
+          </g>
+        </svg>`;
     } else if (scene === "calendar") {
       caption = "Planner Dusty keeping workouts, Reformer & walkies on track!";
       sceneSvg = `${svgHead}${mcmDecor}
@@ -2581,6 +2637,10 @@
       const d = new Date(w.date);
       return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
     }).length;
+    const thisMonthCycles = state.cycleRides.filter((c) => {
+      const d = new Date(c.date);
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    }).length;
 
     const liftKeys = ["squat", "deadlift", "cleanpress", "overheadpress"];
     const avgGoalPct = Math.round(
@@ -2601,9 +2661,8 @@
         tab: "calendar",
         scene: "calendar",
         tone: "tone-teal",
-        pill: "T · Tracking",
         name: "Planner Dusty",
-        role: "Monthly Calendar & Reformer",
+        role: "Monthly Calendar",
         quote: "\"Everything in one spot — let's keep the tail-wag streak alive!\"",
         stat: `${thisMonthWorkouts} lifts · ${thisMonthRef} Reformer · ${thisMonthWalks} walks`,
         cta: "Calendar"
@@ -2612,7 +2671,6 @@
         tab: "train",
         scene: "weights",
         tone: "",
-        pill: "S · Strength",
         name: "Coach Dusty",
         role: "2×/Week Workout Checklist",
         quote: "\"Short legs, big lifts — tap sets off as you go!\"",
@@ -2623,7 +2681,6 @@
         tab: "lifts",
         scene: "deadlift",
         tone: "tone-mustard",
-        pill: "U · Understanding",
         name: "Strongman Dusty",
         role: "Targets, Progress & Form",
         quote: "\"Slow & steady wins the sausage race — raising the bar-k!\"",
@@ -2631,10 +2688,19 @@
         cta: "Lifts & Form"
       },
       {
+        tab: "cycle",
+        scene: "cycle",
+        tone: "tone-teal",
+        name: "Cyclist Dusty",
+        role: "Bike Ride Tracker",
+        quote: "\"Wind in the floppy ears — indoor spin or outdoor cruise!\"",
+        stat: `${thisMonthCycles} ride(s) this month`,
+        cta: "Cycle"
+      },
+      {
         tab: "recipes",
         scene: "chef",
         tone: "tone-emerald",
-        pill: "D · Diet",
         name: "Chef Dusty",
         role: "50 Daily Low-FODMAP Meals",
         quote: "\"Quick UK recipes, zero chicken, zero mushrooms — bone appétit!\"",
@@ -2645,7 +2711,6 @@
         tab: "shop",
         scene: "shop",
         tone: "tone-teal",
-        pill: "D · Pantry Trolley",
         name: "Shopper Dusty",
         role: "Smart Shopping List",
         quote: "\"All your recipe ingredients + extras in one tidy trolley.\"",
@@ -2656,10 +2721,9 @@
         tab: "dusty",
         scene: "walk",
         tone: "tone-mustard",
-        pill: "Y · You & Dusty",
         name: "Walkies Dusty",
-        role: "Walk Tracker & Animations",
-        quote: "\"Got my lead ready — plus Reformer, Deadlift & Nap animations!\"",
+        role: "Walk Tracker",
+        quote: "\"Got my lead ready — let's get those daily steps in!\"",
         stat: `${todayWalks} walk(s) today · Last: ${lastWalkText}`,
         cta: "Dusty"
       }
@@ -2677,7 +2741,6 @@
                 <span class="dusty-hub-role">${escapeHtml(c.role)}</span>
               </div>
             </div>
-            <span class="pill pill-soft-accent">${escapeHtml(c.pill)}</span>
           </div>
           <div class="dusty-hub-stage">${sceneSvg}</div>
           <p class="dusty-hub-quote">${escapeHtml(c.quote)}</p>
@@ -2815,6 +2878,104 @@
     }
   }
 
+  // ---------- Cycle (Bike Ride) Tracker ----------
+  function logCycleRide({ dateIso, duration, distanceKm, type, notes, celebrate = true }) {
+    state.cycleRides.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      date: dateIso || new Date().toISOString(),
+      duration: Number(duration) || 30,
+      distanceKm: Number(distanceKm) || 0,
+      type: type || "Indoor Bike Ride",
+      notes: (notes || "").trim()
+    });
+    state.cycleRides.sort((a, b) => new Date(b.date) - new Date(a.date));
+    saveState();
+    renderCycleTab();
+    if (celebrate) {
+      const latest = state.cycleRides[0];
+      const distTxt = latest.distanceKm > 0 ? ` · ${latest.distanceKm} km` : "";
+      showDustyCelebration({
+        scene: "cycle",
+        badge: "Ride Logged!",
+        title: "Wheely Good Pedal Session!",
+        subtitle: `${latest.type} (${latest.duration} min${distTxt}) saved and added to your Calendar!`
+      });
+    }
+  }
+
+  function renderCycleTab() {
+    const dateInput = document.getElementById("cycle-date");
+    if (dateInput && !dateInput.value) {
+      dateInput.value = toLocalDateValue(new Date());
+    }
+
+    const now = new Date();
+    const sevenDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+    const weekRides = state.cycleRides.filter((c) => new Date(c.date) >= sevenDaysAgo);
+    const monthRides = state.cycleRides.filter((c) => {
+      const d = new Date(c.date);
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    });
+    const totalKm = Math.round(state.cycleRides.reduce((s, c) => s + (Number(c.distanceKm) || 0), 0) * 10) / 10;
+
+    const weekEl = document.getElementById("cycle-week-count");
+    const monthEl = document.getElementById("cycle-month-count");
+    const kmEl = document.getElementById("cycle-total-km");
+    if (weekEl) weekEl.textContent = weekRides.length;
+    if (monthEl) monthEl.textContent = monthRides.length;
+    if (kmEl) kmEl.textContent = `${totalKm} km`;
+
+    const cycleMsg =
+      state.cycleRides.length === 0
+        ? "Cyclist Dusty: Helmet on! Log a spin or outdoor ride and I'll pop it straight onto your Calendar."
+        : `Cyclist Dusty: ${state.cycleRides.length} ride(s) logged (${totalKm} km total) — keep those wheels spinning!`;
+    setCoachDustyBar("cycle-coach-dusty", "cycle", cycleMsg);
+
+    const statusEl = document.getElementById("cycle-last-status");
+    const subEl = document.getElementById("cycle-last-sub");
+    if (statusEl && subEl) {
+      if (state.cycleRides.length === 0) {
+        statusEl.textContent = "No bike rides logged yet";
+        subEl.textContent = "Tap a quick ride below or add custom ride details.";
+      } else {
+        const latest = state.cycleRides[0];
+        statusEl.textContent = `${latest.type} — ${formatWalkDayLabel(latest.date)}`;
+        subEl.textContent = `${latest.duration} min${latest.distanceKm > 0 ? ` · ${latest.distanceKm} km` : ""}${latest.notes ? ` · "${latest.notes}"` : ""}`;
+      }
+    }
+
+    const listEl = document.getElementById("cycle-history-list");
+    if (!listEl) return;
+    if (state.cycleRides.length === 0) {
+      listEl.innerHTML = `<p class="muted-text small">No cycles logged yet. Pick a quick spin above or add a ride!</p>`;
+      return;
+    }
+
+    listEl.innerHTML = state.cycleRides
+      .map((c) => {
+        const distTxt = c.distanceKm > 0 ? ` · ${c.distanceKm} km` : "";
+        return `
+        <div class="history-item">
+          <div>
+            <strong>${escapeHtml(c.type)} · ${c.duration} min${distTxt}</strong>
+            <p class="muted-text small">${escapeHtml(formatWalkDayLabel(c.date))}</p>
+            ${c.notes ? `<p class="small" style="margin-top:4px;">"${escapeHtml(c.notes)}"</p>` : ""}
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary delete-cycle-btn" data-id="${c.id}">Remove</button>
+        </div>`;
+      })
+      .join("");
+
+    listEl.querySelectorAll(".delete-cycle-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const id = e.currentTarget.dataset.id;
+        state.cycleRides = state.cycleRides.filter((x) => x.id !== id);
+        saveState();
+        renderCycleTab();
+      });
+    });
+  }
+
   // ---------- Monthly Calendar Overview ----------
   const nowInit = new Date();
   let calendarState = {
@@ -2868,13 +3029,31 @@
       reformerByDay[k].push(r);
     });
 
+    const classesByDay = {};
+    state.gymClasses.forEach((gc) => {
+      const k = toDateKey(new Date(gc.date));
+      if (!classesByDay[k]) classesByDay[k] = [];
+      classesByDay[k].push(gc);
+    });
+
+    const cyclesByDay = {};
+    state.cycleRides.forEach((c) => {
+      const k = toDateKey(new Date(c.date));
+      if (!cyclesByDay[k]) cyclesByDay[k] = [];
+      cyclesByDay[k].push(c);
+    });
+
     let monthWorkoutCount = 0;
     let monthReformerCount = 0;
+    let monthClassCount = 0;
+    let monthCycleCount = 0;
     let monthWalkCount = 0;
     let monthActiveDays = 0;
 
     const showWorkouts = filter === "all" || filter === "workouts";
     const showReformer = filter === "all" || filter === "reformer";
+    const showClasses = filter === "all" || filter === "classes";
+    const showCycles = filter === "all" || filter === "cycles";
     const showWalks = filter === "all" || filter === "walks";
 
     const cells = [];
@@ -2885,13 +3064,17 @@
       const key = toDateKey(cellDate);
       const dayWorkouts = workoutsByDay[key] || [];
       const dayReformer = reformerByDay[key] || [];
+      const dayClasses = classesByDay[key] || [];
+      const dayCycles = cyclesByDay[key] || [];
       const dayWalks = walksByDay[key] || [];
 
       if (!isOutside) {
         monthWorkoutCount += dayWorkouts.length;
         monthReformerCount += dayReformer.length;
+        monthClassCount += dayClasses.length;
+        monthCycleCount += dayCycles.length;
         monthWalkCount += dayWalks.length;
-        if (dayWorkouts.length > 0 || dayReformer.length > 0 || dayWalks.length > 0) {
+        if (dayWorkouts.length > 0 || dayReformer.length > 0 || dayClasses.length > 0 || dayCycles.length > 0 || dayWalks.length > 0) {
           monthActiveDays += 1;
         }
       }
@@ -2906,7 +3089,22 @@
       if (showReformer) {
         dayReformer.forEach(() => {
           eventBars.push(
-            `<span class="cal-event-bar cal-event-reformer" title="Reformer Pilates">Reformer</span>`
+            `<span class="cal-event-bar cal-event-reformer" title="Reformer">Reformer</span>`
+          );
+        });
+      }
+      if (showClasses) {
+        dayClasses.forEach((gc) => {
+          eventBars.push(
+            `<span class="cal-event-bar cal-event-class" title="${escapeHtml(gc.name || "Gym Class")}">${escapeHtml(gc.name || "Gym Class")}</span>`
+          );
+        });
+      }
+      if (showCycles) {
+        dayCycles.forEach((c) => {
+          const dist = c.distanceKm > 0 ? ` · ${c.distanceKm}k` : "";
+          eventBars.push(
+            `<span class="cal-event-bar cal-event-cycle" title="${escapeHtml(c.type)} (${c.duration} min)">Cycle · ${c.duration}m${dist}</span>`
           );
         });
       }
@@ -2941,14 +3139,18 @@
     document.getElementById("cal-month-workouts").textContent = monthWorkoutCount;
     const refCountEl = document.getElementById("cal-month-reformer");
     if (refCountEl) refCountEl.textContent = monthReformerCount;
+    const clsCountEl = document.getElementById("cal-month-classes");
+    if (clsCountEl) clsCountEl.textContent = monthClassCount;
+    const cycCountEl = document.getElementById("cal-month-cycles");
+    if (cycCountEl) cycCountEl.textContent = monthCycleCount;
     document.getElementById("cal-month-walks").textContent = monthWalkCount;
     document.getElementById("cal-month-active-days").textContent = monthActiveDays;
 
-    const calTotalActs = monthWorkoutCount + monthReformerCount + monthWalkCount;
+    const calTotalActs = monthWorkoutCount + monthReformerCount + monthClassCount + monthCycleCount + monthWalkCount;
     const calMsg =
       calTotalActs === 0
-        ? "Coach Dusty: Fresh month! Let's start on the right paw — tap any day to log Lifts, Reformer, or Walkies."
-        : `Coach Dusty: ${monthWorkoutCount} workout(s), ${monthReformerCount} Reformer & ${monthWalkCount} walk(s) this month — pawsitively unstoppable!`;
+        ? "Coach Dusty: Fresh month! Let's start on the right paw — tap any day to log Lifts, Reformer, Classes, Cycles, or Walkies."
+        : `Coach Dusty: ${monthWorkoutCount} workout(s), ${monthReformerCount} Reformer, ${monthClassCount} class(es), ${monthCycleCount} cycle(s) & ${monthWalkCount} walk(s) this month!`;
     setCoachDustyBar("cal-coach-dusty", "calendar", calMsg);
 
     const grid = document.getElementById("calendar-grid");
@@ -2968,6 +3170,8 @@
       selectedKey,
       workoutsByDay[selectedKey] || [],
       reformerByDay[selectedKey] || [],
+      classesByDay[selectedKey] || [],
+      cyclesByDay[selectedKey] || [],
       walksByDay[selectedKey] || []
     );
   }
@@ -2986,8 +3190,23 @@
       scene: "reformer",
       badge: "Reformer Logged!",
       title: "Long & Strong Sausage Stretch!",
-      subtitle: `Reformer Pilates saved for ${dateKey}. Dusty's core is cheering you on!`
+      subtitle: `Reformer saved for ${dateKey}. Dusty's core is cheering you on!`
     });
+  }
+
+  function logGymClassOnDate(dateKey, className = "") {
+    const [y, m, d] = dateKey.split("-").map(Number);
+    const entryDate = new Date(y, m - 1, d, 18, 0, 0);
+    const cleanName = (className || "").trim() || "Gym Class";
+    state.gymClasses.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      date: entryDate.toISOString(),
+      name: cleanName
+    });
+    state.gymClasses.sort((a, b) => new Date(b.date) - new Date(a.date));
+    saveState();
+    renderCalendarTab();
+    showToast(`Logged ${cleanName} on ${dateKey}`);
   }
 
   function quickLogWorkoutOnDate(dayKey, dateKey) {
@@ -3030,7 +3249,7 @@
     showToast(`Logged ${day.code} on ${dateKey}`);
   }
 
-  function renderCalendarDayDetail(dateKey, dayWorkouts, dayReformer, dayWalks) {
+  function renderCalendarDayDetail(dateKey, dayWorkouts, dayReformer, dayClasses, dayCycles, dayWalks) {
     const [y, m, d] = dateKey.split("-").map(Number);
     const dateObj = new Date(y, m - 1, d);
     const prettyDate = dateObj.toLocaleDateString(undefined, {
@@ -3068,10 +3287,42 @@
               (r) => `
               <div class="cal-entry-row">
                 <div>
-                  <strong>Reformer Pilates</strong>
+                  <strong>Reformer</strong>
                   <p class="muted-text small">Completed</p>
                 </div>
-                <button type="button" class="shop-del-btn cal-del-reformer" data-id="${r.id}" title="Remove Reformer session">&times;</button>
+                <button type="button" class="shop-del-btn cal-del-reformer" data-id="${r.id}" title="Remove Reformer">&times;</button>
+              </div>`
+            )
+            .join("");
+
+    const classesHtml =
+      dayClasses.length === 0
+        ? `<p class="muted-text small">No gym class logged on this day.</p>`
+        : dayClasses
+            .map(
+              (gc) => `
+              <div class="cal-entry-row">
+                <div>
+                  <strong>${escapeHtml(gc.name || "Gym Class")}</strong>
+                  <p class="muted-text small">Gym Class</p>
+                </div>
+                <button type="button" class="shop-del-btn cal-del-class" data-id="${gc.id}" title="Remove gym class">&times;</button>
+              </div>`
+            )
+            .join("");
+
+    const cyclesHtml =
+      dayCycles.length === 0
+        ? `<p class="muted-text small">No cycle ride logged on this day.</p>`
+        : dayCycles
+            .map(
+              (c) => `
+              <div class="cal-entry-row">
+                <div>
+                  <strong>${escapeHtml(c.type)} · ${c.duration} min</strong>
+                  <p class="muted-text small">${c.distanceKm > 0 ? `${c.distanceKm} km` : "Ride completed"}${c.notes ? ` · "${escapeHtml(c.notes)}"` : ""}</p>
+                </div>
+                <button type="button" class="shop-del-btn cal-del-cycle" data-id="${c.id}" title="Remove ride">&times;</button>
               </div>`
             )
             .join("");
@@ -3100,16 +3351,34 @@
         ${workoutsHtml}
         <div class="cal-quick-actions">
           <button type="button" class="btn btn-sm btn-secondary cal-quick-workout-btn" data-day="A">+ Quick-Log Session 1 (Squat &amp; Press)</button>
-          <button type="button" class="btn btn-sm btn-secondary cal-quick-workout-btn" data-day="B">+ Quick-Log Session 2 (Deadlift &amp; Power)</button>
+          <button type="button" class="btn btn-sm btn-secondary cal-quick-workout-btn" data-day="B">+ Quick-Log Session 2 (Deadlift &amp; Press)</button>
           <button type="button" class="btn btn-sm btn-primary" id="cal-go-train-btn">Open Full Workout in Train Tab</button>
         </div>
       </div>
 
       <div class="cal-inspector-section">
-        <h3>Reformer Pilates (${dayReformer.length})</h3>
+        <h3>Reformer (${dayReformer.length})</h3>
         ${reformerHtml}
         <div class="cal-quick-actions">
           <button type="button" class="btn btn-sm btn-secondary cal-quick-reformer-btn">+ Log Reformer</button>
+        </div>
+      </div>
+
+      <div class="cal-inspector-section">
+        <h3>Gym Class (${dayClasses.length})</h3>
+        ${classesHtml}
+        <form class="cal-class-inline-form" id="cal-gym-class-form" style="margin-top:8px;">
+          <input type="text" id="cal-gym-class-name" placeholder="Class name (optional, e.g. Circuits, HIIT)" />
+          <button type="submit" class="btn btn-sm btn-secondary">+ Log Gym Class</button>
+        </form>
+      </div>
+
+      <div class="cal-inspector-section">
+        <h3>Cycle (${dayCycles.length})</h3>
+        ${cyclesHtml}
+        <div class="cal-quick-actions">
+          <button type="button" class="btn btn-sm btn-secondary cal-quick-cycle-btn" data-dur="30" data-dist="12" data-type="Indoor Spin">+ Log 30m Spin / Indoor</button>
+          <button type="button" class="btn btn-sm btn-secondary cal-quick-cycle-btn" data-dur="45" data-dist="16" data-type="Outdoor Bike Ride">+ Log 45m Outdoor Ride</button>
         </div>
       </div>
 
@@ -3132,6 +3401,33 @@
     detailEl.querySelectorAll(".cal-quick-reformer-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         logReformerOnDate(dateKey);
+      });
+    });
+
+    const classForm = document.getElementById("cal-gym-class-form");
+    if (classForm) {
+      classForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById("cal-gym-class-name");
+        logGymClassOnDate(dateKey, nameEl ? nameEl.value : "");
+      });
+    }
+
+    detailEl.querySelectorAll(".cal-quick-cycle-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const dur = Number(e.currentTarget.dataset.dur) || 30;
+        const dist = Number(e.currentTarget.dataset.dist) || 0;
+        const type = e.currentTarget.dataset.type || "Indoor Spin";
+        const rideDate = new Date(y, m - 1, d, 11, 0, 0);
+        logCycleRide({
+          dateIso: rideDate.toISOString(),
+          duration: dur,
+          distanceKm: dist,
+          type,
+          notes: "",
+          celebrate: true
+        });
+        renderCalendarTab();
       });
     });
 
@@ -3169,6 +3465,24 @@
       });
     });
 
+    detailEl.querySelectorAll(".cal-del-class").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const id = e.currentTarget.dataset.id;
+        state.gymClasses = state.gymClasses.filter((gc) => gc.id !== id);
+        saveState();
+        renderCalendarTab();
+      });
+    });
+
+    detailEl.querySelectorAll(".cal-del-cycle").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const id = e.currentTarget.dataset.id;
+        state.cycleRides = state.cycleRides.filter((c) => c.id !== id);
+        saveState();
+        renderCalendarTab();
+      });
+    });
+
     detailEl.querySelectorAll(".cal-del-walk").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         const id = e.currentTarget.dataset.id;
@@ -3186,6 +3500,8 @@
       (s.history && s.history.length > 0) ||
       (s.dustyWalks && s.dustyWalks.length > 0) ||
       (s.reformerSessions && s.reformerSessions.length > 0) ||
+      (s.cycleRides && s.cycleRides.length > 0) ||
+      (s.gymClasses && s.gymClasses.length > 0) ||
       (s.shoppingList && s.shoppingList.length > 0) ||
       (s.favoriteRecipes && s.favoriteRecipes.length > 0) ||
       (s.dislikedRecipes && s.dislikedRecipes.length > 0) ||
@@ -3215,6 +3531,7 @@
     updateShopBadges();
     if (state.activeTab === "home") renderHomeTab();
     else if (state.activeTab === "calendar") renderCalendarTab();
+    else if (state.activeTab === "cycle") renderCycleTab();
     else if (state.activeTab === "train") renderTrainTab();
     else if (state.activeTab === "lifts") renderLiftsTab();
     else if (state.activeTab === "dusty") renderDustyTab();
@@ -3825,6 +4142,56 @@
       saveState();
       renderDustyTab();
       showToast("Dusty's walk log cleared");
+    });
+
+    // Cycle Tracker events
+    document.querySelectorAll(".cycle-quick-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const dur = Number(e.currentTarget.dataset.dur) || 30;
+        const dist = Number(e.currentTarget.dataset.dist) || 0;
+        const type = e.currentTarget.dataset.type || "Indoor Spin";
+        const nowD = new Date();
+        const middayIso = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate(), 12, 0, 0).toISOString();
+        logCycleRide({
+          dateIso: middayIso,
+          duration: dur,
+          distanceKm: dist,
+          type,
+          notes: ""
+        });
+      });
+    });
+
+    document.getElementById("cycle-log-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dateVal = document.getElementById("cycle-date").value;
+      const typeVal = document.getElementById("cycle-type").value;
+      const durVal = document.getElementById("cycle-duration").value;
+      const distVal = document.getElementById("cycle-distance").value;
+      const notesEl = document.getElementById("cycle-notes");
+      let entryIso = new Date().toISOString();
+      if (dateVal && /^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+        const [yy, mm, dd] = dateVal.split("-").map(Number);
+        entryIso = new Date(yy, mm - 1, dd, 12, 0, 0).toISOString();
+      }
+      logCycleRide({
+        dateIso: entryIso,
+        duration: durVal,
+        distanceKm: distVal,
+        type: typeVal,
+        notes: notesEl.value
+      });
+      notesEl.value = "";
+      document.getElementById("cycle-distance").value = "";
+      document.getElementById("cycle-date").value = toLocalDateValue(new Date());
+    });
+
+    document.getElementById("cycle-clear-btn").addEventListener("click", () => {
+      if (state.cycleRides.length === 0) return;
+      state.cycleRides = [];
+      saveState();
+      renderCycleTab();
+      showToast("Cycle log cleared");
     });
 
     // Calendar navigation & filters

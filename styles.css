@@ -1348,15 +1348,15 @@ button, input, select {
   z-index: 50;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
 }
 
 .mobile-nav-btn {
   border: none;
   background: transparent;
   color: var(--muted);
-  padding: 8px 1px;
-  font-size: 0.62rem;
+  padding: 8px 0;
+  font-size: 0.59rem;
   font-weight: 600;
   display: flex;
   flex-direction: column;
@@ -1956,11 +1956,51 @@ button, input, select {
 }
 
 
-/* Reformer Calendar Bar */
+/* Reformer, Gym Class & Cycle Calendar Bars */
 .cal-event-reformer {
   background: rgba(14, 116, 144, 0.12);
   color: var(--teal);
   border-left: 3px solid var(--teal);
+}
+
+.cal-event-class {
+  background: var(--mustard-soft);
+  color: #9e6b09;
+  border-left: 3px solid var(--mustard);
+}
+
+[data-theme="dark"] .cal-event-class {
+  color: var(--mustard);
+}
+
+.cal-event-cycle {
+  background: rgba(139, 92, 246, 0.12);
+  color: #6d28d9;
+  border-left: 3px solid #7c3aed;
+}
+
+[data-theme="dark"] .cal-event-cycle {
+  color: #c4b5fd;
+}
+
+.dot-cycle {
+  background: #7c3aed;
+}
+
+.cal-class-inline-form {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cal-class-inline-form input {
+  flex: 1 1 150px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 0.86rem;
 }
 
 /* Recipe Favourites & Ingredient Matcher */
@@ -3187,4 +3227,15 @@ button, input, select {
 
 .dog-trolley-roll {
   animation: dogTrolleyRoll 1.8s ease-in-out infinite;
+}
+
+@keyframes dogBikeWheel {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.dog-bike-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dogBikeWheel 1.4s linear infinite;
 }
