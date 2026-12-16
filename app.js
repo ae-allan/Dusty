@@ -2314,21 +2314,23 @@
     if (scene === "weights") {
       caption = "Short arms, long torso, maximum bark-bell power!";
       sceneSvg = `${svgHead}${mcmDecor}
-          <g class="dog-wag-tail"><path d="M116 112 Q92 98 102 82" fill="none" stroke="#5c341d" stroke-width="8" stroke-linecap="round"/></g>
           <ellipse cx="160" cy="142" rx="64" ry="7" fill="rgba(217, 154, 28, 0.28)" />
-          <rect x="118" y="88" width="84" height="36" rx="18" fill="#6d3e23"/>
-          <ellipse cx="160" cy="108" rx="26" ry="12" fill="#d98a42" opacity="0.9"/>
           <rect x="128" y="118" width="13" height="22" rx="6.5" fill="#d98a42"/>
           <rect x="179" y="118" width="13" height="22" rx="6.5" fill="#d98a42"/>
-          <rect x="142" y="90" width="36" height="6.5" rx="3.2" fill="#d9532f"/>
-          <circle cx="160" cy="98" r="3.5" fill="#d99a1c"/>
-          <circle cx="160" cy="74" r="19" fill="#6d3e23"/>
-          <ellipse cx="143" cy="76" rx="6.5" ry="13" transform="rotate(14 143 76)" fill="#4a2815" class="dog-ear-bob"/>
-          <ellipse cx="177" cy="76" rx="6.5" ry="13" transform="rotate(-14 177 76)" fill="#4a2815" class="dog-ear-bob"/>
-          <ellipse cx="160" cy="80" rx="10.5" ry="7.5" fill="#d98a42"/>
-          <circle cx="160" cy="77" r="4" fill="#1e1815"/>
-          <circle cx="153" cy="69" r="2.5" fill="#1e1815"/>
-          <circle cx="167" cy="69" r="2.5" fill="#1e1815"/>
+          <g class="dog-press-body">
+            <g class="dog-wag-tail"><path d="M116 112 Q92 98 102 82" fill="none" stroke="#5c341d" stroke-width="8" stroke-linecap="round"/></g>
+            <rect x="118" y="88" width="84" height="36" rx="18" fill="#6d3e23"/>
+            <ellipse cx="160" cy="108" rx="26" ry="12" fill="#d98a42" opacity="0.9"/>
+            <rect x="142" y="90" width="36" height="6.5" rx="3.2" fill="#d9532f"/>
+            <circle cx="160" cy="98" r="3.5" fill="#d99a1c"/>
+            <circle cx="160" cy="74" r="19" fill="#6d3e23"/>
+            <ellipse cx="143" cy="76" rx="6.5" ry="13" transform="rotate(14 143 76)" fill="#4a2815" class="dog-ear-bob"/>
+            <ellipse cx="177" cy="76" rx="6.5" ry="13" transform="rotate(-14 177 76)" fill="#4a2815" class="dog-ear-bob"/>
+            <ellipse cx="160" cy="80" rx="10.5" ry="7.5" fill="#d98a42"/>
+            <circle cx="160" cy="77" r="4" fill="#1e1815"/>
+            <circle cx="153" cy="69" r="2.5" fill="#1e1815"/>
+            <circle cx="167" cy="69" r="2.5" fill="#1e1815"/>
+          </g>
           <g class="dog-barbell-press">
             <line x1="78" y1="42" x2="242" y2="42" stroke="#5b524a" stroke-width="5" stroke-linecap="round"/>
             <rect x="64" y="24" width="11" height="36" rx="3" fill="#d9532f"/>
@@ -2337,6 +2339,8 @@
             <rect x="235" y="28" width="7" height="28" rx="2.5" fill="#2a7b5c"/>
             <rect x="129" y="42" width="10" height="24" rx="5" fill="#d98a42"/>
             <rect x="181" y="42" width="10" height="24" rx="5" fill="#d98a42"/>
+            <path d="M52 24 L54 29 L59 31 L54 33 L52 38 L50 33 L45 31 L50 29 Z" fill="#d99a1c" class="dog-sparkle"/>
+            <path d="M268 24 L270 29 L275 31 L270 33 L268 38 L266 33 L261 31 L266 29 Z" fill="#d99a1c" class="dog-sparkle"/>
           </g>
         </svg>`;
     } else if (scene === "deadlift") {
@@ -2360,17 +2364,17 @@
             <circle cx="228" cy="120" r="18" fill="#d9532f"/>
             <circle cx="228" cy="120" r="5" fill="#d99a1c"/>
             <rect x="148" y="96" width="11" height="24" rx="5.5" fill="#d98a42"/>
+            <path d="M248 56 L250 61 L255 63 L250 65 L248 70 L246 65 L241 63 L246 61 Z" fill="#d99a1c" class="dog-sparkle"/>
           </g>
         </svg>`;
     } else if (scene === "reformer") {
       caption = "Reformer Dusty gliding smoothly — core tight, tail wagging!";
       sceneSvg = `${svgHead}${mcmDecor}
-          <!-- Reformer Frame & Rails -->
           <rect x="52" y="114" width="216" height="14" rx="4" fill="#1e6f78"/>
           <rect x="64" y="128" width="12" height="14" rx="2" fill="#261d17"/>
           <rect x="244" y="128" width="12" height="14" rx="2" fill="#261d17"/>
           <line x1="56" y1="108" x2="56" y2="122" stroke="#d9532f" stroke-width="5" stroke-linecap="round"/>
-          <!-- Sliding Carriage + Stretching Dachshund -->
+          <line x1="58" y1="108" x2="108" y2="108" stroke="#d99a1c" stroke-width="2.5" stroke-dasharray="4 3"/>
           <g class="dog-reformer-slide">
             <rect x="94" y="102" width="118" height="12" rx="4" fill="#d99a1c"/>
             <rect x="98" y="92" width="10" height="12" rx="3" fill="#2a7b5c"/>
@@ -2481,23 +2485,29 @@
           <path d="M150 82 L172 82 L161 98 Z" fill="#d9532f"/>
         </svg>`;
     } else if (scene === "cycle") {
-      caption = "Cyclist Dusty pedalling hard — ears flapping in the breeze!";
+      caption = "Cyclist Dusty out on the road — ears flapping in the breeze!";
       sceneSvg = `${svgHead}${mcmDecor}
-          <!-- Spinning Bicycle Wheels -->
+          <!-- Outdoor Breeze Lines -->
+          <line x1="34" y1="54" x2="72" y2="54" stroke="#1e6f78" stroke-width="3" stroke-linecap="round" class="dog-breeze-1"/>
+          <line x1="28" y1="74" x2="62" y2="74" stroke="#d99a1c" stroke-width="2.5" stroke-linecap="round" class="dog-breeze-2"/>
+          <!-- Spinning Multi-Spoke Bicycle Wheels -->
           <g class="dog-bike-wheel">
             <circle cx="96" cy="116" r="24" fill="none" stroke="#1e6f78" stroke-width="5"/>
-            <line x1="96" y1="92" x2="96" y2="140" stroke="#1e6f78" stroke-width="2" opacity="0.5"/>
-            <line x1="72" y1="116" x2="120" y2="116" stroke="#1e6f78" stroke-width="2" opacity="0.5"/>
+            <line x1="96" y1="92" x2="96" y2="140" stroke="#1e6f78" stroke-width="2" opacity="0.55"/>
+            <line x1="72" y1="116" x2="120" y2="116" stroke="#1e6f78" stroke-width="2" opacity="0.55"/>
+            <line x1="79" y1="99" x2="113" y2="133" stroke="#1e6f78" stroke-width="1.6" opacity="0.45"/>
+            <line x1="113" y1="99" x2="79" y2="133" stroke="#1e6f78" stroke-width="1.6" opacity="0.45"/>
           </g>
           <g class="dog-bike-wheel">
             <circle cx="222" cy="116" r="24" fill="none" stroke="#1e6f78" stroke-width="5"/>
-            <line x1="222" y1="92" x2="222" y2="140" stroke="#1e6f78" stroke-width="2" opacity="0.5"/>
-            <line x1="198" y1="116" x2="246" y2="116" stroke="#1e6f78" stroke-width="2" opacity="0.5"/>
+            <line x1="222" y1="92" x2="222" y2="140" stroke="#1e6f78" stroke-width="2" opacity="0.55"/>
+            <line x1="198" y1="116" x2="246" y2="116" stroke="#1e6f78" stroke-width="2" opacity="0.55"/>
+            <line x1="205" y1="99" x2="239" y2="133" stroke="#1e6f78" stroke-width="1.6" opacity="0.45"/>
+            <line x1="239" y1="99" x2="205" y2="133" stroke="#1e6f78" stroke-width="1.6" opacity="0.45"/>
           </g>
-          <!-- Mid-Century Frame -->
+          <circle cx="154" cy="116" r="10" fill="none" stroke="#261d17" stroke-width="3" class="dog-bike-wheel"/>
           <path d="M96 116 L154 78 L222 116 M154 78 L154 116 L96 116 M198 62 L222 116" fill="none" stroke="#d9532f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
           <line x1="188" y1="62" x2="206" y2="62" stroke="#261d17" stroke-width="4.5" stroke-linecap="round"/>
-          <!-- Sausage Dog Cyclist with Helmet -->
           <g class="dog-walk-body">
             <g class="dog-wag-tail"><path d="M104 66 Q84 52 92 38" fill="none" stroke="#5c341d" stroke-width="7.5" stroke-linecap="round"/></g>
             <rect x="104" y="54" width="84" height="30" rx="15" fill="#6d3e23"/>
@@ -2514,7 +2524,7 @@
           </g>
         </svg>`;
     } else if (scene === "calendar") {
-      caption = "Planner Dusty keeping workouts, Reformer & walkies on track!";
+      caption = "Planner Dusty keeping workouts, reformer & walkies on track!";
       sceneSvg = `${svgHead}${mcmDecor}
           <rect x="206" y="64" width="52" height="62" rx="8" fill="#fffdf8" stroke="#1e6f78" stroke-width="3.5"/>
           <rect x="206" y="64" width="52" height="16" rx="5" fill="#1e6f78"/>
@@ -2664,7 +2674,7 @@
         name: "Planner Dusty",
         role: "Monthly Calendar",
         quote: "\"Everything in one spot — let's keep the tail-wag streak alive!\"",
-        stat: `${thisMonthWorkouts} lifts · ${thisMonthRef} Reformer · ${thisMonthWalks} walks`,
+        stat: `${thisMonthWorkouts} lifts · ${thisMonthRef} reformer · ${thisMonthWalks} walks`,
         cta: "Calendar"
       },
       {
@@ -2693,7 +2703,7 @@
         tone: "tone-teal",
         name: "Cyclist Dusty",
         role: "Bike Ride Tracker",
-        quote: "\"Wind in the floppy ears — indoor spin or outdoor cruise!\"",
+        quote: "\"Wind in the floppy ears — out on the open road!\"",
         stat: `${thisMonthCycles} ride(s) this month`,
         cta: "Cycle"
       },
@@ -2879,13 +2889,20 @@
   }
 
   // ---------- Cycle (Bike Ride) Tracker ----------
-  function logCycleRide({ dateIso, duration, distanceKm, type, notes, celebrate = true }) {
+  function formatCycleMetaParts(c) {
+    const parts = [];
+    if (Number(c.duration) > 0) parts.push(`${c.duration} min`);
+    if (Number(c.distanceKm) > 0) parts.push(`${c.distanceKm} km`);
+    return parts;
+  }
+
+  function logCycleRide({ dateIso, duration = 0, distanceKm = 0, type, notes, celebrate = true }) {
     state.cycleRides.unshift({
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
       date: dateIso || new Date().toISOString(),
-      duration: Number(duration) || 30,
+      duration: Number(duration) || 0,
       distanceKm: Number(distanceKm) || 0,
-      type: type || "Indoor Bike Ride",
+      type: type || "Bike Ride",
       notes: (notes || "").trim()
     });
     state.cycleRides.sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -2893,12 +2910,13 @@
     renderCycleTab();
     if (celebrate) {
       const latest = state.cycleRides[0];
-      const distTxt = latest.distanceKm > 0 ? ` · ${latest.distanceKm} km` : "";
+      const parts = formatCycleMetaParts(latest);
+      const extraTxt = parts.length > 0 ? ` (${parts.join(" · ")})` : "";
       showDustyCelebration({
         scene: "cycle",
         badge: "Ride Logged!",
         title: "Wheely Good Pedal Session!",
-        subtitle: `${latest.type} (${latest.duration} min${distTxt}) saved and added to your Calendar!`
+        subtitle: `${latest.type}${extraTxt} saved and added to your Calendar!`
       });
     }
   }
@@ -2927,7 +2945,7 @@
 
     const cycleMsg =
       state.cycleRides.length === 0
-        ? "Cyclist Dusty: Helmet on! Log a spin or outdoor ride and I'll pop it straight onto your Calendar."
+        ? "Cyclist Dusty: Helmet on! Log an outdoor bike ride and I'll pop it straight onto your Calendar."
         : `Cyclist Dusty: ${state.cycleRides.length} ride(s) logged (${totalKm} km total) — keep those wheels spinning!`;
     setCoachDustyBar("cycle-coach-dusty", "cycle", cycleMsg);
 
@@ -2939,25 +2957,32 @@
         subEl.textContent = "Tap a quick ride below or add custom ride details.";
       } else {
         const latest = state.cycleRides[0];
+        const parts = formatCycleMetaParts(latest);
         statusEl.textContent = `${latest.type} — ${formatWalkDayLabel(latest.date)}`;
-        subEl.textContent = `${latest.duration} min${latest.distanceKm > 0 ? ` · ${latest.distanceKm} km` : ""}${latest.notes ? ` · "${latest.notes}"` : ""}`;
+        subEl.textContent = [
+          ...parts,
+          latest.notes ? `"${latest.notes}"` : parts.length === 0 ? "Logged to Calendar" : ""
+        ]
+          .filter(Boolean)
+          .join(" · ");
       }
     }
 
     const listEl = document.getElementById("cycle-history-list");
     if (!listEl) return;
     if (state.cycleRides.length === 0) {
-      listEl.innerHTML = `<p class="muted-text small">No cycles logged yet. Pick a quick spin above or add a ride!</p>`;
+      listEl.innerHTML = `<p class="muted-text small">No cycles logged yet. Pick a quick outdoor ride above or add a ride!</p>`;
       return;
     }
 
     listEl.innerHTML = state.cycleRides
       .map((c) => {
-        const distTxt = c.distanceKm > 0 ? ` · ${c.distanceKm} km` : "";
+        const parts = formatCycleMetaParts(c);
+        const titleTxt = parts.length > 0 ? `${c.type} · ${parts.join(" · ")}` : c.type;
         return `
         <div class="history-item">
           <div>
-            <strong>${escapeHtml(c.type)} · ${c.duration} min${distTxt}</strong>
+            <strong>${escapeHtml(titleTxt)}</strong>
             <p class="muted-text small">${escapeHtml(formatWalkDayLabel(c.date))}</p>
             ${c.notes ? `<p class="small" style="margin-top:4px;">"${escapeHtml(c.notes)}"</p>` : ""}
           </div>
@@ -3089,7 +3114,7 @@
       if (showReformer) {
         dayReformer.forEach(() => {
           eventBars.push(
-            `<span class="cal-event-bar cal-event-reformer" title="Reformer">Reformer</span>`
+            `<span class="cal-event-bar cal-event-reformer" title="reformer">reformer</span>`
           );
         });
       }
@@ -3102,9 +3127,12 @@
       }
       if (showCycles) {
         dayCycles.forEach((c) => {
-          const dist = c.distanceKm > 0 ? ` · ${c.distanceKm}k` : "";
+          const parts = [];
+          if (Number(c.duration) > 0) parts.push(`${c.duration}m`);
+          if (Number(c.distanceKm) > 0) parts.push(`${c.distanceKm}k`);
+          const barLabel = parts.length > 0 ? `Cycle · ${parts.join(" · ")}` : "Cycle";
           eventBars.push(
-            `<span class="cal-event-bar cal-event-cycle" title="${escapeHtml(c.type)} (${c.duration} min)">Cycle · ${c.duration}m${dist}</span>`
+            `<span class="cal-event-bar cal-event-cycle" title="${escapeHtml(c.type)}">${escapeHtml(barLabel)}</span>`
           );
         });
       }
@@ -3149,8 +3177,8 @@
     const calTotalActs = monthWorkoutCount + monthReformerCount + monthClassCount + monthCycleCount + monthWalkCount;
     const calMsg =
       calTotalActs === 0
-        ? "Coach Dusty: Fresh month! Let's start on the right paw — tap any day to log Lifts, Reformer, Classes, Cycles, or Walkies."
-        : `Coach Dusty: ${monthWorkoutCount} workout(s), ${monthReformerCount} Reformer, ${monthClassCount} class(es), ${monthCycleCount} cycle(s) & ${monthWalkCount} walk(s) this month!`;
+        ? "Coach Dusty: Fresh month! Let's start on the right paw — tap any day to log Lifts, reformer, Classes, Cycles, or Walkies."
+        : `Coach Dusty: ${monthWorkoutCount} workout(s), ${monthReformerCount} reformer, ${monthClassCount} class(es), ${monthCycleCount} cycle(s) & ${monthWalkCount} walk(s) this month!`;
     setCoachDustyBar("cal-coach-dusty", "calendar", calMsg);
 
     const grid = document.getElementById("calendar-grid");
@@ -3188,9 +3216,9 @@
     renderCalendarTab();
     showDustyCelebration({
       scene: "reformer",
-      badge: "Reformer Logged!",
+      badge: "reformer logged!",
       title: "Long & Strong Sausage Stretch!",
-      subtitle: `Reformer saved for ${dateKey}. Dusty's core is cheering you on!`
+      subtitle: `reformer saved for ${dateKey}. Dusty's core is cheering you on!`
     });
   }
 
@@ -3281,16 +3309,16 @@
 
     const reformerHtml =
       dayReformer.length === 0
-        ? `<p class="muted-text small">No Reformer session logged on this day.</p>`
+        ? `<p class="muted-text small">No reformer session logged on this day.</p>`
         : dayReformer
             .map(
               (r) => `
               <div class="cal-entry-row">
                 <div>
-                  <strong>Reformer</strong>
+                  <strong>reformer</strong>
                   <p class="muted-text small">Completed</p>
                 </div>
-                <button type="button" class="shop-del-btn cal-del-reformer" data-id="${r.id}" title="Remove Reformer">&times;</button>
+                <button type="button" class="shop-del-btn cal-del-reformer" data-id="${r.id}" title="Remove reformer">&times;</button>
               </div>`
             )
             .join("");
@@ -3313,18 +3341,21 @@
 
     const cyclesHtml =
       dayCycles.length === 0
-        ? `<p class="muted-text small">No cycle ride logged on this day.</p>`
+        ? `<p class="muted-text small">No bike ride logged on this day.</p>`
         : dayCycles
-            .map(
-              (c) => `
+            .map((c) => {
+              const parts = formatCycleMetaParts(c);
+              const titleTxt = parts.length > 0 ? `${c.type} · ${parts.join(" · ")}` : c.type;
+              const subTxt = c.notes ? `"${c.notes}"` : "Ride completed";
+              return `
               <div class="cal-entry-row">
                 <div>
-                  <strong>${escapeHtml(c.type)} · ${c.duration} min</strong>
-                  <p class="muted-text small">${c.distanceKm > 0 ? `${c.distanceKm} km` : "Ride completed"}${c.notes ? ` · "${escapeHtml(c.notes)}"` : ""}</p>
+                  <strong>${escapeHtml(titleTxt)}</strong>
+                  <p class="muted-text small">${escapeHtml(subTxt)}</p>
                 </div>
                 <button type="button" class="shop-del-btn cal-del-cycle" data-id="${c.id}" title="Remove ride">&times;</button>
-              </div>`
-            )
+              </div>`;
+            })
             .join("");
 
     const walksHtml =
@@ -3357,10 +3388,10 @@
       </div>
 
       <div class="cal-inspector-section">
-        <h3>Reformer (${dayReformer.length})</h3>
+        <h3>reformer (${dayReformer.length})</h3>
         ${reformerHtml}
         <div class="cal-quick-actions">
-          <button type="button" class="btn btn-sm btn-secondary cal-quick-reformer-btn">+ Log Reformer</button>
+          <button type="button" class="btn btn-sm btn-secondary cal-quick-reformer-btn">+ Log reformer</button>
         </div>
       </div>
 
@@ -3377,8 +3408,7 @@
         <h3>Cycle (${dayCycles.length})</h3>
         ${cyclesHtml}
         <div class="cal-quick-actions">
-          <button type="button" class="btn btn-sm btn-secondary cal-quick-cycle-btn" data-dur="30" data-dist="12" data-type="Indoor Spin">+ Log 30m Spin / Indoor</button>
-          <button type="button" class="btn btn-sm btn-secondary cal-quick-cycle-btn" data-dur="45" data-dist="16" data-type="Outdoor Bike Ride">+ Log 45m Outdoor Ride</button>
+          <button type="button" class="btn btn-sm btn-secondary cal-quick-cycle-btn" data-type="Bike Ride">+ Log Bike Ride</button>
         </div>
       </div>
 
@@ -3415,14 +3445,12 @@
 
     detailEl.querySelectorAll(".cal-quick-cycle-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
-        const dur = Number(e.currentTarget.dataset.dur) || 30;
-        const dist = Number(e.currentTarget.dataset.dist) || 0;
-        const type = e.currentTarget.dataset.type || "Indoor Spin";
+        const type = e.currentTarget.dataset.type || "Bike Ride";
         const rideDate = new Date(y, m - 1, d, 11, 0, 0);
         logCycleRide({
           dateIso: rideDate.toISOString(),
-          duration: dur,
-          distanceKm: dist,
+          duration: 0,
+          distanceKm: 0,
           type,
           notes: "",
           celebrate: true
@@ -4147,15 +4175,13 @@
     // Cycle Tracker events
     document.querySelectorAll(".cycle-quick-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
-        const dur = Number(e.currentTarget.dataset.dur) || 30;
-        const dist = Number(e.currentTarget.dataset.dist) || 0;
-        const type = e.currentTarget.dataset.type || "Indoor Spin";
+        const type = e.currentTarget.dataset.type || "Bike Ride";
         const nowD = new Date();
         const middayIso = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate(), 12, 0, 0).toISOString();
         logCycleRide({
           dateIso: middayIso,
-          duration: dur,
-          distanceKm: dist,
+          duration: 0,
+          distanceKm: 0,
           type,
           notes: ""
         });
