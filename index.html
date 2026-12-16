@@ -495,37 +495,42 @@
           </div>
         </div>
 
-        <div class="card calendar-card">
-          <div class="calendar-toolbar">
-            <div class="calendar-nav-group">
-              <button type="button" class="btn btn-sm btn-secondary" id="cal-prev-btn" aria-label="Previous month">&lsaquo; Prev</button>
-              <h2 class="calendar-month-title" id="cal-month-title">December 2026</h2>
-              <button type="button" class="btn btn-sm btn-secondary" id="cal-next-btn" aria-label="Next month">Next &rsaquo;</button>
-              <button type="button" class="btn btn-sm btn-secondary" id="cal-today-btn">Today</button>
+        <div class="calendar-workspace">
+          <div class="card calendar-card">
+            <div class="calendar-toolbar">
+              <div class="calendar-nav-group">
+                <button type="button" class="btn btn-sm btn-secondary" id="cal-prev-btn" aria-label="Previous month">&lsaquo; Prev</button>
+                <h2 class="calendar-month-title" id="cal-month-title">December 2026</h2>
+                <button type="button" class="btn btn-sm btn-secondary" id="cal-next-btn" aria-label="Next month">Next &rsaquo;</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="cal-today-btn">Today</button>
+              </div>
+              <div class="calendar-toolbar-right">
+                <div class="calendar-legend">
+                  <span class="legend-item"><i class="dot dot-squat"></i>Workout</span>
+                  <span class="legend-item"><i class="dot dot-deadlift"></i>Dusty Walk</span>
+                </div>
+                <div class="calendar-filter-row" role="group" aria-label="Filter calendar items">
+                  <button type="button" class="chip-btn active" data-cal-filter="all">All</button>
+                  <button type="button" class="chip-btn" data-cal-filter="workouts">Workouts</button>
+                  <button type="button" class="chip-btn" data-cal-filter="walks">Dusty</button>
+                </div>
+              </div>
             </div>
-            <div class="calendar-filter-row" role="group" aria-label="Filter calendar items">
-              <button type="button" class="chip-btn active" data-cal-filter="all">All</button>
-              <button type="button" class="chip-btn" data-cal-filter="workouts">Workouts Only</button>
-              <button type="button" class="chip-btn" data-cal-filter="walks">Dusty Only</button>
+
+            <div class="calendar-sheet">
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span>Monday</span><span>Tuesday</span><span>Wednesday</span><span>Thursday</span><span>Friday</span><span>Saturday</span><span>Sunday</span>
+              </div>
+              <div class="calendar-grid" id="calendar-grid">
+                <!-- Populated by app.js -->
+              </div>
             </div>
           </div>
 
-          <div class="calendar-legend">
-            <span class="legend-item"><i class="dot dot-squat"></i>Strength Workout</span>
-            <span class="legend-item"><i class="dot dot-deadlift"></i>Dusty Walk</span>
-          </div>
-
-          <div class="calendar-weekdays" aria-hidden="true">
-            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-          </div>
-          <div class="calendar-grid" id="calendar-grid">
+          <!-- Side-by-Side Selected Day Inspector & Quick-Log -->
+          <aside class="card calendar-inspector" id="cal-day-detail">
             <!-- Populated by app.js -->
-          </div>
-        </div>
-
-        <!-- Selected Day Breakdown -->
-        <div class="card" id="cal-day-detail">
-          <!-- Populated by app.js -->
+          </aside>
         </div>
       </section>
     </main>

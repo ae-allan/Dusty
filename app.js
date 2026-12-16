@@ -1469,6 +1469,7 @@
     const monthStart = new Date(year, month, 1);
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const startOffset = (monthStart.getDay() + 6) % 7; // Mon=0 .. Sun=6
+    const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
     const todayKey = toDateKey(new Date());
 
     document.getElementById("cal-month-title").textContent = monthStart.toLocaleDateString(undefined, {
@@ -1499,49 +1500,58 @@
     let monthWalkCount = 0;
     let monthActiveDays = 0;
 
-    const cells = [];
-    for (let i = 0; i < startOffset; i++) {
-      cells.push(`<div class="cal-cell empty" aria-hidden="true"></div>`);
-    }
+    const showWorkouts = filter === "all" || filter === "workouts";
+    const showWalks = filter === "all" || filter === "walks";
 
-    for (let day = 1; day <= daysInMonth; day++) {
-      const d = new Date(year, month, day);
-      const key = toDateKey(d);
+    const cells = [];
+    for (let idx = 0; idx < totalCells; idx++) {
+      const dayNumFromStart = idx - startOffset + 1;
+      const cellDate = new Date(year, month, dayNumFromStart);
+      const isOutside = cellDate.getMonth() !== month;
+      const key = toDateKey(cellDate);
       const dayWorkouts = workoutsByDay[key] || [];
       const dayWalks = walksByDay[key] || [];
 
-      monthWorkoutCount += dayWorkouts.length;
-      monthWalkCount += dayWalks.length;
-      if (dayWorkouts.length > 0 || dayWalks.length > 0) {
-        monthActiveDays += 1;
+      if (!isOutside) {
+        monthWorkoutCount += dayWorkouts.length;
+        monthWalkCount += dayWalks.length;
+        if (dayWorkouts.length > 0 || dayWalks.length > 0) {
+          monthActiveDays += 1;
+        }
       }
 
-      const showWorkouts = filter === "all" || filter === "workouts";
-      const showWalks = filter === "all" || filter === "walks";
-
-      const workoutBadges = showWorkouts
-        ? dayWorkouts
-            .map((w) => {
-              const sLbl = w.day === "B" ? "S2" : "S1";
-              return `<span class="cal-pill cal-pill-workout">🏋️ ${sLbl}</span>`;
-            })
-            .join("")
-        : "";
-
-      let walkBadge = "";
-      if (showWalks && dayWalks.length > 0) {
-        const totalMin = dayWalks.reduce((acc, w) => acc + (Number(w.duration) || 0), 0);
-        walkBadge =
-          dayWalks.length === 1
-            ? `<span class="cal-pill cal-pill-walk">🐾 ${totalMin}m</span>`
-            : `<span class="cal-pill cal-pill-walk">🐾 ×${dayWalks.length} (${totalMin}m)</span>`;
+      const eventBars = [];
+      if (showWorkouts) {
+        dayWorkouts.forEach((w) => {
+          const lbl = w.day === "B" ? "Session 2 · Deadlift" : "Session 1 · Squat";
+          eventBars.push(`<span class="cal-event-bar cal-event-workout" title="${escapeHtml(w.title)}">${lbl}</span>`);
+        });
       }
+      if (showWalks) {
+        dayWalks.forEach((w) => {
+          const shortType = w.type.split(" ")[0];
+          eventBars.push(
+            `<span class="cal-event-bar cal-event-walk" title="${escapeHtml(w.type)} (${w.duration} min)">Dusty · ${w.duration}m ${escapeHtml(shortType)}</span>`
+          );
+        });
+      }
+
+      const visibleBars = eventBars.slice(0, 3).join("");
+      const overflowNote =
+        eventBars.length > 3 ? `<span class="cal-more-note">+${eventBars.length - 3} more</span>` : "";
 
       cells.push(`
-        <button type="button" class="cal-cell ${key === todayKey ? "today" : ""} ${key === selectedKey ? "selected" : ""}" data-cal-date="${key}">
-          <span class="cal-day-num">${day}</span>
-          ${workoutBadges}
-          ${walkBadge}
+        <button type="button"
+          class="cal-cell ${isOutside ? "outside" : ""} ${key === todayKey ? "today" : ""} ${key === selectedKey ? "selected" : ""}"
+          data-cal-date="${key}"
+          data-cal-month="${cellDate.getMonth()}"
+          data-cal-year="${cellDate.getFullYear()}">
+          <div class="cal-day-head">
+            <span class="cal-day-num">${cellDate.getDate()}</span>
+            <span class="cal-cell-plus" aria-hidden="true">+</span>
+          </div>
+          ${visibleBars}
+          ${overflowNote}
         </button>`);
     }
 
@@ -1554,7 +1564,10 @@
 
     grid.querySelectorAll("[data-cal-date]").forEach((cell) => {
       cell.addEventListener("click", (e) => {
-        calendarState.selectedKey = e.currentTarget.dataset.calDate;
+        const el = e.currentTarget;
+        calendarState.selectedKey = el.dataset.calDate;
+        calendarState.month = Number(el.dataset.calMonth);
+        calendarState.year = Number(el.dataset.calYear);
         renderCalendarTab();
       });
     });
@@ -1562,12 +1575,49 @@
     renderCalendarDayDetail(selectedKey, workoutsByDay[selectedKey] || [], walksByDay[selectedKey] || []);
   }
 
+  function quickLogWorkoutOnDate(dayKey, dateKey) {
+    const day = PROGRAM_DAYS[dayKey];
+    if (!day) return;
+    const [y, m, d] = dateKey.split("-").map(Number);
+    const entryDate = new Date(y, m - 1, d, 17, 0, 0);
+
+    const loggedExercises = day.exercises.map((ex) => {
+      const targetKg = ex.liftKey ? state.weights[ex.liftKey] * ex.multiplier : ex.fixedKg;
+      return {
+        id: ex.id,
+        name: ex.name,
+        liftKey: ex.liftKey,
+        topWeightKg: targetKg,
+        setsDone: ex.sets,
+        targetSets: ex.sets,
+        targetReps: ex.reps,
+        metTarget: true
+      };
+    });
+
+    state.history.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      date: entryDate.toISOString(),
+      day: dayKey,
+      title: day.title,
+      rpe: 7,
+      notes: "Logged from Calendar",
+      snapshotWeightsKg: { ...state.weights },
+      exercises: loggedExercises
+    });
+    state.history.sort((a, b) => new Date(b.date) - new Date(a.date));
+    state.nextDay = dayKey === "A" ? "B" : "A";
+    saveState();
+    renderCalendarTab();
+    showToast(`Logged ${day.code} on ${dateKey}`);
+  }
+
   function renderCalendarDayDetail(dateKey, dayWorkouts, dayWalks) {
     const [y, m, d] = dateKey.split("-").map(Number);
     const dateObj = new Date(y, m - 1, d);
     const prettyDate = dateObj.toLocaleDateString(undefined, {
       weekday: "long",
-      month: "long",
+      month: "short",
       day: "numeric",
       year: "numeric"
     });
@@ -1581,10 +1631,13 @@
                 .map((e) => `${e.name.split(" (")[0]}: ${formatWeight(e.topWeightKg)}`)
                 .join(" · ");
               return `
-              <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
-                <strong>${h.day === "B" ? "Session 2" : "Session 1"} — ${escapeHtml(h.title)}</strong>
-                <p class="muted-text small">RPE ${h.rpe}/10 · ${escapeHtml(exText)}</p>
-                ${h.notes ? `<p class="small">Note: "${escapeHtml(h.notes)}"</p>` : ""}
+              <div class="cal-entry-row">
+                <div>
+                  <strong>${h.day === "B" ? "Session 2" : "Session 1"} — ${escapeHtml(h.title)}</strong>
+                  <p class="muted-text small">RPE ${h.rpe}/10 · ${escapeHtml(exText)}</p>
+                  ${h.notes ? `<p class="small" style="margin-top:2px;">"${escapeHtml(h.notes)}"</p>` : ""}
+                </div>
+                <button type="button" class="shop-del-btn cal-del-workout" data-id="${h.id}" title="Remove workout">&times;</button>
               </div>`;
             })
             .join("");
@@ -1596,44 +1649,79 @@
             .map((w) => {
               const t = new Date(w.date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
               return `
-              <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
-                <strong>🐾 ${escapeHtml(w.type)} · ${w.duration} min</strong>
-                <p class="muted-text small">${t}${w.notes ? ` · "${escapeHtml(w.notes)}"` : ""}</p>
+              <div class="cal-entry-row">
+                <div>
+                  <strong>${escapeHtml(w.type)} · ${w.duration} min</strong>
+                  <p class="muted-text small">${t}${w.notes ? ` · "${escapeHtml(w.notes)}"` : ""}</p>
+                </div>
+                <button type="button" class="shop-del-btn cal-del-walk" data-id="${w.id}" title="Remove walk">&times;</button>
               </div>`;
             })
             .join("");
 
     const detailEl = document.getElementById("cal-day-detail");
     detailEl.innerHTML = `
-      <div class="card-head-toggle">
-        <div>
-          <span class="eyebrow">Selected Day</span>
-          <h2 class="card-title">${escapeHtml(prettyDate)}</h2>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-secondary" id="cal-log-walk-day-btn">+ Log Dusty Walk for Day</button>
-          <button type="button" class="btn btn-sm btn-primary" id="cal-go-train-btn">Go to Train</button>
+      <span class="eyebrow">Day Inspector</span>
+      <h2 class="card-title">${escapeHtml(prettyDate)}</h2>
+
+      <div class="cal-inspector-section">
+        <h3>Strength Workouts (${dayWorkouts.length})</h3>
+        ${workoutsHtml}
+        <div class="cal-quick-actions">
+          <button type="button" class="btn btn-sm btn-secondary cal-quick-workout-btn" data-day="A">+ Quick-Log Session 1 (Squat &amp; Press)</button>
+          <button type="button" class="btn btn-sm btn-secondary cal-quick-workout-btn" data-day="B">+ Quick-Log Session 2 (Deadlift &amp; Power)</button>
+          <button type="button" class="btn btn-sm btn-primary" id="cal-go-train-btn">Open Full Workout in Train Tab</button>
         </div>
       </div>
-      <div class="cal-detail-grid">
-        <div class="cal-detail-box">
-          <h3>Strength Workouts (${dayWorkouts.length})</h3>
-          ${workoutsHtml}
-        </div>
-        <div class="cal-detail-box">
-          <h3>Dusty's Walks (${dayWalks.length})</h3>
-          ${walksHtml}
+
+      <div class="cal-inspector-section">
+        <h3>Dusty's Walks (${dayWalks.length})</h3>
+        ${walksHtml}
+        <div class="cal-quick-actions">
+          <button type="button" class="btn btn-sm btn-secondary cal-quick-walk-btn" data-dur="15" data-type="Quick Potty / Sniff">+ Log 15m Quick Sniff</button>
+          <button type="button" class="btn btn-sm btn-secondary cal-quick-walk-btn" data-dur="25" data-type="Neighborhood Loop">+ Log 25m Neighborhood Loop</button>
+          <button type="button" class="btn btn-sm btn-secondary cal-quick-walk-btn" data-dur="45" data-type="Park / Trail Walk">+ Log 45m Park Walk</button>
         </div>
       </div>`;
 
     document.getElementById("cal-go-train-btn").addEventListener("click", () => switchTab("train"));
-    document.getElementById("cal-log-walk-day-btn").addEventListener("click", () => {
-      switchTab("dusty");
-      const dtInput = document.getElementById("dusty-walk-datetime");
-      if (dtInput) {
-        dtInput.value = `${dateKey}T12:00`;
-        dtInput.focus();
-      }
+
+    detailEl.querySelectorAll(".cal-quick-workout-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => quickLogWorkoutOnDate(e.currentTarget.dataset.day, dateKey));
+    });
+
+    detailEl.querySelectorAll(".cal-quick-walk-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const dur = Number(e.currentTarget.dataset.dur) || 25;
+        const type = e.currentTarget.dataset.type || "Neighborhood Loop";
+        const walkDate = new Date(y, m - 1, d, 9, 0, 0);
+        logDustyWalk({
+          datetimeIso: walkDate.toISOString(),
+          duration: dur,
+          type,
+          notes: ""
+        });
+        renderCalendarTab();
+        showToast(`Logged Dusty ${dur}m walk on ${dateKey}`);
+      });
+    });
+
+    detailEl.querySelectorAll(".cal-del-workout").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const id = e.currentTarget.dataset.id;
+        state.history = state.history.filter((x) => x.id !== id);
+        saveState();
+        renderCalendarTab();
+      });
+    });
+
+    detailEl.querySelectorAll(".cal-del-walk").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const id = e.currentTarget.dataset.id;
+        state.dustyWalks = state.dustyWalks.filter((w) => w.id !== id);
+        saveState();
+        renderCalendarTab();
+      });
     });
   }
 
