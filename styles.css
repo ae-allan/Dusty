@@ -57,6 +57,8 @@ html, body {
   font-family: var(--font-sans);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
 }
 
 h1, h2, h3, h4 {
@@ -2562,4 +2564,195 @@ button, input, select {
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 0.78rem;
+}
+
+/* Mobile-First Polish & Safe Area Support */
+@media (max-width: 1180px) {
+  .brand-sub {
+    display: none;
+  }
+  .nav-btn {
+    padding: 8px 10px;
+    font-size: 0.86rem;
+  }
+}
+
+@media (max-width: 860px) {
+  .main-content {
+    padding: 14px 12px calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+  .mobile-nav {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+  }
+  .mobile-nav-btn {
+    min-height: 54px;
+  }
+  .toast {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 24px);
+    text-align: center;
+  }
+}
+
+@media (max-width: 720px) {
+  /* Prevent iOS Safari auto-zoom on inputs/selects */
+  .field-group input,
+  .field-group select,
+  .plate-input-row input,
+  .add-shop-form input,
+  .add-shop-form select,
+  .search-box input,
+  .set-input,
+  #sync-token-input,
+  #sync-backup-box {
+    font-size: 16px;
+  }
+
+  .search-box {
+    min-width: 0;
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .recipe-controls-row {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar-inner {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .brand-title {
+    font-size: 0.96rem;
+  }
+  .topbar-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .sync-pill-btn {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 0.76rem;
+  }
+  .unit-btn {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+  }
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .page-title {
+    font-size: 1.32rem;
+  }
+  .page-subtitle {
+    font-size: 0.88rem;
+  }
+  .section-header-row {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .header-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .mini-stat {
+    min-width: 0;
+    padding: 8px 10px;
+  }
+
+  .card {
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .btn {
+    min-height: 40px;
+  }
+  .btn-sm {
+    min-height: 36px;
+  }
+
+  /* Calendar mobile spacing */
+  .calendar-card {
+    padding: 12px 10px;
+  }
+  .calendar-nav-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .calendar-month-title {
+    min-width: auto;
+    font-size: 1.08rem;
+  }
+  .calendar-toolbar-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cal-cell {
+    min-height: 64px;
+    padding: 4px 3px;
+  }
+  .cal-day-num {
+    width: 21px;
+    height: 21px;
+    font-size: 0.74rem;
+  }
+
+  /* Recipes, Banner, Shop & Lifts grids on narrow phones */
+  .recipe-banner-inner {
+    padding: 12px;
+    gap: 10px;
+  }
+  .recipe-banner-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .recipes-grid,
+  .form-guides-grid,
+  .shopping-categories,
+  .saved-favorites-grid,
+  .swap-grid,
+  .lift-summary-grid {
+    grid-template-columns: 1fr;
+  }
+  .shop-item-left input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+  }
+
+  .dusty-quick-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Bottom-sheet feel for modals on phones */
+  .modal-backdrop {
+    padding: 8px;
+    align-items: end;
+  }
+  .modal-dialog {
+    padding: 18px 14px;
+    border-radius: 16px;
+    max-height: 92vh;
+    max-height: 92dvh;
+  }
+  .modal-close {
+    width: 36px;
+    height: 36px;
+    top: 10px;
+    right: 12px;
+  }
 }
