@@ -1040,11 +1040,18 @@
     const aliases = {
       scallion: ["scallion", "spring onion"],
       scallions: ["scallion", "spring onion"],
-      yoghurt: ["yogurt"],
+      yogurt: ["yoghurt", "yogurt"],
+      yoghurt: ["yoghurt", "yogurt"],
+      canned: ["tinned", "canned"],
+      tinned: ["tinned", "canned"],
+      arugula: ["rocket", "arugula"],
+      rocket: ["rocket", "arugula"],
+      oatmeal: ["porridge", "oats", "oatmeal"],
+      porridge: ["porridge", "oats"],
       potato: ["potato", "potatoes"],
       egg: ["egg", "eggs"],
       prawn: ["prawn", "prawns"],
-      onion: ["spring onion", "chives", "leek"],
+      onion: ["spring onion", "chives"],
       garlic: ["garlic-infused"]
     };
 
@@ -1132,7 +1139,7 @@
       restrictedNotes.push("Mushrooms are excluded by your preference — all recipes below are 100% mushroom-free.");
     }
     if (tokens.some((t) => t === "onion" || t === "garlic")) {
-      restrictedNotes.push("Low-FODMAP tip: Use garlic-infused olive oil, spring onion green tops, chives, or asafoetida instead of onion/garlic bulbs.");
+      restrictedNotes.push("Low-FODMAP tip: Use garlic-infused olive oil, spring onion green tops, or chives instead of onion/garlic bulbs.");
     }
 
     let pool = allKnown.filter((r) => {
@@ -1421,15 +1428,15 @@
           <h3>Your shopping list is empty</h3>
           <p class="muted-text small" style="margin:6px 0 14px;">Add custom items above (groceries, toiletries, gym supplies) or tap "+ Shopping List" on any Low-FODMAP recipe.</p>
           <button type="button" class="btn btn-secondary btn-sm" id="add-pantry-basics-btn">
-            + Add Low-FODMAP Pantry Essentials (Garlic-Infused Oil, Hing, Chives, Scallions)
+            + Add Low-FODMAP Pantry Essentials (Garlic-Infused Oil, Smoked Paprika, Chives, Spring Onions)
           </button>
         </div>`;
       document.getElementById("add-pantry-basics-btn").addEventListener("click", () => {
         [
           { name: "Garlic-infused olive oil", qty: "1 bottle", category: "Pantry & Infused Oils" },
-          { name: "Asafoetida (hing) powder", qty: "1 small jar", category: "Pantry & Infused Oils" },
+          { name: "Smoked paprika", qty: "1 jar", category: "Pantry & Infused Oils" },
           { name: "Fresh chives", qty: "1 bunch", category: "Produce & Herbs" },
-          { name: "Spring onions / scallions (use green tops)", qty: "1 bunch", category: "Produce & Herbs" }
+          { name: "Spring onions (use green tops)", qty: "1 bunch", category: "Produce & Herbs" }
         ].forEach((b) => addItemToShoppingList({ ...b, source: "Low-FODMAP Starter" }));
         renderShopTab();
         showToast("Added Low-FODMAP kitchen essentials!");

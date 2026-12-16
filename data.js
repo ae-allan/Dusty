@@ -506,22 +506,22 @@ window.APP_DATA = {
     {
       avoid: "Garlic Cloves & Garlic Powder",
       use: "Garlic-Infused Olive Oil",
-      note: "Fructans are water-soluble, not oil-soluble. You get pure garlic flavor with zero FODMAP load."
+      note: "Sold in most supermarkets — gives full garlic flavour in the pan with zero gut triggers."
     },
     {
       avoid: "White, Yellow & Red Onion Bulbs",
-      use: "Green Tops of Spring Onions / Scallions",
-      note: "Use only the vibrant green shoots; discard the white bulb base."
+      use: "Spring Onion Green Tops",
+      note: "Just snip and use the green tops; leave out the white bulb."
     },
     {
-      avoid: "Shallots & Leek White Bulbs",
-      use: "Fresh Chives & Leek Green Leaves",
-      note: "Chives bring mild allium bite to steaks, eggs, salmon, and herb potatoes."
+      avoid: "Shallots & Leek Bulbs",
+      use: "Fresh or Dried Chives",
+      note: "Easy shortcut for eggs, potatoes, salmon, and steak."
     },
     {
-      avoid: "Onion Powder in Rubs & Sauces",
-      use: "Asafoetida (Hing) Powder",
-      note: "Bloom 1/8 tsp in warm oil for 10 seconds — creates an authentic savory onion-garlic base."
+      avoid: "Onion & Garlic Seasoning",
+      use: "Smoked Paprika, Soy Sauce & Lemon",
+      note: "Simple everyday flavour boosters that keep every meal Low-FODMAP."
     }
   ],
 
@@ -564,30 +564,26 @@ window.APP_DATA = {
 
   function buildBreakfastPool() {
     const savoryProteins = [
-      { name: "Cold-smoked salmon", short: "Smoked Salmon", qty: "95 g", cat: "Meat & Seafood", p: 21, f: 5, category: "seafood" },
-      { name: "Smoked rainbow trout", short: "Smoked Trout", qty: "100 g", cat: "Meat & Seafood", p: 22, f: 6, category: "seafood" },
-      { name: "Lean back bacon medallions", short: "Pork Bacon Medallions", qty: "110 g", cat: "Meat & Seafood", p: 24, f: 4, category: "beef-pork" },
-      { name: "Extra-lean beef mince", short: "Lean Beef", qty: "130 g", cat: "Meat & Seafood", p: 26, f: 6, category: "beef-pork" },
-      { name: "Lean pork mince", short: "Herb Pork", qty: "130 g", cat: "Meat & Seafood", p: 25, f: 7, category: "beef-pork" },
-      { name: "Lean sirloin steak, diced", short: "Sirloin Steak", qty: "140 g", cat: "Meat & Seafood", p: 29, f: 7, category: "beef-pork" },
-      { name: "Cooked peeled prawns", short: "King Prawns", qty: "115 g", cat: "Meat & Seafood", p: 23, f: 2, category: "seafood" },
-      { name: "Spring-water canned tuna, drained", short: "Tuna", qty: "110 g", cat: "Meat & Seafood", p: 25, f: 1, category: "seafood" },
-      { name: "Lean lamb mince", short: "Spiced Lamb", qty: "130 g", cat: "Meat & Seafood", p: 25, f: 9, category: "beef-pork" }
+      { name: "Smoked salmon", short: "Smoked Salmon", qty: "90 g", cat: "Meat & Seafood", p: 20, f: 5, category: "seafood" },
+      { name: "Lean bacon medallions", short: "Bacon", qty: "110 g", cat: "Meat & Seafood", p: 24, f: 4, category: "beef-pork" },
+      { name: "Lean beef mince", short: "Beef", qty: "130 g", cat: "Meat & Seafood", p: 26, f: 6, category: "beef-pork" },
+      { name: "Lean pork mince", short: "Pork", qty: "130 g", cat: "Meat & Seafood", p: 25, f: 7, category: "beef-pork" },
+      { name: "Sirloin steak strips", short: "Steak", qty: "140 g", cat: "Meat & Seafood", p: 29, f: 7, category: "beef-pork" },
+      { name: "Cooked king prawns", short: "Prawn", qty: "120 g", cat: "Meat & Seafood", p: 24, f: 2, category: "seafood" },
+      { name: "Tinned tuna, drained", short: "Tuna", qty: "110 g", cat: "Meat & Seafood", p: 25, f: 1, category: "seafood" },
+      { name: "Extra-firm tofu, crumbled", short: "Tofu", qty: "200 g", cat: "Dairy, Eggs & Tofu", p: 22, f: 9, category: "plant-dairy" }
     ];
 
     const savoryStyles = [
-      { style: "Chive & Garlic-Oil Scramble", veg: "Baby spinach", vegQty: "1 handful", herb: "Fresh chives & spring onion green tops", swap: "Fresh chives + garlic-infused olive oil + scallion green tops", prep: 10 },
-      { style: "Crispy Potato & Egg Hash", veg: "Baby potatoes, cubed + red bell pepper", vegQty: "160 g + 1/2 pepper", herb: "Rosemary & spring onion green tops", swap: "Garlic-infused olive oil + scallion green tops + rosemary", prep: 16 },
-      { style: "Aged-Cheddar & Leek Green Omelette", veg: "Shredded leek green leaves + aged cheddar", vegQty: "1/3 cup + 20 g", herb: "Fresh chives", swap: "Leek green leaves + chives + garlic-infused oil", prep: 12 },
-      { style: "Baked Tomato & Hing Shakshuka", veg: "Plain canned chopped tomatoes (no onion/garlic)", vegQty: "180 g", herb: "Asafoetida (hing), cumin & parsley", swap: "Asafoetida (hing) + garlic-infused oil + scallion green tops", prep: 18 },
-      { style: "Creamy Polenta & Soft Egg Bowl", veg: "Quick-cook polenta + baby spinach", vegQty: "55 g + 1 handful", herb: "Fresh chives & aged Parmesan", swap: "Fresh chives + garlic-infused olive oil + aged Parmesan", prep: 14 },
-      { style: "Herb Frittata", veg: "Red bell pepper + baby spinach", vegQty: "1/2 pepper + 1 handful", herb: "Fresh chives & smoked paprika", swap: "Garlic-infused olive oil + fresh chives", prep: 16 }
+      { style: "& Chive Scrambled Eggs", side: "Baby spinach", sideQty: "1 handful", carb: "Gluten-free toast", carbQty: "2 slices", carbs: 28, prep: 8, swap: "Garlic-infused olive oil + chives" },
+      { style: "& Spinach Omelette", side: "Mature cheddar, grated", sideQty: "25 g", carb: "Baby spinach", carbQty: "1 handful", carbs: 6, prep: 8, swap: "Chives + spring onion green tops" },
+      { style: "& Crispy Potato Hash", side: "Baby potatoes, diced", sideQty: "160 g", carb: "Red pepper, diced", carbQty: "1/2 pepper", carbs: 30, prep: 15, swap: "Garlic-infused olive oil + spring onion green tops" },
+      { style: "& Tomato Egg Pan", side: "Cherry tomatoes (4–5 halved)", sideQty: "5 tomatoes", carb: "Gluten-free toast", carbQty: "2 slices", carbs: 28, prep: 10, swap: "Garlic-infused olive oil + chives" }
     ];
 
     const pool = [];
     for (const prot of savoryProteins) {
       for (const st of savoryStyles) {
-        const carbs = st.veg.includes("potato") || st.veg.includes("polenta") ? 32 : 12;
         const pTotal = prot.p + 18;
         const fTotal = prot.f + 12;
         pool.push({
@@ -596,44 +592,53 @@ window.APP_DATA = {
           category: prot.category,
           prepMin: st.prep,
           protein: pTotal,
-          carbs,
+          carbs: st.carbs,
           fat: fTotal,
-          calories: pTotal * 4 + carbs * 4 + fTotal * 9,
-          tags: ["No Chicken", "No Mushrooms", pTotal >= 40 ? "40g+ Protein" : "High Protein", "Quick"],
+          calories: pTotal * 4 + st.carbs * 4 + fTotal * 9,
+          tags: ["No Chicken", "No Mushrooms", pTotal >= 40 ? "40g+ Protein" : "Quick"],
           swapNote: st.swap,
           ingredients: [
             { name: prot.name, qty: prot.qty, cat: prot.cat },
-            { name: "Large eggs + liquid egg whites", qty: "2 eggs + 60 ml whites", cat: "Dairy, Eggs & Tofu" },
-            { name: st.veg, qty: st.vegQty, cat: "Produce & Herbs" },
-            { name: "Garlic-infused olive oil", qty: "1 tbsp", cat: "Pantry & Infused Oils" },
-            { name: st.herb, qty: "2 tbsp", cat: "Produce & Herbs" }
+            { name: "Large eggs", qty: "3 eggs", cat: "Dairy, Eggs & Tofu" },
+            { name: st.side, qty: st.sideQty, cat: st.side.includes("cheddar") ? "Dairy, Eggs & Tofu" : "Produce & Herbs" },
+            { name: st.carb, qty: st.carbQty, cat: st.carb.includes("toast") ? "Pantry & Infused Oils" : "Produce & Herbs" },
+            { name: "Garlic-infused olive oil & chives", qty: "1 tsp + 1 tbsp", cat: "Pantry & Infused Oils" }
           ],
           steps: [
-            `Warm garlic-infused olive oil in a skillet and sauté ${st.veg.toLowerCase()} until tender.`,
-            `Cook ${prot.name.toLowerCase()} for 3–5 minutes until browned or warmed through.`,
-            `Add eggs and egg whites for the ${st.style.toLowerCase()}, cook gently until set, and finish with ${st.herb.toLowerCase()}.`
+            `Heat garlic-infused olive oil in a frying pan and cook ${prot.name.toLowerCase()} with ${st.side.toLowerCase()} for 3–5 minutes.`,
+            `Add whisked eggs, cook until just set, sprinkle with chives, and serve${st.carb.includes("toast") ? " with toast" : ""}.`
           ]
         });
       }
     }
 
     const sweetBases = [
-      { name: "Greek Yogurt & Whey Protein Bowl", base: "Greek yogurt", baseQty: "200 g", baseCat: "Dairy, Eggs & Tofu", extra: "Rolled oats", extraQty: "40 g", p: 46, c: 42, f: 12, prep: 5 },
-      { name: "Creamy Whey Protein Oatmeal", base: "Rolled oats + milk", baseQty: "60 g + 250 ml", baseCat: "Pantry & Infused Oils", extra: "Whey protein", extraQty: "32 g", p: 41, c: 50, f: 10, prep: 8 },
-      { name: "Cottage Cheese & Oat Protein Pancakes", base: "Cottage cheese + 2 eggs", baseQty: "180 g + 2 eggs", baseCat: "Dairy, Eggs & Tofu", extra: "Rolled oats", extraQty: "50 g", p: 42, c: 40, f: 12, prep: 12 },
-      { name: "Greek Yogurt & Whey Chia Pudding", base: "Milk + chia seeds", baseQty: "220 ml + 2 tbsp", baseCat: "Dairy, Eggs & Tofu", extra: "Greek yogurt", extraQty: "120 g", p: 39, c: 30, f: 15, prep: 5 },
-      { name: "Espresso-Oat Whey Power Shake", base: "Milk + cooled espresso", baseQty: "280 ml + 30 ml", baseCat: "Dairy, Eggs & Tofu", extra: "Rolled oats", extraQty: "35 g", p: 42, c: 38, f: 11, prep: 4 }
+      { name: "Greek Yoghurt Protein Bowl", base: "Greek yoghurt", baseQty: "200 g", baseCat: "Dairy, Eggs & Tofu", extra: "Rolled oats", extraQty: "40 g", p: 45, c: 42, f: 11, prep: 4 },
+      { name: "Protein Porridge", base: "Rolled oats + milk", baseQty: "60 g + 250 ml", baseCat: "Pantry & Infused Oils", extra: "Whey protein", extraQty: "30 g", p: 40, c: 48, f: 10, prep: 6 },
+      { name: "Cottage Cheese & Berry Bowl", base: "Cottage cheese", baseQty: "200 g", baseCat: "Dairy, Eggs & Tofu", extra: "Rolled oats", extraQty: "35 g", p: 40, c: 38, f: 10, prep: 4 },
+      { name: "High-Protein Breakfast Shake", base: "Milk + rolled oats", baseQty: "280 ml + 35 g", baseCat: "Dairy, Eggs & Tofu", extra: "Whey protein", extraQty: "35 g", p: 42, c: 38, f: 10, prep: 3 }
     ];
 
     const sweetToppings = [
-      { label: "Firm Banana & Peanut Butter", fruit: "Firm/unripe banana, sliced", fruitQty: "1 small", nut: "Natural peanut butter", swap: "Firm banana + oats + peanut butter (low-FODMAP)" },
-      { label: "Blueberry & Walnut Maple", fruit: "Fresh blueberries", fruitQty: "70 g", nut: "Chopped walnuts & maple syrup", swap: "Blueberries + walnuts + pure maple syrup" },
-      { label: "Strawberry & Pumpkin Seed", fruit: "Fresh strawberries, sliced", fruitQty: "100 g", nut: "Pumpkin seeds & cinnamon", swap: "Strawberries + pumpkin seeds + oats" },
-      { label: "Green Kiwi & Chia Crunch", fruit: "Green kiwi, sliced", fruitQty: "2 kiwis", nut: "Chia seeds & peanut butter", swap: "Green kiwi + chia seeds (gut-friendly)" }
+      { label: "Banana & Peanut Butter", fruit: "Firm banana, sliced", fruitQty: "1 small", nut: "Peanut butter", swap: "Firm banana + peanut butter" },
+      { label: "Blueberry & Maple", fruit: "Blueberries", fruitQty: "70 g", nut: "Maple syrup & walnuts", swap: "Blueberries + pure maple syrup" },
+      { label: "Strawberry & Honey", fruit: "Strawberries, sliced", fruitQty: "100 g", nut: "Pumpkin seeds", swap: "Strawberries + pumpkin seeds" },
+      { label: "Kiwi & Chia", fruit: "Green kiwi, sliced", fruitQty: "2 kiwis", nut: "Chia seeds", swap: "Green kiwi + chia seeds" }
     ];
 
     for (const sb of sweetBases) {
       for (const st of sweetToppings) {
+        const needsExtraWhey = !sb.extra.includes("Whey");
+        const ings = [
+          { name: sb.base, qty: sb.baseQty, cat: sb.baseCat },
+          { name: sb.extra, qty: sb.extraQty, cat: "Pantry & Infused Oils" }
+        ];
+        if (needsExtraWhey) {
+          ings.push({ name: "Vanilla whey protein", qty: "1 scoop (25 g)", cat: "Pantry & Infused Oils" });
+        }
+        ings.push({ name: st.fruit, qty: st.fruitQty, cat: "Produce & Herbs" });
+        ings.push({ name: st.nut, qty: "1 tbsp", cat: "Pantry & Infused Oils" });
+
         pool.push({
           title: `${st.label} ${sb.name}`,
           mealType: "breakfast",
@@ -643,159 +648,113 @@ window.APP_DATA = {
           carbs: sb.c,
           fat: sb.f,
           calories: sb.p * 4 + sb.c * 4 + sb.f * 9,
-          tags: ["No Chicken", "No Mushrooms", sb.p >= 40 ? "40g+ Protein" : "High Protein", "Quick"],
+          tags: ["No Chicken", "No Mushrooms", "40g+ Protein", "Quick"],
           swapNote: st.swap,
-          ingredients: [
-            { name: sb.base, qty: sb.baseQty, cat: sb.baseCat },
-            { name: sb.extra, qty: sb.extraQty, cat: "Pantry & Infused Oils" },
-            { name: "Vanilla or unflavored whey protein", qty: "30 g", cat: "Pantry & Infused Oils" },
-            { name: st.fruit, qty: st.fruitQty, cat: "Produce & Herbs" },
-            { name: st.nut, qty: "1 tbsp", cat: "Pantry & Infused Oils" }
-          ],
+          ingredients: ings,
           steps: [
-            `Prepare ${sb.name.toLowerCase()} by mixing ${sb.base.toLowerCase()} with whey protein and ${sb.extra.toLowerCase()}.`,
-            `Top generously with ${st.fruit.toLowerCase()} and ${st.nut.toLowerCase()}.`
+            `Mix ${sb.base.toLowerCase()} with ${sb.extra.toLowerCase()}${needsExtraWhey ? " and whey protein" : ""} in a bowl${sb.name.includes("Shake") ? " or blender" : ""}.`,
+            `Top with ${st.fruit.toLowerCase()} and ${st.nut.toLowerCase()}.`
           ]
         });
       }
     }
-
-    const tofuVeg = [
-      { v: "Baby spinach & cherry tomatoes (max 5)", q: "2 handfuls + 5", label: "Spinach & Tomato" },
-      { v: "Red bell pepper & shredded leek green leaves", q: "1/2 pepper + 1/3 cup", label: "Pepper & Leek-Green" }
-    ];
-    for (const tv of tofuVeg) {
-      pool.push({
-        title: `Hing & Chive ${tv.label} Tofu Breakfast Scramble`,
-        mealType: "breakfast",
-        category: "plant-dairy",
-        prepMin: 14,
-        protein: 36,
-        carbs: 34,
-        fat: 15,
-        calories: 415,
-        tags: ["No Chicken", "No Mushrooms", "Plant-Based", "Quick"],
-        swapNote: "Asafoetida (hing) + garlic-infused olive oil + fresh chives",
-        ingredients: [
-          { name: "Extra-firm tofu, crumbled", qty: "240 g", cat: "Dairy, Eggs & Tofu" },
-          { name: tv.v, qty: tv.q, cat: "Produce & Herbs" },
-          { name: "Gluten-free sourdough or oatcakes", qty: "2 slices", cat: "Pantry & Infused Oils" },
-          { name: "Garlic-infused olive oil & asafoetida (hing)", qty: "1 tbsp + 1/8 tsp", cat: "Pantry & Infused Oils" },
-          { name: "Fresh chives & turmeric", qty: "2 tbsp + 1/2 tsp", cat: "Produce & Herbs" }
-        ],
-        steps: [
-          "Bloom asafoetida and turmeric in garlic-infused olive oil for 10 seconds.",
-          "Add crumbled extra-firm tofu and sauté 5–6 minutes until golden.",
-          `Fold in ${tv.v.toLowerCase()} until wilted and serve on toasted gluten-free bread topped with chives.`
-        ]
-      });
-    }
     return pool;
   }
 
-  function buildAsianPool(mealType) {
+  function buildSimpleAsianPool(mealType) {
     const proteins = [
-      { name: "Extra-lean beef mince", short: "Lean Beef", qty: "190 g", cat: "Meat & Seafood", p: 42, f: 10, category: "beef-pork" },
-      { name: "Sirloin steak strips", short: "Seared Steak", qty: "190 g", cat: "Meat & Seafood", p: 44, f: 11, category: "beef-pork" },
-      { name: "Pork tenderloin strips", short: "Tender Pork", qty: "190 g", cat: "Meat & Seafood", p: 42, f: 8, category: "beef-pork" },
-      { name: "Wild salmon fillets", short: "Glazed Salmon", qty: "190 g", cat: "Meat & Seafood", p: 41, f: 15, category: "seafood" },
-      { name: "Raw king prawns, peeled", short: "King Prawn", qty: "200 g", cat: "Meat & Seafood", p: 40, f: 5, category: "seafood" },
-      { name: "Extra-firm tofu, cubed", short: "Crispy Tofu", qty: "225 g", cat: "Dairy, Eggs & Tofu", p: 36, f: 14, category: "plant-dairy" },
-      { name: "Fermented soy tempeh, sliced", short: "Seared Tempeh", qty: "100 g", cat: "Dairy, Eggs & Tofu", p: 34, f: 13, category: "plant-dairy" }
+      { name: "Lean beef mince", short: "Beef Mince", qty: "200 g", cat: "Meat & Seafood", p: 44, f: 11, category: "beef-pork" },
+      { name: "Sirloin steak strips", short: "Steak", qty: "200 g", cat: "Meat & Seafood", p: 46, f: 12, category: "beef-pork" },
+      { name: "Pork loin strips", short: "Pork", qty: "200 g", cat: "Meat & Seafood", p: 44, f: 9, category: "beef-pork" },
+      { name: "Salmon fillets", short: "Salmon", qty: "190 g", cat: "Meat & Seafood", p: 41, f: 16, category: "seafood" },
+      { name: "King prawns, peeled", short: "Prawn", qty: "200 g", cat: "Meat & Seafood", p: 40, f: 5, category: "seafood" },
+      { name: "Extra-firm tofu, cubed", short: "Crispy Tofu", qty: "225 g", cat: "Dairy, Eggs & Tofu", p: 36, f: 14, category: "plant-dairy" }
     ];
 
-    const bases = [
-      { name: "Jasmine rice (uncooked)", short: "Jasmine Rice Bowl", qty: "80 g", c: 52 },
-      { name: "Flat rice noodles (dry)", short: "Rice Noodle Bowl", qty: "75 g", c: 50 },
-      { name: "100% buckwheat soba noodles (dry)", short: "Buckwheat Soba Bowl", qty: "75 g", c: 48 },
-      { name: "Dry quinoa (rinsed)", short: "Quinoa Power Bowl", qty: "75 g", c: 44 }
+    const carbs = [
+      { name: "Cooked jasmine or basmati rice (pouch or boiled)", short: "Rice Bowl", qty: "200 g", c: 50 },
+      { name: "Rice noodles (dry)", short: "Noodle Stir-Fry", qty: "75 g", c: 50 }
     ];
 
-    const sauces = [
-      { name: "Ginger & Tamari", items: "Tamari, fresh grated ginger & toasted sesame oil", swap: "Garlic-infused oil + spring onion green tops + fresh ginger" },
-      { name: "Maple-Miso", items: "White miso paste (1 tbsp), maple syrup & tamari", swap: "White miso + ginger + scallion green tops (no garlic cloves)" },
-      { name: "Satay Peanut-Lime", items: "Natural peanut butter, tamari & lime juice", swap: "Garlic-infused oil + scallion green tops + ginger (no shallots)" },
-      { name: "Lemongrass & Chilli", items: "Minced tender lemongrass, tamari & chilli flakes", swap: "Lemongrass + garlic-infused olive oil + scallion green tops" }
+    const vegOptions = [
+      { veg: "Pak choi & sliced carrot", shortVeg: "Pak Choi" },
+      { veg: "Green beans & red pepper", shortVeg: "Greens & Pepper" },
+      { veg: "Baby spinach & cucumber", shortVeg: "Spinach" }
     ];
 
-    const vegSets = [
-      "Pak choi & julienned carrot",
-      "Green beans & red bell pepper",
-      "Baby spinach & shelled edamame (80g)",
-      "Cucumber ribbons & shredded green cabbage"
+    const flavors = [
+      { label: "Soy & Ginger", sauce: "Soy sauce (or tamari) + grated ginger", swap: "Garlic-infused olive oil + spring onion green tops" },
+      { label: "Sweet Chilli & Lime", sauce: "Sweet chilli sauce + lime juice", swap: "Garlic-infused olive oil + spring onion green tops" },
+      { label: "Peanut Satay", sauce: "Peanut butter + soy sauce + splash of water", swap: "Garlic-infused olive oil + spring onion green tops" }
     ];
 
     const pool = [];
     for (let i = 0; i < proteins.length; i++) {
-      for (let j = 0; j < bases.length; j++) {
-        const prot = proteins[i];
-        const base = bases[j];
-        const sauce = sauces[(i + j) % sauces.length];
-        const veg = vegSets[(i * 2 + j) % vegSets.length];
-        const pTotal = prot.p + (veg.includes("edamame") ? 4 : 0);
-        pool.push({
-          title: `${sauce.name} ${prot.short} & ${base.short}`,
-          mealType,
-          category: prot.category,
-          prepMin: mealType === "lunch" ? 18 : 20,
-          protein: pTotal,
-          carbs: base.c,
-          fat: prot.f + 4,
-          calories: pTotal * 4 + base.c * 4 + (prot.f + 4) * 9,
-          tags: ["No Chicken", "No Mushrooms", pTotal >= 40 ? "40g+ Protein" : "Plant-Based", "Quick"],
-          swapNote: sauce.swap,
-          ingredients: [
-            { name: prot.name, qty: prot.qty, cat: prot.cat },
-            { name: base.name, qty: base.qty, cat: "Pantry & Infused Oils" },
-            { name: veg, qty: "1.5 cups", cat: "Produce & Herbs" },
-            { name: sauce.items, qty: "2 tbsp", cat: "Pantry & Infused Oils" },
-            { name: "Garlic-infused olive oil", qty: "1 tbsp", cat: "Pantry & Infused Oils" },
-            { name: "Spring onion green tops, sliced", qty: "3 tbsp", cat: "Produce & Herbs" }
-          ],
-          steps: [
-            `Prepare ${base.name.split(" (")[0].toLowerCase()} according to pack instructions.`,
-            `Heat garlic-infused olive oil in a skillet or wok and sear ${prot.name.toLowerCase()} for 4–6 minutes.`,
-            `Toss in ${veg.toLowerCase()} and ${sauce.items.toLowerCase()} for 2 minutes; serve over the base topped with spring onion green tops.`
-          ]
-        });
+      for (let j = 0; j < carbs.length; j++) {
+        for (let k = 0; k < vegOptions.length; k++) {
+          const prot = proteins[i];
+          const carb = carbs[j];
+          const veg = vegOptions[k];
+          const flav = flavors[(i + j + k) % flavors.length];
+          pool.push({
+            title: `${flav.label} ${prot.short} & ${veg.shortVeg} ${carb.short}`,
+            mealType,
+            category: prot.category,
+            prepMin: 15,
+            protein: prot.p,
+            carbs: carb.c,
+            fat: prot.f + 4,
+            calories: prot.p * 4 + carb.c * 4 + (prot.f + 4) * 9,
+            tags: ["No Chicken", "No Mushrooms", prot.p >= 40 ? "40g+ Protein" : "Quick", "Quick"],
+            swapNote: flav.swap,
+            ingredients: [
+              { name: prot.name, qty: prot.qty, cat: prot.cat },
+              { name: carb.name, qty: carb.qty, cat: "Pantry & Infused Oils" },
+              { name: veg.veg, qty: "150 g (2 handfuls)", cat: "Produce & Herbs" },
+              { name: flav.sauce, qty: "1.5 tbsp", cat: "Pantry & Infused Oils" },
+              { name: "Garlic-infused olive oil & spring onion green tops", qty: "1 tbsp + 2 tbsp", cat: "Produce & Herbs" }
+            ],
+            steps: [
+              `Cook or microwave ${carb.name.split(" (")[0].toLowerCase()}.`,
+              `Fry ${prot.name.toLowerCase()} in garlic-infused olive oil for 4–5 minutes, then toss in ${veg.veg.toLowerCase()} and ${flav.sauce.toLowerCase()} for 2 minutes.`,
+              `Serve over the ${carb.name.includes("rice") ? "rice" : "noodles"} and top with spring onion green tops.`
+            ]
+          });
+        }
       }
     }
     return pool;
   }
 
-  function buildMedHerbPool(mealType) {
+  function buildSimplePlatePool(mealType) {
     const proteins = [
-      { name: "Lean sirloin steak", short: "Sirloin Steak", qty: "210 g", cat: "Meat & Seafood", p: 47, f: 14, category: "beef-pork" },
-      { name: "Lean rump steak", short: "Rump Steak", qty: "210 g", cat: "Meat & Seafood", p: 47, f: 12, category: "beef-pork" },
-      { name: "Pork tenderloin medallions", short: "Pork Tenderloin", qty: "200 g", cat: "Meat & Seafood", p: 44, f: 9, category: "beef-pork" },
-      { name: "Lean lamb leg steaks", short: "Rosemary Lamb", qty: "200 g", cat: "Meat & Seafood", p: 43, f: 15, category: "beef-pork" },
-      { name: "Wild salmon fillets", short: "Herb Salmon", qty: "200 g", cat: "Meat & Seafood", p: 43, f: 17, category: "seafood" },
-      { name: "Skinless cod loin", short: "Paprika Cod", qty: "210 g", cat: "Meat & Seafood", p: 42, f: 7, category: "seafood" },
-      { name: "Sea bass fillets", short: "Crispy Sea Bass", qty: "205 g", cat: "Meat & Seafood", p: 41, f: 11, category: "seafood" },
-      { name: "Tuna steak", short: "Seared Tuna", qty: "195 g", cat: "Meat & Seafood", p: 46, f: 7, category: "seafood" },
-      { name: "King scallops", short: "Seared Scallops", qty: "200 g", cat: "Meat & Seafood", p: 40, f: 7, category: "seafood" },
-      { name: "Picked white crab meat", short: "Lemon Crab", qty: "190 g", cat: "Meat & Seafood", p: 39, f: 6, category: "seafood" }
+      { name: "Sirloin steak", short: "Sirloin Steak", qty: "220 g", cat: "Meat & Seafood", p: 48, f: 14, category: "beef-pork" },
+      { name: "Pork loin medallions", short: "Pork Medallions", qty: "200 g", cat: "Meat & Seafood", p: 44, f: 9, category: "beef-pork" },
+      { name: "Lamb chops or leg steaks", short: "Lamb Steak", qty: "200 g", cat: "Meat & Seafood", p: 43, f: 15, category: "beef-pork" },
+      { name: "Salmon fillet", short: "Pan-Seared Salmon", qty: "200 g", cat: "Meat & Seafood", p: 43, f: 17, category: "seafood" },
+      { name: "Cod fillet", short: "Paprika Cod", qty: "210 g", cat: "Meat & Seafood", p: 42, f: 7, category: "seafood" },
+      { name: "Tuna steak or tinned tuna", short: "Tuna", qty: "190 g", cat: "Meat & Seafood", p: 45, f: 7, category: "seafood" },
+      { name: "King prawns, peeled", short: "Garlic-Oil Prawns", qty: "200 g", cat: "Meat & Seafood", p: 40, f: 7, category: "seafood" },
+      { name: "2 eggs + 45g halloumi", short: "Halloumi & Eggs", qty: "2 eggs + 45 g", cat: "Dairy, Eggs & Tofu", p: 32, f: 19, category: "plant-dairy" }
     ];
 
     const sides = [
-      { name: "Baby potatoes, halved", short: "Crispy Herb Potatoes", qty: "210 g", c: 38, prep: 22 },
-      { name: "Dry quinoa (rinsed)", short: "Lemon-Herb Quinoa", qty: "75 g", c: 42, prep: 18 },
-      { name: "Quick-cook polenta", short: "Aged-Parmesan Polenta", qty: "75 g", c: 42, prep: 18 },
-      { name: "White or arborio rice (uncooked)", short: "Spinach-Parmesan Rice", qty: "80 g", c: 48, prep: 20 }
-    ];
-
-    const finishes = [
-      { label: "Hing & Chive", herb: "Asafoetida (hing) + fresh chives + lemon", swap: "Asafoetida (hing) + fresh chives + garlic-infused olive oil" },
-      { label: "Mustard-Chive", herb: "Pure Dijon mustard + fresh chives + thyme", swap: "Fresh chives + pure Dijon + garlic-infused olive oil" },
-      { label: "Parsley Chimichurri", herb: "Fresh flat-leaf parsley, chives & red wine vinegar", swap: "Parsley + chives + garlic-infused olive oil (zero raw garlic)" },
-      { label: "Leek-Green & Rosemary", herb: "Shredded leek green leaves + fresh rosemary", swap: "Leek green leaves only + garlic-infused olive oil + rosemary" }
+      { name: "Baby potatoes, halved", short: "Crispy Potatoes", qty: "220 g", c: 38, prep: 18 },
+      { name: "Cooked rice (microwave pouch or boiled)", short: "Rice", qty: "200 g", c: 50, prep: 12 },
+      { name: "Cooked quinoa (pouch or boiled)", short: "Quinoa", qty: "180 g", c: 40, prep: 14 }
     ];
 
     const vegList = [
-      "Baby spinach leaves",
-      "Trimmed green beans",
-      "Baby arugula & roasted carrots",
-      "Diced red bell pepper & capers"
+      { veg: "Baby spinach", shortVeg: "Spinach" },
+      { veg: "Green beans", shortVeg: "Green Beans" },
+      { veg: "Roasted carrots & red pepper", shortVeg: "Carrots & Pepper" },
+      { veg: "Mixed salad leaves & cucumber", shortVeg: "Crisp Salad" }
+    ];
+
+    const seasonings = [
+      { label: "Herb & Lemon", note: "Mixed herbs + lemon juice", swap: "Garlic-infused olive oil + fresh chives" },
+      { label: "Smoked Paprika", note: "Smoked paprika + salt & pepper", swap: "Garlic-infused olive oil + spring onion green tops" },
+      { label: "Dijon & Butter", note: "Pure Dijon mustard + knob of butter", swap: "Garlic-infused olive oil + chives" }
     ];
 
     const pool = [];
@@ -803,10 +762,10 @@ window.APP_DATA = {
       for (let j = 0; j < sides.length; j++) {
         const prot = proteins[i];
         const side = sides[j];
-        const fin = finishes[(i + j) % finishes.length];
-        const veg = vegList[(i + j * 2) % vegList.length];
+        const veg = vegList[(i + j) % vegList.length];
+        const seas = seasonings[(i + j * 2) % seasonings.length];
         pool.push({
-          title: `${fin.label} ${prot.short} with ${side.short}`,
+          title: `${seas.label} ${prot.short}, ${side.short} & ${veg.shortVeg}`,
           mealType,
           category: prot.category,
           prepMin: side.prep,
@@ -814,19 +773,19 @@ window.APP_DATA = {
           carbs: side.c,
           fat: prot.f + 5,
           calories: prot.p * 4 + side.c * 4 + (prot.f + 5) * 9,
-          tags: ["No Chicken", "No Mushrooms", prot.p >= 40 ? "40g+ Protein" : "High Protein", side.prep <= 20 ? "Quick" : "Post-Lift Carb Reload"],
-          swapNote: fin.swap,
+          tags: ["No Chicken", "No Mushrooms", prot.p >= 40 ? "40g+ Protein" : "Quick", "Quick"],
+          swapNote: seas.swap,
           ingredients: [
             { name: prot.name, qty: prot.qty, cat: prot.cat },
             { name: side.name, qty: side.qty, cat: side.name.includes("potato") ? "Produce & Herbs" : "Pantry & Infused Oils" },
-            { name: veg, qty: "1.5 cups", cat: "Produce & Herbs" },
-            { name: "Garlic-infused olive oil", qty: "1.5 tbsp", cat: "Pantry & Infused Oils" },
-            { name: fin.herb, qty: "2 tbsp", cat: "Produce & Herbs" }
+            { name: veg.veg, qty: "150 g (2 handfuls)", cat: "Produce & Herbs" },
+            { name: `Garlic-infused olive oil & ${seas.note.toLowerCase()}`, qty: "1 tbsp", cat: "Pantry & Infused Oils" },
+            { name: "Chives or spring onion green tops", qty: "2 tbsp", cat: "Produce & Herbs" }
           ],
           steps: [
-            `Prepare ${side.name.split(",")[0].toLowerCase()} until tender (roast/crisp potatoes, simmer quinoa or rice, or whisk polenta).`,
-            `Cook ${veg.toLowerCase()} in half the garlic-infused olive oil with ${fin.herb.toLowerCase()}.`,
-            `Sear seasoned ${prot.name.toLowerCase()} in remaining oil until cooked to your liking and plate together.`
+            `Cook ${side.name.split(" (")[0].toLowerCase()} (boil/air-fry potatoes 15 min, or heat rice/quinoa) and steam or toss ${veg.veg.toLowerCase()}.`,
+            `Pan-fry ${prot.name.toLowerCase()} in garlic-infused olive oil with ${seas.note.toLowerCase()} until cooked.`,
+            `Plate everything together and finish with chives or spring onion green tops.`
           ]
         });
       }
@@ -838,8 +797,8 @@ window.APP_DATA = {
     const rng = createSeededRng(dateStr);
     const compactDate = dateStr.replace(/-/g, "");
     const bfPool = shuffle(buildBreakfastPool(), rng);
-    const lnPool = shuffle([...buildAsianPool("lunch"), ...buildMedHerbPool("lunch")], rng);
-    const dnPool = shuffle([...buildAsianPool("dinner"), ...buildMedHerbPool("dinner")], rng);
+    const lnPool = shuffle([...buildSimpleAsianPool("lunch"), ...buildSimplePlatePool("lunch")], rng);
+    const dnPool = shuffle([...buildSimpleAsianPool("dinner"), ...buildSimplePlatePool("dinner")], rng);
 
     function pickDistinct(pool, count, prefix) {
       const picked = [];
