@@ -1,23 +1,23 @@
 :root {
-  --bg: #f4efe6;
-  --surface: #fffdf8;
-  --surface-alt: #eae2d3;
-  --border: #d8cebd;
-  --ink: #241f1c;
-  --muted: #665d55;
-  --accent: #c84b2a;
-  --accent-hover: #ad3d20;
-  --accent-soft: rgba(200, 75, 42, 0.12);
-  --emerald: #4d6b47;
-  --emerald-hover: #3e5839;
-  --emerald-soft: rgba(77, 107, 71, 0.14);
-  --teal: #1d6365;
-  --mustard: #d49a2a;
-  --mustard-soft: rgba(212, 154, 42, 0.16);
-  --blue: #1d6365;
-  --amber: #c48718;
-  --danger: #b8332a;
-  --shadow: 0 4px 18px rgba(36, 31, 28, 0.07);
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --surface-alt: #eef2f6;
+  --border: #dbe2ea;
+  --ink: #16202e;
+  --muted: #5b697c;
+  --accent: #e55b3c;
+  --accent-hover: #cf492b;
+  --accent-soft: rgba(229, 91, 60, 0.11);
+  --emerald: #0f8a5f;
+  --emerald-hover: #0b714d;
+  --emerald-soft: rgba(15, 138, 95, 0.11);
+  --teal: #0e7490;
+  --mustard: #d97706;
+  --mustard-soft: rgba(217, 119, 6, 0.11);
+  --blue: #0e7490;
+  --amber: #d97706;
+  --danger: #dc2626;
+  --shadow: 0 4px 18px rgba(22, 32, 46, 0.06);
   --radius: 14px;
   --radius-sm: 9px;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -26,23 +26,23 @@
 }
 
 [data-theme="dark"] {
-  --bg: #171512;
-  --surface: #211e1a;
-  --surface-alt: #2b2621;
-  --border: #3d362e;
-  --ink: #f4efe6;
-  --muted: #b0a69a;
-  --accent: #e0613f;
-  --accent-hover: #ee7454;
-  --accent-soft: rgba(224, 97, 63, 0.17);
-  --emerald: #759c6b;
-  --emerald-hover: #89b27e;
-  --emerald-soft: rgba(117, 156, 107, 0.18);
-  --teal: #499b9d;
-  --mustard: #e6b145;
-  --mustard-soft: rgba(230, 177, 69, 0.17);
-  --blue: #499b9d;
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --bg: #0e141b;
+  --surface: #161f2b;
+  --surface-alt: #202c3c;
+  --border: #2d3b4e;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #f26b4e;
+  --accent-hover: #ff7f63;
+  --accent-soft: rgba(242, 107, 78, 0.16);
+  --emerald: #22c58b;
+  --emerald-hover: #34d399;
+  --emerald-soft: rgba(34, 197, 139, 0.16);
+  --teal: #38bdf8;
+  --mustard: #f59e0b;
+  --mustard-soft: rgba(245, 158, 11, 0.16);
+  --blue: #38bdf8;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
 }
 
 * {
@@ -240,11 +240,11 @@ button, input, select {
   border-color: var(--accent);
 }
 
-/* Persistent Recipe Spotlight Banner — Mid-Century Peacock Teal & Mustard */
+/* Recipe Spotlight Banner — Crisp Coastal Teal & Mint */
 .recipe-banner {
-  background: linear-gradient(120deg, #16494b 0%, #1d6365 56%, #2f5a49 100%);
-  color: #fbf7ee;
-  border-bottom: 2px solid #d49a2a;
+  background: linear-gradient(120deg, #0e4f63 0%, #0e7490 55%, #0f8a5f 100%);
+  color: #f8fafc;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .recipe-banner-inner {
@@ -280,13 +280,13 @@ button, input, select {
 }
 
 .pill-emerald {
-  background: #e2ab3b;
-  color: #241f1c;
+  background: #34d399;
+  color: #063726;
 }
 
 .pill-outline {
-  border: 1px solid rgba(251, 247, 238, 0.32);
-  color: #f5efe2;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #e2f8f0;
   background: rgba(255, 255, 255, 0.08);
 }
 
@@ -304,19 +304,19 @@ button, input, select {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #f1c453;
+  color: #a7f3d0;
   font-weight: 700;
 }
 
 .banner-title {
   font-size: 1.15rem;
-  color: #fffdf8;
+  color: #ffffff;
   margin: 2px 0;
 }
 
 .banner-meta {
   font-size: 0.86rem;
-  color: #e6dfd1;
+  color: #e2f1f5;
 }
 
 .recipe-banner-actions {
@@ -369,21 +369,21 @@ button, input, select {
 }
 
 .btn-emerald {
-  background: #e2ab3b;
-  color: #241f1c;
+  background: #34d399;
+  color: #063726;
 }
 
 .btn-emerald:hover {
-  background: #eeb94d;
+  background: #4ee3ac;
 }
 
 .btn-white {
-  background: #fffdf8;
-  color: #16494b;
+  background: #ffffff;
+  color: #0e4f63;
 }
 
 .btn-white:hover {
-  background: #f4efe6;
+  background: #f0f9ff;
 }
 
 .btn-ghost-light {
@@ -964,9 +964,9 @@ button, input, select {
   display: inline-block;
 }
 
-.dot-squat { background: #c84b2a; }
-.dot-deadlift { background: #4d6b47; }
-.dot-cleanpress { background: #1d6365; }
+.dot-squat { background: #e55b3c; }
+.dot-deadlift { background: #0f8a5f; }
+.dot-cleanpress { background: #0e7490; }
 
 .chart-container {
   width: 100%;
@@ -1434,8 +1434,8 @@ button, input, select {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  background: var(--mustard-soft);
-  border: 1px solid rgba(212, 154, 42, 0.35);
+  background: rgba(14, 116, 144, 0.08);
+  border: 1px solid rgba(14, 116, 144, 0.22);
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   margin-bottom: 14px;
@@ -1599,8 +1599,8 @@ button, input, select {
   gap: 12px;
   flex-wrap: wrap;
   padding: 12px 14px;
-  background: var(--mustard-soft);
-  border: 1px solid rgba(212, 154, 42, 0.35);
+  background: rgba(14, 116, 144, 0.08);
+  border: 1px solid rgba(14, 116, 144, 0.22);
   border-radius: var(--radius-sm);
 }
 
@@ -1621,7 +1621,7 @@ button, input, select {
   border-radius: 14px;
   background: var(--mustard-soft);
   color: var(--accent);
-  border: 1px solid rgba(212, 154, 42, 0.4);
+  border: 1px solid rgba(217, 119, 6, 0.32);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -1947,7 +1947,7 @@ button, input, select {
 
 /* Reformer Calendar Bar */
 .cal-event-reformer {
-  background: rgba(29, 99, 101, 0.14);
+  background: rgba(14, 116, 144, 0.12);
   color: var(--teal);
   border-left: 3px solid var(--teal);
 }
@@ -2005,7 +2005,7 @@ button, input, select {
 
 .recommendation-banner {
   background: var(--mustard-soft);
-  border: 1px solid rgba(212, 154, 42, 0.45);
+  border: 1px solid rgba(217, 119, 6, 0.35);
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   margin-bottom: 14px;
@@ -2016,7 +2016,7 @@ button, input, select {
   display: inline-block;
   font-size: 0.75rem;
   font-weight: 700;
-  background: rgba(29, 99, 101, 0.14);
+  background: rgba(14, 116, 144, 0.12);
   color: var(--teal);
   padding: 4px 9px;
   border-radius: 7px;
@@ -2132,7 +2132,7 @@ button, input, select {
 }
 
 .meal-dinner {
-  background: rgba(29, 99, 101, 0.14);
+  background: rgba(14, 116, 144, 0.12);
   color: var(--teal);
 }
 

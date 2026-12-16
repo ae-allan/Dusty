@@ -892,9 +892,9 @@
     const plotH = h - pad.top - pad.bottom;
 
     const seriesKeys = [
-      { key: "squat", color: "#c84b2a" },
-      { key: "deadlift", color: "#4d6b47" },
-      { key: "cleanpress", color: "#1d6365" }
+      { key: "squat", color: "#e55b3c" },
+      { key: "deadlift", color: "#0f8a5f" },
+      { key: "cleanpress", color: "#0e7490" }
     ];
 
     const allVals = points.flatMap((p) =>
@@ -1541,14 +1541,14 @@
     let propMarkup = "";
     if (def.propType === "barbell") {
       propMarkup = `
-        <line x1="${(bx - 24).toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx + 24).toFixed(1)}" y2="${by.toFixed(1)}" stroke="#4d6b47" stroke-width="3.5" stroke-linecap="round" />
-        <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="15" fill="rgba(212, 154, 42, 0.28)" stroke="#d49a2a" stroke-width="3.5" />
-        <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" fill="#c84b2a" />
+        <line x1="${(bx - 24).toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx + 24).toFixed(1)}" y2="${by.toFixed(1)}" stroke="#0f8a5f" stroke-width="3.5" stroke-linecap="round" />
+        <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="15" fill="rgba(14, 116, 144, 0.22)" stroke="#0e7490" stroke-width="3.5" />
+        <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" fill="#e55b3c" />
       `;
     } else if (def.propType === "kettlebell") {
       propMarkup = `
-        <path d="M ${(bx - 5).toFixed(1)} ${(by - 4).toFixed(1)} A 5 5 0 0 1 ${(bx + 5).toFixed(1)} ${(by - 4).toFixed(1)}" fill="none" stroke="#1d6365" stroke-width="3" />
-        <circle cx="${bx.toFixed(1)}" cy="${(by + 6).toFixed(1)}" r="10" fill="#1d6365" stroke="#d49a2a" stroke-width="2" />
+        <path d="M ${(bx - 5).toFixed(1)} ${(by - 4).toFixed(1)} A 5 5 0 0 1 ${(bx + 5).toFixed(1)} ${(by - 4).toFixed(1)}" fill="none" stroke="#0e7490" stroke-width="3" />
+        <circle cx="${bx.toFixed(1)}" cy="${(by + 6).toFixed(1)}" r="10" fill="#0e7490" stroke="#e55b3c" stroke-width="2" />
       `;
     }
 
@@ -1557,8 +1557,8 @@
 
     svg.innerHTML = `
       <!-- Mid-century geometric backdrop -->
-      <circle cx="88" cy="150" r="68" fill="rgba(212, 154, 42, 0.14)" />
-      <path d="M 245 206 A 56 56 0 0 1 357 206 Z" fill="rgba(29, 99, 101, 0.10)" />
+      <circle cx="88" cy="150" r="68" fill="rgba(14, 116, 144, 0.10)" />
+      <path d="M 245 206 A 56 56 0 0 1 357 206 Z" fill="rgba(15, 138, 95, 0.10)" />
       <line x1="20" y1="206" x2="340" y2="206" stroke="var(--border)" stroke-width="3" stroke-linecap="round" />
 
       <!-- Back leg shadow -->
@@ -1571,17 +1571,17 @@
       <line x1="${kx.toFixed(1)}" y1="${ky.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="var(--ink)" stroke-width="9.5" stroke-linecap="round" />
 
       <!-- Torso & Head -->
-      <line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#1d6365" stroke-width="11" stroke-linecap="round" />
+      <line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#0e7490" stroke-width="11" stroke-linecap="round" />
       <circle cx="${headX.toFixed(1)}" cy="${headY.toFixed(1)}" r="12.5" fill="var(--ink)" />
 
       <!-- Arm -->
-      <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#c84b2a" stroke-width="7" stroke-linecap="round" />
-      <line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${handX.toFixed(1)}" y2="${handY.toFixed(1)}" stroke="#c84b2a" stroke-width="6" stroke-linecap="round" />
+      <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#e55b3c" stroke-width="7" stroke-linecap="round" />
+      <line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${handX.toFixed(1)}" y2="${handY.toFixed(1)}" stroke="#e55b3c" stroke-width="6" stroke-linecap="round" />
 
       <!-- Joint markers -->
-      <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="4.5" fill="#d49a2a" />
-      <circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="4" fill="#d49a2a" />
-      <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.5" fill="#fffdf8" stroke="#c84b2a" stroke-width="2" />
+      <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="4.5" fill="#0f8a5f" />
+      <circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="4" fill="#0f8a5f" />
+      <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.5" fill="#ffffff" stroke="#e55b3c" stroke-width="2" />
 
       <!-- Barbell / Kettlebell -->
       ${propMarkup}

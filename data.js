@@ -470,18 +470,18 @@ window.APP_DATA = {
     }
 
     const sweetBases = [
-      { name: "Lactose-Free Greek Yogurt & Whey Bowl", base: "Lactose-free Greek yogurt", baseQty: "200 g", baseCat: "Dairy, Eggs & Tofu", extra: "Rolled oats", extraQty: "40 g", p: 46, c: 42, f: 12, prep: 5 },
-      { name: "Creamy Whey Protein Oatmeal", base: "Rolled oats + lactose-free milk", baseQty: "60 g + 250 ml", baseCat: "Pantry & Infused Oils", extra: "Whey protein isolate", extraQty: "32 g", p: 41, c: 50, f: 10, prep: 8 },
-      { name: "Lactose-Free Cottage Cheese Protein Pancakes", base: "Lactose-free cottage cheese + 2 eggs", baseQty: "180 g + 2 eggs", baseCat: "Dairy, Eggs & Tofu", extra: "Rolled oats", extraQty: "50 g", p: 42, c: 40, f: 12, prep: 12 },
-      { name: "Almond-Milk Whey Chia Pudding", base: "Unsweetened almond milk + chia seeds", baseQty: "220 ml + 2 tbsp", baseCat: "Dairy, Eggs & Tofu", extra: "Lactose-free Greek yogurt", extraQty: "120 g", p: 39, c: 30, f: 15, prep: 5 },
-      { name: "Espresso-Oat Whey Power Shake", base: "Lactose-free milk + cooled espresso", baseQty: "280 ml + 30 ml", baseCat: "Dairy, Eggs & Tofu", extra: "Rolled oats", extraQty: "35 g", p: 42, c: 38, f: 11, prep: 4 }
+      { name: "Greek Yogurt & Whey Protein Bowl", base: "Greek yogurt", baseQty: "200 g", baseCat: "Dairy, Eggs & Tofu", extra: "Rolled oats", extraQty: "40 g", p: 46, c: 42, f: 12, prep: 5 },
+      { name: "Creamy Whey Protein Oatmeal", base: "Rolled oats + milk", baseQty: "60 g + 250 ml", baseCat: "Pantry & Infused Oils", extra: "Whey protein", extraQty: "32 g", p: 41, c: 50, f: 10, prep: 8 },
+      { name: "Cottage Cheese & Oat Protein Pancakes", base: "Cottage cheese + 2 eggs", baseQty: "180 g + 2 eggs", baseCat: "Dairy, Eggs & Tofu", extra: "Rolled oats", extraQty: "50 g", p: 42, c: 40, f: 12, prep: 12 },
+      { name: "Greek Yogurt & Whey Chia Pudding", base: "Milk + chia seeds", baseQty: "220 ml + 2 tbsp", baseCat: "Dairy, Eggs & Tofu", extra: "Greek yogurt", extraQty: "120 g", p: 39, c: 30, f: 15, prep: 5 },
+      { name: "Espresso-Oat Whey Power Shake", base: "Milk + cooled espresso", baseQty: "280 ml + 30 ml", baseCat: "Dairy, Eggs & Tofu", extra: "Rolled oats", extraQty: "35 g", p: 42, c: 38, f: 11, prep: 4 }
     ];
 
     const sweetToppings = [
-      { label: "Firm Banana & Peanut Butter", fruit: "Firm/unripe banana, sliced", fruitQty: "1 small", nut: "Natural peanut butter", swap: "Lactose-free dairy + whey isolate + firm banana (low-FODMAP)" },
-      { label: "Blueberry & Walnut Maple", fruit: "Fresh blueberries", fruitQty: "70 g", nut: "Chopped walnuts & maple syrup", swap: "Lactose-free dairy + whey isolate + pure maple syrup" },
-      { label: "Strawberry & Pumpkin Seed", fruit: "Fresh strawberries, sliced", fruitQty: "100 g", nut: "Pumpkin seeds & cinnamon", swap: "Lactose-free dairy + whey isolate + strawberries" },
-      { label: "Green Kiwi & Chia Crunch", fruit: "Green kiwi, sliced", fruitQty: "2 kiwis", nut: "Chia seeds & peanut butter", swap: "Lactose-free dairy + green kiwi (gut-friendly)" }
+      { label: "Firm Banana & Peanut Butter", fruit: "Firm/unripe banana, sliced", fruitQty: "1 small", nut: "Natural peanut butter", swap: "Firm banana + oats + peanut butter (low-FODMAP)" },
+      { label: "Blueberry & Walnut Maple", fruit: "Fresh blueberries", fruitQty: "70 g", nut: "Chopped walnuts & maple syrup", swap: "Blueberries + walnuts + pure maple syrup" },
+      { label: "Strawberry & Pumpkin Seed", fruit: "Fresh strawberries, sliced", fruitQty: "100 g", nut: "Pumpkin seeds & cinnamon", swap: "Strawberries + pumpkin seeds + oats" },
+      { label: "Green Kiwi & Chia Crunch", fruit: "Green kiwi, sliced", fruitQty: "2 kiwis", nut: "Chia seeds & peanut butter", swap: "Green kiwi + chia seeds (gut-friendly)" }
     ];
 
     for (const sb of sweetBases) {
@@ -500,12 +500,12 @@ window.APP_DATA = {
           ingredients: [
             { name: sb.base, qty: sb.baseQty, cat: sb.baseCat },
             { name: sb.extra, qty: sb.extraQty, cat: "Pantry & Infused Oils" },
-            { name: "Vanilla or unflavored whey protein isolate", qty: "30 g", cat: "Pantry & Infused Oils" },
+            { name: "Vanilla or unflavored whey protein", qty: "30 g", cat: "Pantry & Infused Oils" },
             { name: st.fruit, qty: st.fruitQty, cat: "Produce & Herbs" },
             { name: st.nut, qty: "1 tbsp", cat: "Pantry & Infused Oils" }
           ],
           steps: [
-            `Prepare ${sb.name.toLowerCase()} by mixing ${sb.base.toLowerCase()} with whey protein isolate and ${sb.extra.toLowerCase()}.`,
+            `Prepare ${sb.name.toLowerCase()} by mixing ${sb.base.toLowerCase()} with whey protein and ${sb.extra.toLowerCase()}.`,
             `Top generously with ${st.fruit.toLowerCase()} and ${st.nut.toLowerCase()}.`
           ]
         });

@@ -1,4 +1,4 @@
-# Iron & Fuel
+# Strength & Fuel
 
 Personal 2-Day/Week Return-to-Barbell Strength & Conditioning Tracker paired with a Mid-Century Modern UI, Clickable Exercise Animations, and a High-Protein, Low-FODMAP Kitchen & Smart Shopping List.
 
