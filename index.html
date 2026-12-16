@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261216-r6" />
+  <link rel="stylesheet" href="styles.css?v=20261216-r7" />
 </head>
 <body>
   <div class="app-shell">
@@ -202,7 +202,10 @@
           <button type="button" class="btn btn-primary btn-sm" id="go-to-train-checklist-btn">Open Workout Checklist →</button>
         </div>
 
-        <!-- Core 3 Lift Target Cards -->
+        <!-- Coach Dusty Status Bar -->
+        <div class="coach-dusty-bar" id="lifts-coach-dusty"></div>
+
+        <!-- Core 4 Lift Target Cards -->
         <div class="lift-summary-grid" id="lift-summary-grid">
           <!-- Populated by app.js -->
         </div>
@@ -307,6 +310,9 @@
           </div>
         </div>
 
+        <!-- Coach Dusty Chef Bar -->
+        <div class="coach-dusty-bar" id="recipes-coach-dusty"></div>
+
         <!-- Meal Time Tabs (Breakfast / Lunch / Dinner) -->
         <div class="meal-type-bar" id="meal-type-filters" role="group" aria-label="Filter by meal type">
           <button type="button" class="meal-pill-tab active" data-meal="all">All Meals (<span id="meal-count-all">50</span>)</button>
@@ -375,6 +381,9 @@
             <button class="btn btn-sm btn-danger-outline" id="clear-all-shop-btn">Clear All</button>
           </div>
         </div>
+
+        <!-- Shopper Dusty Bar -->
+        <div class="coach-dusty-bar" id="shop-coach-dusty"></div>
 
         <!-- Add Custom Item Form -->
         <div class="card add-item-card">
@@ -459,6 +468,7 @@
               <button type="button" class="chip-btn active" data-dusty-scene="weights">🏋️ Lifting Weights</button>
               <button type="button" class="chip-btn" data-dusty-scene="squat">🦵 Barbell Squat</button>
               <button type="button" class="chip-btn" data-dusty-scene="walk">🐾 Walkies</button>
+              <button type="button" class="chip-btn" data-dusty-scene="chef">👨‍🍳 Chef Dusty</button>
               <button type="button" class="chip-btn" data-dusty-scene="nap">💤 Post-Walk Nap</button>
             </div>
           </div>
@@ -529,26 +539,9 @@
       <!-- TAB 6: MONTHLY CALENDAR OVERVIEW -->
       <section class="tab-panel active" id="tab-calendar" aria-labelledby="calendar-heading">
         <div class="section-header-row">
-          <div class="cal-title-with-dog">
-            <div>
-              <h1 id="calendar-heading" class="page-title">Monthly Activity Calendar</h1>
-              <p class="page-subtitle">See your strength workouts, Reformer Pilates sessions, and Dusty's dog walks together across the month.</p>
-            </div>
-            <div class="cal-mini-dog" aria-hidden="true" title="Dusty's Mid-Century Club">
-              <svg viewBox="0 0 88 48" width="76" height="42">
-                <g class="dog-wag-tail"><path d="M16 25 Q8 16 12 11" fill="none" stroke="#5c341d" stroke-width="4" stroke-linecap="round"/></g>
-                <rect x="16" y="21" width="42" height="14" rx="7" fill="#6d3e23"/>
-                <rect x="22" y="29" width="28" height="6" rx="3" fill="#d98a42" opacity="0.85"/>
-                <rect x="19" y="33" width="6" height="9" rx="3" fill="#d98a42"/>
-                <rect x="50" y="33" width="6" height="9" rx="3" fill="#d98a42"/>
-                <circle cx="62" cy="18" r="8.5" fill="#6d3e23"/>
-                <rect x="65" y="16" width="14" height="7" rx="3.5" fill="#d98a42"/>
-                <circle cx="78" cy="18" r="2.1" fill="#1e1815"/>
-                <circle cx="66" cy="15.5" r="1.4" fill="#1e1815"/>
-                <ellipse cx="58" cy="19" rx="3.6" ry="7" transform="rotate(14 58 19)" fill="#4a2815" class="dog-ear-bob"/>
-                <rect x="54" y="21" width="5" height="9" rx="2.5" transform="rotate(-12 54 21)" fill="#d9532f"/>
-              </svg>
-            </div>
+          <div>
+            <h1 id="calendar-heading" class="page-title">Monthly Activity Calendar</h1>
+            <p class="page-subtitle">See your strength workouts, Reformer Pilates sessions, and Dusty's dog walks together across the month.</p>
           </div>
           <div class="header-stats-strip">
             <div class="mini-stat">
@@ -569,6 +562,8 @@
             </div>
           </div>
         </div>
+
+        <div class="coach-dusty-bar" id="cal-coach-dusty"></div>
 
         <div class="calendar-workspace">
           <div class="card calendar-card">
@@ -753,7 +748,7 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=20261216-r6"></script>
-  <script src="app.js?v=20261216-r6"></script>
+  <script src="data.js?v=20261216-r7"></script>
+  <script src="app.js?v=20261216-r7"></script>
 </body>
 </html>

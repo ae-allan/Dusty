@@ -2827,6 +2827,36 @@ button, input, select {
   place-items: center;
 }
 
+.coach-dusty-bar p {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@keyframes dogChefBob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-3px) rotate(4deg); }
+}
+
+@keyframes dogSteam {
+  0% { transform: translateY(4px); opacity: 0; }
+  45% { opacity: 0.85; }
+  100% { transform: translateY(-10px); opacity: 0; }
+}
+
+.dog-chef-spoon {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: dogChefBob 1.3s ease-in-out infinite;
+}
+
+.dog-steam-1 {
+  animation: dogSteam 1.8s ease-out infinite;
+}
+
+.dog-steam-2 {
+  animation: dogSteam 1.8s ease-out 0.8s infinite;
+}
+
 /* Keyframe Animations for Dusty the Dachshund */
 @keyframes dogWag {
   0%, 100% { transform: rotate(-10deg); }
