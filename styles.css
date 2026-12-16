@@ -1348,15 +1348,15 @@ button, input, select {
   z-index: 50;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
 .mobile-nav-btn {
   border: none;
   background: transparent;
   color: var(--muted);
-  padding: 9px 2px;
-  font-size: 0.67rem;
+  padding: 8px 1px;
+  font-size: 0.62rem;
   font-weight: 600;
   display: flex;
   flex-direction: column;
@@ -2989,4 +2989,202 @@ button, input, select {
   .dusty-stage-box {
     min-height: 150px;
   }
+  .dusty-hub-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* Clickable Brand Link & Meet the Dustys Front Page */
+.brand-home-link {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.brand-home-link:hover .brand-mark {
+  transform: scale(1.04);
+}
+
+.dusty-letters-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.dusty-letters-strip span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.dusty-letters-strip strong {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.dusty-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.dusty-hub-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dusty-hub-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(38, 29, 23, 0.1);
+}
+
+.dusty-hub-card.tone-emerald { border-top-color: var(--emerald); }
+.dusty-hub-card.tone-teal { border-top-color: var(--teal); }
+.dusty-hub-card.tone-mustard { border-top-color: var(--mustard); }
+
+.dusty-hub-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.dusty-hub-stage {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.dusty-hub-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.dusty-hub-role {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.dusty-hub-quote {
+  font-size: 0.84rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.dusty-hub-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.dusty-hub-go {
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.coach-dusty-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.coach-dusty-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.coach-persona-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+/* Celebratory Modal */
+.celebration-dialog {
+  max-width: 440px;
+  text-align: center;
+}
+
+.celebrate-stage {
+  margin: 4px auto 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+}
+
+.celebrate-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+/* Reformer Pilates, Deadlift & Grocery Trolley Animations */
+@keyframes dogReformerSlide {
+  0%, 100% { transform: translateX(-16px); }
+  50% { transform: translateX(18px); }
+}
+
+@keyframes dogDeadliftPull {
+  0%, 100% { transform: translateY(12px); }
+  45%, 58% { transform: translateY(-4px); }
+}
+
+@keyframes dogTrolleyRoll {
+  0%, 100% { transform: translateX(-4px); }
+  50% { transform: translateX(5px); }
+}
+
+.dog-reformer-slide {
+  animation: dogReformerSlide 2.6s ease-in-out infinite;
+}
+
+.dog-deadlift-pull {
+  animation: dogDeadliftPull 2.2s ease-in-out infinite;
+}
+
+.dog-trolley-roll {
+  animation: dogTrolleyRoll 1.8s ease-in-out infinite;
 }

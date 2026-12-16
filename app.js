@@ -21,7 +21,7 @@
   const DEFAULT_STATE = {
     unit: "kg",
     theme: "light",
-    activeTab: "calendar",
+    activeTab: "home",
     activeDay: "A",
     nextDay: "A",
     rampMode: "steady",
@@ -236,7 +236,9 @@
       refreshDailyRecipesIfNeeded();
     }
 
-    if (tabName === "lifts") {
+    if (tabName === "home") {
+      renderHomeTab();
+    } else if (tabName === "lifts") {
       renderLiftsTab();
     } else if (tabName === "calendar") {
       renderCalendarTab();
@@ -409,46 +411,51 @@
     }
     if (variant === "shop") {
       return `
-      <svg viewBox="0 0 92 64" width="70" height="48" aria-hidden="true">
-        <g class="dog-wag-tail"><path d="M16 44 Q8 35 12 29" fill="none" stroke="#5c341d" stroke-width="4" stroke-linecap="round"/></g>
-        <!-- Grocery Bag with Fresh Greens -->
-        <ellipse cx="73" cy="33" rx="5" ry="7" fill="#2a7b5c"/>
-        <ellipse cx="77" cy="34" rx="4" ry="6" fill="#43aa83"/>
-        <rect x="65" y="35" width="18" height="20" rx="3" fill="#d99a1c"/>
-        <path d="M70 35 A4 4 0 0 1 78 35" fill="none" stroke="#6d3e23" stroke-width="2"/>
-        <!-- Body -->
-        <rect x="18" y="34" width="38" height="16" rx="8" fill="#6d3e23"/>
-        <ellipse cx="37" cy="44" rx="12" ry="5" fill="#d98a42" opacity="0.85"/>
-        <rect x="22" y="48" width="6" height="9" rx="3" fill="#d98a42"/>
-        <rect x="45" y="48" width="6" height="9" rx="3" fill="#d98a42"/>
-        <circle cx="52" cy="27" r="9" fill="#6d3e23"/>
-        <rect x="55" y="24" width="13" height="6.5" rx="3.2" fill="#d98a42"/>
-        <circle cx="68" cy="26" r="2" fill="#1e1815"/>
-        <circle cx="56" cy="24" r="1.4" fill="#1e1815"/>
-        <ellipse cx="47" cy="29" rx="3.5" ry="6.8" transform="rotate(14 47 29)" fill="#4a2815" class="dog-ear-bob"/>
-        <!-- Stylish Scarf/Bandana -->
-        <path d="M44 31 L56 31 L50 39 Z" fill="#d9532f"/>
+      <svg viewBox="0 0 100 64" width="76" height="48" aria-hidden="true">
+        <g class="dog-wag-tail"><path d="M12 44 Q5 35 9 29" fill="none" stroke="#5c341d" stroke-width="4" stroke-linecap="round"/></g>
+        <!-- Rolling Grocery Trolley with Fresh Greens -->
+        <g class="dog-trolley-roll">
+          <ellipse cx="77" cy="24" rx="5" ry="7" fill="#2a7b5c"/>
+          <ellipse cx="83" cy="25" rx="4" ry="6" fill="#43aa83"/>
+          <path d="M62 27 H90 L86 44 H65 Z" fill="none" stroke="#1e6f78" stroke-width="2.4" stroke-linejoin="round"/>
+          <line x1="69" y1="27" x2="70" y2="44" stroke="#1e6f78" stroke-width="1.5"/>
+          <line x1="76" y1="27" x2="76" y2="44" stroke="#1e6f78" stroke-width="1.5"/>
+          <line x1="83" y1="27" x2="82" y2="44" stroke="#1e6f78" stroke-width="1.5"/>
+          <path d="M57 22 H62 L65 44" fill="none" stroke="#d9532f" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="68" cy="51" r="3.5" fill="#261d17"/>
+          <circle cx="84" cy="51" r="3.5" fill="#261d17"/>
+        </g>
+        <!-- Body pushing trolley -->
+        <rect x="14" y="34" width="36" height="15" rx="7.5" fill="#6d3e23"/>
+        <ellipse cx="32" cy="43" rx="11" ry="5" fill="#d98a42" opacity="0.85"/>
+        <rect x="18" y="47" width="6" height="9" rx="3" fill="#d98a42"/>
+        <rect x="40" y="47" width="6" height="9" rx="3" fill="#d98a42"/>
+        <circle cx="46" cy="27" r="8.5" fill="#6d3e23"/>
+        <rect x="49" y="24" width="12" height="6" rx="3" fill="#d98a42"/>
+        <circle cx="61" cy="26" r="1.9" fill="#1e1815"/>
+        <ellipse cx="42" cy="29" rx="3.4" ry="6.5" transform="rotate(14 42 29)" fill="#4a2815" class="dog-ear-bob"/>
+        <path d="M39 31 L50 31 L44.5 39 Z" fill="#d9532f"/>
       </svg>`;
     }
     if (variant === "lifts") {
       return `
       <svg viewBox="0 0 92 64" width="70" height="48" aria-hidden="true">
-        <g class="dog-wag-tail"><path d="M18 45 Q9 37 13 30" fill="none" stroke="#5c341d" stroke-width="4" stroke-linecap="round"/></g>
-        <!-- Gold Milestone Trophy -->
-        <g class="dog-chef-spoon">
-          <path d="M66 23 H80 L77 35 Q73 39 69 35 Z" fill="#d99a1c"/>
-          <rect x="71" y="36" width="4" height="8" fill="#d99a1c"/>
-          <rect x="67" y="44" width="12" height="4" rx="1.5" fill="#261d17"/>
+        <g class="dog-wag-tail"><path d="M14 45 Q6 37 10 30" fill="none" stroke="#5c341d" stroke-width="4" stroke-linecap="round"/></g>
+        <!-- Animated Deadlift Pull + Gold Trophy -->
+        <g class="dog-deadlift-pull">
+          <line x1="48" y1="45" x2="86" y2="45" stroke="#5b524a" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="51" cy="45" r="7" fill="#d9532f"/>
+          <circle cx="83" cy="45" r="7" fill="#d9532f"/>
+          <rect x="16" y="31" width="36" height="15" rx="7.5" fill="#6d3e23"/>
+          <ellipse cx="34" cy="40" rx="11" ry="4.8" fill="#d98a42" opacity="0.85"/>
+          <circle cx="48" cy="24" r="8.5" fill="#6d3e23"/>
+          <rect x="51" y="21" width="12" height="6" rx="3" fill="#d98a42"/>
+          <circle cx="63" cy="23" r="1.9" fill="#1e1815"/>
+          <ellipse cx="43" cy="26" rx="3.3" ry="6.4" transform="rotate(14 43 26)" fill="#4a2815" class="dog-ear-bob"/>
+          <rect x="40" y="17" width="15" height="3.2" rx="1.6" fill="#1e6f78"/>
         </g>
-        <rect x="20" y="34" width="36" height="16" rx="8" fill="#6d3e23"/>
-        <ellipse cx="38" cy="44" rx="11" ry="5" fill="#d98a42" opacity="0.85"/>
-        <rect x="24" y="48" width="6" height="9" rx="3" fill="#d98a42"/>
-        <rect x="46" y="48" width="6" height="9" rx="3" fill="#d98a42"/>
-        <circle cx="52" cy="27" r="9" fill="#6d3e23"/>
-        <rect x="55" y="24" width="12" height="6.5" rx="3.2" fill="#d98a42"/>
-        <circle cx="67" cy="26" r="2" fill="#1e1815"/>
-        <ellipse cx="47" cy="29" rx="3.5" ry="6.8" transform="rotate(14 47 29)" fill="#4a2815" class="dog-ear-bob"/>
-        <rect x="44" y="20" width="16" height="3.5" rx="1.7" fill="#1e6f78"/>
+        <rect x="20" y="47" width="6" height="9" rx="3" fill="#d98a42"/>
+        <rect x="42" y="47" width="6" height="9" rx="3" fill="#d98a42"/>
       </svg>`;
     }
     if (variant === "calendar") {
@@ -475,12 +482,27 @@
     return renderMiniWeightDogSvg();
   }
 
+  const COACH_PERSONAS = {
+    calendar: { title: "Planner Dusty", badge: "T · Tracking" },
+    weights: { title: "Coach Dusty", badge: "S · Strength" },
+    lifts: { title: "Strongman Dusty", badge: "U · Understanding" },
+    chef: { title: "Chef Dusty", badge: "D · Diet" },
+    shop: { title: "Shopper Dusty", badge: "D · Pantry Trolley" }
+  };
+
   function setCoachDustyBar(containerId, variant, text) {
     const el = document.getElementById(containerId);
     if (!el) return;
+    const p = COACH_PERSONAS[variant] || { title: "Coach Dusty", badge: "D·U·S·T·Y" };
     el.innerHTML = `
       <div class="coach-dusty-svg">${renderCoachDustySvg(variant)}</div>
-      <p class="small">${escapeHtml(text)}</p>`;
+      <div class="coach-dusty-content">
+        <div class="coach-dusty-meta">
+          <span class="coach-persona-tag">${escapeHtml(p.title)}</span>
+          <span class="pill pill-soft-accent">${escapeHtml(p.badge)}</span>
+        </div>
+        <p class="small">${escapeHtml(text)}</p>
+      </div>`;
   }
 
   function getCoachDustyLine(pct) {
@@ -662,7 +684,13 @@
 
       <div class="coach-dusty-bar">
         <div class="coach-dusty-svg">${renderMiniWeightDogSvg()}</div>
-        <p class="small" id="coach-dusty-text"><strong>${escapeHtml(getCoachDustyLine(pct))}</strong></p>
+        <div class="coach-dusty-content">
+          <div class="coach-dusty-meta">
+            <span class="coach-persona-tag">Coach Dusty</span>
+            <span class="pill pill-soft-accent">S · Strength</span>
+          </div>
+          <p class="small" id="coach-dusty-text">${escapeHtml(getCoachDustyLine(pct))}</p>
+        </div>
       </div>
 
       <div class="checklist-section">
@@ -965,11 +993,18 @@
     renderTrainTab();
 
     const sessionLabel = dayKey === "B" ? "Session 2" : "Session 1";
-    if (progressed.length > 0) {
-      showToast(`Saved ${sessionLabel}! New targets: ${progressed.join(" · ")}`);
-    } else {
-      showToast(`${sessionLabel} logged! Target vs Actual saved to Lifts.`);
-    }
+    const celebSub =
+      progressed.length > 0
+        ? `Saved ${sessionLabel}! New targets unlocked: ${progressed.join(" · ")}`
+        : `${sessionLabel} logged cleanly — Target vs Actual saved to Lifts & Calendar!`;
+    showDustyCelebration({
+      scene: "weights",
+      badge: `${sessionLabel} Complete!`,
+      title: "Un-fur-gettable Workout!",
+      subtitle: celebSub,
+      actionLabel: "View Calendar",
+      actionTab: "calendar"
+    });
   }
 
   // ---------- Plate Calculator ----------
@@ -2044,7 +2079,18 @@
         if (target) {
           target.checked = e.target.checked;
           saveState();
+          const allCheckedNow = state.shoppingList.length > 0 && state.shoppingList.every((i) => i.checked);
           renderShopTab();
+          if (e.target.checked && allCheckedNow) {
+            showDustyCelebration({
+              scene: "shop",
+              badge: "Trolley Cleared!",
+              title: "Top-Dog Shopping Trip!",
+              subtitle: "Every item in your basket is ticked off. Time to put the kettle on — or give Dusty a treat!",
+              actionLabel: "Open Recipes",
+              actionTab: "recipes"
+            });
+          }
         }
       });
     });
@@ -2224,18 +2270,10 @@
     document.getElementById("anim-speed-btn").textContent = animPlayer.speed < 1 ? "Speed: 0.6×" : "Speed: 1×";
   }
 
-  // ---------- Dusty Walk Tracker & Sausage Dog Animations ----------
+  // ---------- Dusty Walk Tracker, Meet the Dustys Hub & Sausage Dog Animations ----------
   let activeDustyScene = "weights";
 
-  function renderDustyStage(scene = activeDustyScene) {
-    activeDustyScene = scene;
-    const stageBox = document.getElementById("dusty-stage-box");
-    if (!stageBox) return;
-
-    document.querySelectorAll("#dusty-scene-tabs .chip-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.dustyScene === scene);
-    });
-
+  function buildDustySceneMarkup(scene = "weights", maxWidth = 340) {
     const mcmDecor = `
       <!-- Mid-Century Atomic Starbursts & Shapes -->
       <g opacity="0.32" fill="#d99a1c">
@@ -2246,17 +2284,14 @@
       <circle cx="272" cy="130" r="24" fill="rgba(217, 83, 47, 0.12)" />
       <line x1="22" y1="142" x2="298" y2="142" stroke="var(--border)" stroke-width="3" stroke-linecap="round" />
     `;
+    const svgHead = `<svg viewBox="0 0 320 162" width="100%" style="max-width:${maxWidth}px;display:block;">`;
 
     let sceneSvg = "";
     let caption = "";
     if (scene === "weights") {
       caption = "Short arms, long torso, maximum bark-bell power!";
-      sceneSvg = `
-        <svg viewBox="0 0 320 162" width="100%" style="max-width:340px;display:block;">
-          ${mcmDecor}
-          <g class="dog-wag-tail">
-            <path d="M116 112 Q92 98 102 82" fill="none" stroke="#5c341d" stroke-width="8" stroke-linecap="round"/>
-          </g>
+      sceneSvg = `${svgHead}${mcmDecor}
+          <g class="dog-wag-tail"><path d="M116 112 Q92 98 102 82" fill="none" stroke="#5c341d" stroke-width="8" stroke-linecap="round"/></g>
           <ellipse cx="160" cy="142" rx="64" ry="7" fill="rgba(217, 154, 28, 0.28)" />
           <rect x="118" y="88" width="84" height="36" rx="18" fill="#6d3e23"/>
           <ellipse cx="160" cy="108" rx="26" ry="12" fill="#d98a42" opacity="0.9"/>
@@ -2281,17 +2316,60 @@
             <rect x="181" y="42" width="10" height="24" rx="5" fill="#d98a42"/>
           </g>
         </svg>`;
+    } else if (scene === "deadlift") {
+      caption = "Strongman Dusty pulling 100 kg deadlifts with flat sausage back!";
+      sceneSvg = `${svgHead}${mcmDecor}
+          <rect x="114" y="114" width="12" height="26" rx="6" fill="#d98a42"/>
+          <rect x="172" y="114" width="12" height="26" rx="6" fill="#d98a42"/>
+          <g class="dog-deadlift-pull">
+            <g class="dog-wag-tail"><path d="M98 92 Q78 76 86 62" fill="none" stroke="#5c341d" stroke-width="7.5" stroke-linecap="round"/></g>
+            <rect x="98" y="80" width="96" height="34" rx="17" fill="#6d3e23"/>
+            <ellipse cx="146" cy="99" rx="32" ry="10" fill="#d98a42" opacity="0.88"/>
+            <circle cx="192" cy="68" r="18" fill="#6d3e23"/>
+            <rect x="200" y="64" width="25" height="13" rx="6.5" fill="#d98a42"/>
+            <circle cx="225" cy="68" r="3.8" fill="#1e1815"/>
+            <circle cx="201" cy="63" r="2.4" fill="#1e1815"/>
+            <ellipse cx="183" cy="72" rx="6" ry="12" transform="rotate(14 183 72)" fill="#4a2815" class="dog-ear-bob"/>
+            <rect x="175" y="75" width="8" height="19" rx="4" transform="rotate(-14 175 75)" fill="#1e6f78"/>
+            <line x1="94" y1="120" x2="236" y2="120" stroke="#5b524a" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="102" cy="120" r="18" fill="#d9532f"/>
+            <circle cx="102" cy="120" r="5" fill="#d99a1c"/>
+            <circle cx="228" cy="120" r="18" fill="#d9532f"/>
+            <circle cx="228" cy="120" r="5" fill="#d99a1c"/>
+            <rect x="148" y="96" width="11" height="24" rx="5.5" fill="#d98a42"/>
+          </g>
+        </svg>`;
+    } else if (scene === "reformer") {
+      caption = "Reformer Dusty gliding smoothly — core tight, tail wagging!";
+      sceneSvg = `${svgHead}${mcmDecor}
+          <!-- Reformer Frame & Rails -->
+          <rect x="52" y="114" width="216" height="14" rx="4" fill="#1e6f78"/>
+          <rect x="64" y="128" width="12" height="14" rx="2" fill="#261d17"/>
+          <rect x="244" y="128" width="12" height="14" rx="2" fill="#261d17"/>
+          <line x1="56" y1="108" x2="56" y2="122" stroke="#d9532f" stroke-width="5" stroke-linecap="round"/>
+          <!-- Sliding Carriage + Stretching Dachshund -->
+          <g class="dog-reformer-slide">
+            <rect x="94" y="102" width="118" height="12" rx="4" fill="#d99a1c"/>
+            <rect x="98" y="92" width="10" height="12" rx="3" fill="#2a7b5c"/>
+            <g class="dog-wag-tail"><path d="M106 82 Q88 68 96 54" fill="none" stroke="#5c341d" stroke-width="7.5" stroke-linecap="round"/></g>
+            <rect x="108" y="72" width="96" height="28" rx="14" fill="#6d3e23"/>
+            <ellipse cx="156" cy="88" rx="34" ry="8.5" fill="#d98a42" opacity="0.88"/>
+            <rect x="116" y="94" width="10" height="10" rx="5" fill="#d98a42"/>
+            <rect x="188" y="94" width="10" height="10" rx="5" fill="#d98a42"/>
+            <circle cx="204" cy="64" r="15.5" fill="#6d3e23"/>
+            <rect x="210" y="61" width="22" height="11" rx="5.5" fill="#d98a42"/>
+            <circle cx="232" cy="65" r="3.4" fill="#1e1815"/>
+            <ellipse cx="196" cy="68" rx="5.5" ry="11" transform="rotate(14 196 68)" fill="#4a2815" class="dog-ear-bob"/>
+            <rect x="190" y="70" width="7" height="16" rx="3.5" transform="rotate(-14 190 70)" fill="#d9532f"/>
+          </g>
+        </svg>`;
     } else if (scene === "squat") {
       caption = "Dachshund depth check: already low to the floor, still squatting clean!";
-      sceneSvg = `
-        <svg viewBox="0 0 320 162" width="100%" style="max-width:340px;display:block;">
-          ${mcmDecor}
+      sceneSvg = `${svgHead}${mcmDecor}
           <ellipse cx="136" cy="139" rx="10" ry="4.5" fill="#d98a42"/>
           <ellipse cx="184" cy="139" rx="10" ry="4.5" fill="#d98a42"/>
           <g class="dog-squat-body">
-            <g class="dog-wag-tail">
-              <path d="M112 96 Q90 82 98 68" fill="none" stroke="#5c341d" stroke-width="7.5" stroke-linecap="round"/>
-            </g>
+            <g class="dog-wag-tail"><path d="M112 96 Q90 82 98 68" fill="none" stroke="#5c341d" stroke-width="7.5" stroke-linecap="round"/></g>
             <rect x="112" y="82" width="84" height="32" rx="16" fill="#6d3e23"/>
             <ellipse cx="154" cy="100" rx="26" ry="10" fill="#d98a42" opacity="0.88"/>
             <rect x="129" y="108" width="12" height="19" rx="6" fill="#d98a42"/>
@@ -2311,19 +2389,12 @@
         </svg>`;
     } else if (scene === "walk") {
       caption = "Long doggo on a brisk stroll — short legs, full zoomie pace!";
-      sceneSvg = `
-        <svg viewBox="0 0 320 162" width="100%" style="max-width:340px;display:block;">
-          ${mcmDecor}
+      sceneSvg = `${svgHead}${mcmDecor}
           <rect x="44" y="96" width="5" height="46" fill="#6b5d52" opacity="0.45"/>
           <ellipse cx="46.5" cy="74" rx="18" ry="26" fill="rgba(42, 123, 92, 0.25)"/>
-          <g class="dog-paw-drift" fill="#2a7b5c">
-            <circle cx="84" cy="128" r="3"/>
-            <circle cx="96" cy="134" r="2.6"/>
-          </g>
+          <g class="dog-paw-drift" fill="#2a7b5c"><circle cx="84" cy="128" r="3"/><circle cx="96" cy="134" r="2.6"/></g>
           <g class="dog-walk-body">
-            <g class="dog-wag-tail">
-              <path d="M98 92 Q78 72 86 58" fill="none" stroke="#5c341d" stroke-width="7.5" stroke-linecap="round"/>
-            </g>
+            <g class="dog-wag-tail"><path d="M98 92 Q78 72 86 58" fill="none" stroke="#5c341d" stroke-width="7.5" stroke-linecap="round"/></g>
             <rect x="108" y="112" width="11" height="25" rx="5.5" fill="#b46a2c" class="dog-leg-b"/>
             <rect x="192" y="112" width="11" height="25" rx="5.5" fill="#b46a2c" class="dog-leg-a"/>
             <rect x="98" y="82" width="118" height="34" rx="17" fill="#6d3e23"/>
@@ -2341,21 +2412,14 @@
         </svg>`;
     } else if (scene === "chef") {
       caption = "Chef Dusty stirring a quick Low-FODMAP feast — bone appétit!";
-      sceneSvg = `
-        <svg viewBox="0 0 320 162" width="100%" style="max-width:340px;display:block;">
-          ${mcmDecor}
-          <!-- Stove / Mid-Century Prep Table -->
+      sceneSvg = `${svgHead}${mcmDecor}
           <rect x="206" y="106" width="58" height="34" rx="5" fill="#1e6f78"/>
           <rect x="210" y="90" width="50" height="22" rx="4" fill="#d9532f"/>
           <line x1="206" y1="90" x2="264" y2="90" stroke="#261d17" stroke-width="3.5" stroke-linecap="round"/>
-          <!-- Steam Wisps -->
           <path d="M224 78 Q230 68 224 58" fill="none" stroke="#1e6f78" stroke-width="2.5" stroke-linecap="round" class="dog-steam-1"/>
           <path d="M242 75 Q248 65 242 55" fill="none" stroke="#d99a1c" stroke-width="2.5" stroke-linecap="round" class="dog-steam-2"/>
           <line x1="212" y1="88" x2="232" y2="54" stroke="#b46a2c" stroke-width="4.5" stroke-linecap="round" class="dog-chef-spoon"/>
-          <!-- Dachshund in Chef Hat -->
-          <g class="dog-wag-tail">
-            <path d="M76 96 Q58 80 65 66" fill="none" stroke="#5c341d" stroke-width="7.5" stroke-linecap="round"/>
-          </g>
+          <g class="dog-wag-tail"><path d="M76 96 Q58 80 65 66" fill="none" stroke="#5c341d" stroke-width="7.5" stroke-linecap="round"/></g>
           <rect x="76" y="88" width="96" height="32" rx="16" fill="#6d3e23"/>
           <ellipse cx="124" cy="106" rx="34" ry="10" fill="#d98a42" opacity="0.88"/>
           <rect x="88" y="116" width="11" height="23" rx="5.5" fill="#d98a42"/>
@@ -2366,15 +2430,57 @@
           <circle cx="180" cy="71" r="2.3" fill="#1e1815"/>
           <ellipse cx="163" cy="80" rx="6" ry="12" transform="rotate(14 163 80)" fill="#4a2815" class="dog-ear-bob"/>
           <rect x="157" y="82" width="7" height="20" rx="3.5" transform="rotate(-14 157 82)" fill="#d9532f"/>
-          <!-- Big Chef Hat -->
           <path d="M155 62 C148 44, 165 38, 172 44 C179 38, 195 44, 188 62 Z" fill="#fffdf8" stroke="#ddd2bc" stroke-width="2"/>
           <rect x="157" y="59" width="29" height="6" rx="2" fill="#d9532f"/>
         </svg>`;
+    } else if (scene === "shop") {
+      caption = "Shopper Dusty pushing the pantry trolley!";
+      sceneSvg = `${svgHead}${mcmDecor}
+          <g class="dog-trolley-roll">
+            <ellipse cx="222" cy="60" rx="12" ry="18" fill="#2a7b5c"/>
+            <ellipse cx="238" cy="63" rx="10" ry="14" fill="#43aa83"/>
+            <rect x="200" y="68" width="54" height="44" rx="6" fill="none" stroke="#1e6f78" stroke-width="4.5"/>
+            <line x1="218" y1="68" x2="218" y2="112" stroke="#1e6f78" stroke-width="2.5"/>
+            <line x1="236" y1="68" x2="236" y2="112" stroke="#1e6f78" stroke-width="2.5"/>
+            <path d="M188 58 H200 L204 112" fill="none" stroke="#d9532f" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="208" cy="128" r="8" fill="#261d17"/>
+            <circle cx="246" cy="128" r="8" fill="#261d17"/>
+          </g>
+          <g class="dog-wag-tail"><path d="M74 96 Q56 80 63 66" fill="none" stroke="#5c341d" stroke-width="7.5" stroke-linecap="round"/></g>
+          <rect x="74" y="86" width="90" height="32" rx="16" fill="#6d3e23"/>
+          <ellipse cx="119" cy="104" rx="32" ry="9.5" fill="#d98a42" opacity="0.88"/>
+          <rect x="86" y="114" width="11" height="24" rx="5.5" fill="#d98a42"/>
+          <rect x="144" y="114" width="11" height="24" rx="5.5" fill="#d98a42"/>
+          <circle cx="164" cy="74" r="17" fill="#6d3e23"/>
+          <rect x="171" y="70" width="24" height="13" rx="6.5" fill="#d98a42"/>
+          <circle cx="195" cy="74" r="3.8" fill="#1e1815"/>
+          <ellipse cx="155" cy="78" rx="6" ry="12" transform="rotate(14 155 78)" fill="#4a2815" class="dog-ear-bob"/>
+          <path d="M150 82 L172 82 L161 98 Z" fill="#d9532f"/>
+        </svg>`;
+    } else if (scene === "calendar") {
+      caption = "Planner Dusty keeping workouts, Reformer & walkies on track!";
+      sceneSvg = `${svgHead}${mcmDecor}
+          <rect x="206" y="64" width="52" height="62" rx="8" fill="#fffdf8" stroke="#1e6f78" stroke-width="3.5"/>
+          <rect x="206" y="64" width="52" height="16" rx="5" fill="#1e6f78"/>
+          <circle cx="222" cy="96" r="5" fill="#d9532f"/>
+          <circle cx="242" cy="96" r="5" fill="#2a7b5c"/>
+          <circle cx="222" cy="112" r="5" fill="#d99a1c"/>
+          <circle cx="242" cy="112" r="5" fill="#2a7b5c"/>
+          <g class="dog-wag-tail"><path d="M74 96 Q56 80 63 66" fill="none" stroke="#5c341d" stroke-width="7.5" stroke-linecap="round"/></g>
+          <rect x="74" y="86" width="94" height="32" rx="16" fill="#6d3e23"/>
+          <ellipse cx="121" cy="104" rx="33" ry="9.5" fill="#d98a42" opacity="0.88"/>
+          <rect x="86" y="114" width="11" height="24" rx="5.5" fill="#d98a42"/>
+          <rect x="148" y="114" width="11" height="24" rx="5.5" fill="#d98a42"/>
+          <circle cx="166" cy="74" r="17" fill="#6d3e23"/>
+          <rect x="173" y="70" width="24" height="13" rx="6.5" fill="#d98a42"/>
+          <circle cx="197" cy="74" r="3.8" fill="#1e1815"/>
+          <ellipse cx="157" cy="78" rx="6" ry="12" transform="rotate(14 157 78)" fill="#4a2815" class="dog-ear-bob"/>
+          <rect x="150" y="58" width="32" height="6.5" rx="3.2" fill="#d9532f"/>
+          <circle cx="174" cy="94" r="5" fill="#d99a1c"/>
+        </svg>`;
     } else {
       caption = "Snug as a sausage in a blanket — recharging those short legs!";
-      sceneSvg = `
-        <svg viewBox="0 0 320 162" width="100%" style="max-width:340px;display:block;">
-          ${mcmDecor}
+      sceneSvg = `${svgHead}${mcmDecor}
           <ellipse cx="160" cy="132" rx="88" ry="15" fill="#d99a1c" opacity="0.35"/>
           <ellipse cx="160" cy="128" rx="78" ry="12" fill="#d99a1c"/>
           <g class="dog-nap-breathe">
@@ -2393,9 +2499,199 @@
         </svg>`;
     }
 
+    return { sceneSvg, caption };
+  }
+
+  function renderDustyStage(scene = activeDustyScene) {
+    activeDustyScene = scene;
+    const stageBox = document.getElementById("dusty-stage-box");
+    if (!stageBox) return;
+
+    document.querySelectorAll("#dusty-scene-tabs .chip-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.dustyScene === scene);
+    });
+
+    const { sceneSvg, caption } = buildDustySceneMarkup(scene, 340);
     stageBox.innerHTML = `
       ${sceneSvg}
       <p class="muted-text small" style="margin-top:2px;font-weight:600;">${caption}</p>`;
+  }
+
+  function showDustyCelebration({ scene = "weights", badge = "Top Dog!", title = "Paw-some!", subtitle = "", actionLabel = "", actionTab = "" }) {
+    const modal = document.getElementById("celebration-modal");
+    if (!modal) {
+      showToast(title);
+      return;
+    }
+    const { sceneSvg } = buildDustySceneMarkup(scene, 270);
+    document.getElementById("celebrate-svg-box").innerHTML = sceneSvg;
+    document.getElementById("celebrate-badge").textContent = badge;
+    document.getElementById("celebrate-title").textContent = title;
+    document.getElementById("celebrate-sub").textContent = subtitle;
+
+    const actionsEl = document.getElementById("celebrate-actions");
+    actionsEl.innerHTML = `
+      ${actionLabel && actionTab ? `<button type="button" class="btn btn-primary" id="celebrate-jump-btn">${escapeHtml(actionLabel)} →</button>` : ""}
+      <button type="button" class="btn ${actionLabel ? "btn-secondary" : "btn-primary"}" id="celebrate-ok-btn">Woof! Nice!</button>`;
+
+    document.getElementById("celebrate-ok-btn").addEventListener("click", closeCelebrationModal);
+    const jumpBtn = document.getElementById("celebrate-jump-btn");
+    if (jumpBtn) {
+      jumpBtn.addEventListener("click", () => {
+        closeCelebrationModal();
+        switchTab(actionTab);
+      });
+    }
+    modal.classList.remove("hidden");
+  }
+
+  function closeCelebrationModal() {
+    const modal = document.getElementById("celebration-modal");
+    if (modal) modal.classList.add("hidden");
+  }
+
+  function renderHomeTab() {
+    const grid = document.getElementById("dusty-hub-grid");
+    if (!grid) return;
+
+    const now = new Date();
+    const hour = now.getHours();
+    const greet = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+    const subEl = document.getElementById("home-greeting-sub");
+    if (subEl) {
+      subEl.textContent = `${greet}! Tap any sausage dog below to jump straight into your plan.`;
+    }
+
+    const weekLifts = getSessionsThisWeekCount();
+    const todayWalks = state.dustyWalks.filter((w) => sameCalendarDay(new Date(w.date), now)).length;
+    const liftsStat = document.getElementById("home-stat-lifts");
+    const walksStat = document.getElementById("home-stat-walks");
+    if (liftsStat) liftsStat.textContent = `${Math.min(weekLifts, 2)} / 2`;
+    if (walksStat) walksStat.textContent = todayWalks;
+
+    const thisMonthWorkouts = state.history.filter((h) => {
+      const d = new Date(h.date);
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    }).length;
+    const thisMonthRef = state.reformerSessions.filter((r) => {
+      const d = new Date(r.date);
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    }).length;
+    const thisMonthWalks = state.dustyWalks.filter((w) => {
+      const d = new Date(w.date);
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    }).length;
+
+    const liftKeys = ["squat", "deadlift", "cleanpress", "overheadpress"];
+    const avgGoalPct = Math.round(
+      liftKeys.reduce((sum, key) => {
+        const w = toDisplayWeight(state.weights[key]);
+        const g = toDisplayWeight(state.goalWeights?.[key] || GOAL_WEIGHTS_KG[key]);
+        return sum + (g > 0 ? Math.min(100, (w / g) * 100) : 0);
+      }, 0) / liftKeys.length
+    );
+
+    const favCount = getAllKnownRecipes().filter((r) => !isDislikedRecipe(r.id) && isFavoriteRecipe(r.id)).length;
+    const shopTotal = state.shoppingList.length;
+    const shopLeft = state.shoppingList.filter((i) => !i.checked).length;
+    const lastWalkText = state.dustyWalks.length > 0 ? formatWalkDayLabel(state.dustyWalks[0].date) : "Waiting by lead";
+
+    const cards = [
+      {
+        tab: "calendar",
+        scene: "calendar",
+        tone: "tone-teal",
+        pill: "T · Tracking",
+        name: "Planner Dusty",
+        role: "Monthly Calendar & Reformer",
+        quote: "\"Everything in one spot — let's keep the tail-wag streak alive!\"",
+        stat: `${thisMonthWorkouts} lifts · ${thisMonthRef} Reformer · ${thisMonthWalks} walks`,
+        cta: "Calendar"
+      },
+      {
+        tab: "train",
+        scene: "weights",
+        tone: "",
+        pill: "S · Strength",
+        name: "Coach Dusty",
+        role: "2×/Week Workout Checklist",
+        quote: "\"Short legs, big lifts — tap sets off as you go!\"",
+        stat: `Next: ${state.nextDay === "B" ? "Session 2" : "Session 1"} · ${Math.min(weekLifts, 2)}/2 this week`,
+        cta: "Train"
+      },
+      {
+        tab: "lifts",
+        scene: "deadlift",
+        tone: "tone-mustard",
+        pill: "U · Understanding",
+        name: "Strongman Dusty",
+        role: "Targets, Progress & Form",
+        quote: "\"Slow & steady wins the sausage race — raising the bar-k!\"",
+        stat: `${avgGoalPct}% toward Milestone Goals`,
+        cta: "Lifts & Form"
+      },
+      {
+        tab: "recipes",
+        scene: "chef",
+        tone: "tone-emerald",
+        pill: "D · Diet",
+        name: "Chef Dusty",
+        role: "50 Daily Low-FODMAP Meals",
+        quote: "\"Quick UK recipes, zero chicken, zero mushrooms — bone appétit!\"",
+        stat: `${RECIPES.length} meals today · ${favCount} favourites`,
+        cta: "Recipes"
+      },
+      {
+        tab: "shop",
+        scene: "shop",
+        tone: "tone-teal",
+        pill: "D · Pantry Trolley",
+        name: "Shopper Dusty",
+        role: "Smart Shopping List",
+        quote: "\"All your recipe ingredients + extras in one tidy trolley.\"",
+        stat: shopTotal === 0 ? "Basket empty" : `${shopLeft} left of ${shopTotal} items`,
+        cta: "Shopping List"
+      },
+      {
+        tab: "dusty",
+        scene: "walk",
+        tone: "tone-mustard",
+        pill: "Y · You & Dusty",
+        name: "Walkies Dusty",
+        role: "Walk Tracker & Animations",
+        quote: "\"Got my lead ready — plus Reformer, Deadlift & Nap animations!\"",
+        stat: `${todayWalks} walk(s) today · Last: ${lastWalkText}`,
+        cta: "Dusty"
+      }
+    ];
+
+    grid.innerHTML = cards
+      .map((c) => {
+        const { sceneSvg } = buildDustySceneMarkup(c.scene, 240);
+        return `
+        <button type="button" class="dusty-hub-card ${c.tone}" data-hub-tab="${c.tab}">
+          <div class="dusty-hub-top">
+            <div class="dusty-hub-title-row">
+              <div>
+                <h2 class="card-title">${escapeHtml(c.name)}</h2>
+                <span class="dusty-hub-role">${escapeHtml(c.role)}</span>
+              </div>
+            </div>
+            <span class="pill pill-soft-accent">${escapeHtml(c.pill)}</span>
+          </div>
+          <div class="dusty-hub-stage">${sceneSvg}</div>
+          <p class="dusty-hub-quote">${escapeHtml(c.quote)}</p>
+          <div class="dusty-hub-footer">
+            <span class="muted-text">${escapeHtml(c.stat)}</span>
+            <span class="dusty-hub-go">Open ${escapeHtml(c.cta)} →</span>
+          </div>
+        </button>`;
+      })
+      .join("");
+
+    grid.querySelectorAll(".dusty-hub-card").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.hubTab));
+    });
   }
 
   function triggerDustyCelebrate() {
@@ -2436,6 +2732,13 @@
     saveState();
     renderDustyTab();
     triggerDustyCelebrate();
+    const walkEntry = state.dustyWalks[0];
+    showDustyCelebration({
+      scene: "walk",
+      badge: "Walkies Logged!",
+      title: "Tail-Wagging Trailblazer!",
+      subtitle: `${walkEntry.duration} min · ${walkEntry.type} (${formatWalkDayLabel(walkEntry.date)}). Dusty's stubby legs are beaming!`
+    });
   }
 
   function renderDustyTab() {
@@ -2679,7 +2982,12 @@
     state.reformerSessions.sort((a, b) => new Date(b.date) - new Date(a.date));
     saveState();
     renderCalendarTab();
-    showToast(`Logged Reformer on ${dateKey}`);
+    showDustyCelebration({
+      scene: "reformer",
+      badge: "Reformer Logged!",
+      title: "Long & Strong Sausage Stretch!",
+      subtitle: `Reformer Pilates saved for ${dateKey}. Dusty's core is cheering you on!`
+    });
   }
 
   function quickLogWorkoutOnDate(dayKey, dateKey) {
@@ -2896,7 +3204,7 @@
   }
 
   function applyRemoteStatePayload(remoteObj) {
-    const keepActiveTab = state.activeTab || "calendar";
+    const keepActiveTab = state.activeTab || "home";
     state = sanitizeMergedState(remoteObj);
     state.activeTab = keepActiveTab;
     draftSets = {};
@@ -2905,7 +3213,8 @@
     syncUnitLabels();
     renderBanner();
     updateShopBadges();
-    if (state.activeTab === "calendar") renderCalendarTab();
+    if (state.activeTab === "home") renderHomeTab();
+    else if (state.activeTab === "calendar") renderCalendarTab();
     else if (state.activeTab === "train") renderTrainTab();
     else if (state.activeTab === "lifts") renderLiftsTab();
     else if (state.activeTab === "dusty") renderDustyTab();
@@ -3166,12 +3475,14 @@
     renderBanner();
     updateShopBadges();
     updateSyncUI();
-    switchTab("calendar", false);
+    switchTab("home", false);
     if (syncConfig.token) {
       pullRemoteSyncIfNewer(false);
     }
 
-    // Nav tabs
+    // Nav tabs & brand logo home button
+    const brandHomeBtn = document.getElementById("brand-home-btn");
+    if (brandHomeBtn) brandHomeBtn.addEventListener("click", () => switchTab("home"));
     document.querySelectorAll(".nav-btn, .mobile-nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
@@ -3331,7 +3642,14 @@
         closeSwapGuideModal();
         closeExerciseModal();
         closeSyncModal();
+        closeCelebrationModal();
       }
+    });
+
+    // Celebration modal close
+    document.getElementById("celebrate-close-btn").addEventListener("click", closeCelebrationModal);
+    document.getElementById("celebration-modal").addEventListener("click", (e) => {
+      if (e.target.id === "celebration-modal") closeCelebrationModal();
     });
 
     // Cross-device Sync modal & backup events
