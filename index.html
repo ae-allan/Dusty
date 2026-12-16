@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#f6f8fa" />
+  <meta name="theme-color" content="#f7f2e7" />
   <title>Iron &amp; Fuel — Strength, Conditioning &amp; Low-FODMAP Kitchen</title>
   <meta name="description" content="Personal strength and conditioning return-to-barbell tracker (Squat, Deadlift, Clean & Press) with high-protein, chicken-free, mushroom-free, low-FODMAP recipes and a smart shopping list." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261216-r5" />
+  <link rel="stylesheet" href="styles.css?v=20261216-r6" />
 </head>
 <body>
   <div class="app-shell">
@@ -20,8 +20,10 @@
       <div class="topbar-inner">
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12" />
+            <svg viewBox="0 0 36 28" width="26" height="20" fill="currentColor">
+              <!-- Mid-Century Dachshund Silhouette -->
+              <path d="M25.5 6.5c1.8 0 3.2.8 4.4 2.1l3.6.7c.7.1 1 .8.8 1.4-.2.8-1 1.4-2.2 1.4h-2.5c-.6.8-1.5 1.3-2.5 1.4v7.4c0 .9-.7 1.6-1.6 1.6s-1.5-.7-1.5-1.6V17H11.5v3.9c0 .9-.7 1.6-1.6 1.6s-1.5-.7-1.5-1.6V15l-4.2-2.2c-.6-.3-.8-1-.5-1.6.3-.5 1-.7 1.6-.4l3.5 1.7c.6-.5 1.5-.8 2.4-.8h10.2c.6-3 2.2-5.2 4.1-5.2z"/>
+              <ellipse cx="25.2" cy="11.2" rx="1.6" ry="3.2" transform="rotate(14 25.2 11.2)" fill="rgba(0,0,0,0.22)"/>
             </svg>
           </div>
           <div>
@@ -448,6 +450,19 @@
             </div>
           </div>
 
+          <!-- Interactive Mid-Century Sausage Dog Animation Stage -->
+          <div class="dusty-stage-wrap" id="dusty-stage-wrap">
+            <div class="dusty-stage-box" id="dusty-stage-box">
+              <!-- SVG animated sausage dog populated by app.js -->
+            </div>
+            <div class="dusty-scene-tabs" id="dusty-scene-tabs" role="group" aria-label="Sausage dog animations">
+              <button type="button" class="chip-btn active" data-dusty-scene="weights">🏋️ Lifting Weights</button>
+              <button type="button" class="chip-btn" data-dusty-scene="squat">🦵 Barbell Squat</button>
+              <button type="button" class="chip-btn" data-dusty-scene="walk">🐾 Walkies</button>
+              <button type="button" class="chip-btn" data-dusty-scene="nap">💤 Post-Walk Nap</button>
+            </div>
+          </div>
+
           <div class="dusty-quick-row">
             <button type="button" class="btn btn-primary btn-sm dusty-quick-btn" data-dur="15" data-type="Quick Potty / Sniff">+ Quick Sniff (15 min)</button>
             <button type="button" class="btn btn-secondary btn-sm dusty-quick-btn" data-dur="25" data-type="Neighborhood Loop">+ Morning / Evening Loop (25 min)</button>
@@ -470,8 +485,8 @@
           <h2 class="card-title">Log a Walk for Dusty</h2>
           <form id="dusty-walk-form" class="walk-form-grid">
             <div class="field-group">
-              <label for="dusty-walk-datetime">Date &amp; Time</label>
-              <input type="datetime-local" id="dusty-walk-datetime" required />
+              <label for="dusty-walk-date">Date</label>
+              <input type="date" id="dusty-walk-date" required />
             </div>
             <div class="field-group">
               <label for="dusty-walk-duration">Duration (mins)</label>
@@ -514,9 +529,26 @@
       <!-- TAB 6: MONTHLY CALENDAR OVERVIEW -->
       <section class="tab-panel active" id="tab-calendar" aria-labelledby="calendar-heading">
         <div class="section-header-row">
-          <div>
-            <h1 id="calendar-heading" class="page-title">Monthly Activity Calendar</h1>
-            <p class="page-subtitle">See your strength workouts, Reformer Pilates sessions, and Dusty's dog walks together across the month.</p>
+          <div class="cal-title-with-dog">
+            <div>
+              <h1 id="calendar-heading" class="page-title">Monthly Activity Calendar</h1>
+              <p class="page-subtitle">See your strength workouts, Reformer Pilates sessions, and Dusty's dog walks together across the month.</p>
+            </div>
+            <div class="cal-mini-dog" aria-hidden="true" title="Dusty's Mid-Century Club">
+              <svg viewBox="0 0 88 48" width="76" height="42">
+                <g class="dog-wag-tail"><path d="M16 25 Q8 16 12 11" fill="none" stroke="#5c341d" stroke-width="4" stroke-linecap="round"/></g>
+                <rect x="16" y="21" width="42" height="14" rx="7" fill="#6d3e23"/>
+                <rect x="22" y="29" width="28" height="6" rx="3" fill="#d98a42" opacity="0.85"/>
+                <rect x="19" y="33" width="6" height="9" rx="3" fill="#d98a42"/>
+                <rect x="50" y="33" width="6" height="9" rx="3" fill="#d98a42"/>
+                <circle cx="62" cy="18" r="8.5" fill="#6d3e23"/>
+                <rect x="65" y="16" width="14" height="7" rx="3.5" fill="#d98a42"/>
+                <circle cx="78" cy="18" r="2.1" fill="#1e1815"/>
+                <circle cx="66" cy="15.5" r="1.4" fill="#1e1815"/>
+                <ellipse cx="58" cy="19" rx="3.6" ry="7" transform="rotate(14 58 19)" fill="#4a2815" class="dog-ear-bob"/>
+                <rect x="54" y="21" width="5" height="9" rx="2.5" transform="rotate(-12 54 21)" fill="#d9532f"/>
+              </svg>
+            </div>
           </div>
           <div class="header-stats-strip">
             <div class="mini-stat">
@@ -721,7 +753,7 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=20261216-r5"></script>
-  <script src="app.js?v=20261216-r5"></script>
+  <script src="data.js?v=20261216-r6"></script>
+  <script src="app.js?v=20261216-r6"></script>
 </body>
 </html>

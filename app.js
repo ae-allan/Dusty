@@ -379,12 +379,51 @@
     return { done, total, pct };
   }
 
+  function getCoachDustyLine(pct) {
+    if (pct === 0) return "Coach Dusty: Ready when you are — brace tight & tap sets off as you go!";
+    if (pct < 50) return "Coach Dusty: Nice start! Smooth reps, steady breathing.";
+    if (pct < 100) return "Coach Dusty: Past halfway — keep driving through mid-foot!";
+    return "Coach Dusty: Session smashed! Hit Complete & Save below!";
+  }
+
+  function renderMiniWeightDogSvg() {
+    return `
+      <svg viewBox="0 0 92 64" width="70" height="48" aria-hidden="true">
+        <g class="dog-barbell-press">
+          <line x1="14" y1="22" x2="78" y2="22" stroke="#5b524a" stroke-width="3" stroke-linecap="round"/>
+          <rect x="10" y="14" width="6" height="16" rx="2" fill="#d9532f"/>
+          <rect x="17" y="16" width="4" height="12" rx="1.5" fill="#2a7b5c"/>
+          <rect x="76" y="14" width="6" height="16" rx="2" fill="#d9532f"/>
+          <rect x="71" y="16" width="4" height="12" rx="1.5" fill="#2a7b5c"/>
+          <circle cx="31" cy="22" r="3.2" fill="#d98a42"/>
+          <circle cx="61" cy="22" r="3.2" fill="#d98a42"/>
+        </g>
+        <g class="dog-wag-tail">
+          <path d="M22 47 Q12 40 16 34" fill="none" stroke="#5c341d" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <rect x="28" y="34" width="36" height="18" rx="9" fill="#6d3e23"/>
+        <ellipse cx="46" cy="44" rx="10" ry="6" fill="#d98a42" opacity="0.88"/>
+        <rect x="33" y="49" width="6" height="10" rx="3" fill="#d98a42"/>
+        <rect x="53" y="49" width="6" height="10" rx="3" fill="#d98a42"/>
+        <circle cx="46" cy="29" r="9.5" fill="#6d3e23"/>
+        <ellipse cx="38" cy="30" rx="3.4" ry="6.5" transform="rotate(14 38 30)" fill="#4a2815" class="dog-ear-bob"/>
+        <ellipse cx="54" cy="30" rx="3.4" ry="6.5" transform="rotate(-14 54 30)" fill="#4a2815" class="dog-ear-bob"/>
+        <ellipse cx="46" cy="32" rx="5.5" ry="4" fill="#d98a42"/>
+        <circle cx="46" cy="30.5" r="2" fill="#1e1815"/>
+        <circle cx="42.5" cy="26.5" r="1.4" fill="#1e1815"/>
+        <circle cx="49.5" cy="26.5" r="1.4" fill="#1e1815"/>
+        <rect x="37" y="37" width="18" height="3.5" rx="1.7" fill="#d9532f"/>
+      </svg>`;
+  }
+
   function updateChecklistProgressUI(dayKey) {
     const { done, total, pct } = computeChecklistProgress(dayKey);
     const pill = document.getElementById("workout-sets-progress");
     const bar = document.getElementById("checklist-progress-fill");
+    const coachText = document.getElementById("coach-dusty-text");
     if (pill) pill.textContent = `${done} / ${total} checked (${pct}%)`;
     if (bar) bar.style.width = `${pct}%`;
+    if (coachText) coachText.textContent = getCoachDustyLine(pct);
   }
 
   function renderTrainTab() {
@@ -515,6 +554,11 @@
 
       <div class="checklist-progress-track" aria-hidden="true">
         <div class="checklist-progress-fill" id="checklist-progress-fill" style="width:${pct}%"></div>
+      </div>
+
+      <div class="coach-dusty-bar">
+        <div class="coach-dusty-svg">${renderMiniWeightDogSvg()}</div>
+        <p class="small" id="coach-dusty-text"><strong>${escapeHtml(getCoachDustyLine(pct))}</strong></p>
       </div>
 
       <div class="checklist-section">
@@ -1276,10 +1320,10 @@
     const plotH = h - pad.top - pad.bottom;
 
     const seriesKeys = [
-      { key: "squat", color: "#e55b3c" },
-      { key: "deadlift", color: "#0f8a5f" },
-      { key: "cleanpress", color: "#0e7490" },
-      { key: "overheadpress", color: "#d97706" }
+      { key: "squat", color: "#d9532f" },
+      { key: "deadlift", color: "#2a7b5c" },
+      { key: "cleanpress", color: "#1e6f78" },
+      { key: "overheadpress", color: "#d99a1c" }
     ];
 
     const allVals = points.flatMap((p) =>
@@ -1933,14 +1977,14 @@
     let propMarkup = "";
     if (def.propType === "barbell") {
       propMarkup = `
-        <line x1="${(bx - 24).toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx + 24).toFixed(1)}" y2="${by.toFixed(1)}" stroke="#0f8a5f" stroke-width="3.5" stroke-linecap="round" />
-        <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="15" fill="rgba(14, 116, 144, 0.22)" stroke="#0e7490" stroke-width="3.5" />
-        <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" fill="#e55b3c" />
+        <line x1="${(bx - 24).toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx + 24).toFixed(1)}" y2="${by.toFixed(1)}" stroke="#2a7b5c" stroke-width="3.5" stroke-linecap="round" />
+        <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="15" fill="rgba(30, 111, 120, 0.22)" stroke="#1e6f78" stroke-width="3.5" />
+        <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" fill="#d9532f" />
       `;
     } else if (def.propType === "kettlebell") {
       propMarkup = `
-        <path d="M ${(bx - 5).toFixed(1)} ${(by - 4).toFixed(1)} A 5 5 0 0 1 ${(bx + 5).toFixed(1)} ${(by - 4).toFixed(1)}" fill="none" stroke="#0e7490" stroke-width="3" />
-        <circle cx="${bx.toFixed(1)}" cy="${(by + 6).toFixed(1)}" r="10" fill="#0e7490" stroke="#e55b3c" stroke-width="2" />
+        <path d="M ${(bx - 5).toFixed(1)} ${(by - 4).toFixed(1)} A 5 5 0 0 1 ${(bx + 5).toFixed(1)} ${(by - 4).toFixed(1)}" fill="none" stroke="#1e6f78" stroke-width="3" />
+        <circle cx="${bx.toFixed(1)}" cy="${(by + 6).toFixed(1)}" r="10" fill="#1e6f78" stroke="#d9532f" stroke-width="2" />
       `;
     }
 
@@ -1949,8 +1993,8 @@
 
     svg.innerHTML = `
       <!-- Mid-century geometric backdrop -->
-      <circle cx="88" cy="150" r="68" fill="rgba(14, 116, 144, 0.10)" />
-      <path d="M 245 206 A 56 56 0 0 1 357 206 Z" fill="rgba(15, 138, 95, 0.10)" />
+      <circle cx="88" cy="150" r="68" fill="rgba(30, 111, 120, 0.10)" />
+      <path d="M 245 206 A 56 56 0 0 1 357 206 Z" fill="rgba(42, 123, 92, 0.10)" />
       <line x1="20" y1="206" x2="340" y2="206" stroke="var(--border)" stroke-width="3" stroke-linecap="round" />
 
       <!-- Back leg shadow -->
@@ -1963,17 +2007,17 @@
       <line x1="${kx.toFixed(1)}" y1="${ky.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="var(--ink)" stroke-width="9.5" stroke-linecap="round" />
 
       <!-- Torso & Head -->
-      <line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#0e7490" stroke-width="11" stroke-linecap="round" />
+      <line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#1e6f78" stroke-width="11" stroke-linecap="round" />
       <circle cx="${headX.toFixed(1)}" cy="${headY.toFixed(1)}" r="12.5" fill="var(--ink)" />
 
       <!-- Arm -->
-      <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#e55b3c" stroke-width="7" stroke-linecap="round" />
-      <line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${handX.toFixed(1)}" y2="${handY.toFixed(1)}" stroke="#e55b3c" stroke-width="6" stroke-linecap="round" />
+      <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#d9532f" stroke-width="7" stroke-linecap="round" />
+      <line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${handX.toFixed(1)}" y2="${handY.toFixed(1)}" stroke="#d9532f" stroke-width="6" stroke-linecap="round" />
 
       <!-- Joint markers -->
-      <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="4.5" fill="#0f8a5f" />
-      <circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="4" fill="#0f8a5f" />
-      <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.5" fill="#ffffff" stroke="#e55b3c" stroke-width="2" />
+      <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="4.5" fill="#2a7b5c" />
+      <circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="4" fill="#2a7b5c" />
+      <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.5" fill="#fffdf8" stroke="#d9532f" stroke-width="2" />
 
       <!-- Barbell / Kettlebell -->
       ${propMarkup}
@@ -2044,23 +2088,169 @@
     document.getElementById("anim-speed-btn").textContent = animPlayer.speed < 1 ? "Speed: 0.6×" : "Speed: 1×";
   }
 
-  // ---------- Dusty Walk Tracker ----------
-  function toLocalDatetimeValue(dateObj) {
-    const pad = (n) => String(n).padStart(2, "0");
-    return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+  // ---------- Dusty Walk Tracker & Sausage Dog Animations ----------
+  let activeDustyScene = "weights";
+
+  function renderDustyStage(scene = activeDustyScene) {
+    activeDustyScene = scene;
+    const stageBox = document.getElementById("dusty-stage-box");
+    if (!stageBox) return;
+
+    document.querySelectorAll("#dusty-scene-tabs .chip-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.dustyScene === scene);
+    });
+
+    const mcmDecor = `
+      <!-- Mid-Century Atomic Starbursts & Shapes -->
+      <g opacity="0.32" fill="#d99a1c">
+        <path d="M36 24 L38 32 L46 34 L38 36 L36 44 L34 36 L26 34 L34 32 Z"/>
+        <path d="M284 22 L285.5 28 L291.5 29.5 L285.5 31 L284 37 L282.5 31 L276.5 29.5 L282.5 28 Z"/>
+      </g>
+      <circle cx="52" cy="136" r="18" fill="rgba(30, 111, 120, 0.14)" />
+      <circle cx="272" cy="130" r="24" fill="rgba(217, 83, 47, 0.12)" />
+      <line x1="22" y1="142" x2="298" y2="142" stroke="var(--border)" stroke-width="3" stroke-linecap="round" />
+    `;
+
+    let sceneSvg = "";
+    let caption = "";
+    if (scene === "weights") {
+      caption = "Dusty hitting strict Overhead Barbell Presses";
+      sceneSvg = `
+        <svg viewBox="0 0 320 162" width="100%" style="max-width:340px;display:block;">
+          ${mcmDecor}
+          <g class="dog-wag-tail">
+            <path d="M116 112 Q92 98 102 82" fill="none" stroke="#5c341d" stroke-width="8" stroke-linecap="round"/>
+          </g>
+          <ellipse cx="160" cy="142" rx="64" ry="7" fill="rgba(217, 154, 28, 0.28)" />
+          <rect x="118" y="88" width="84" height="36" rx="18" fill="#6d3e23"/>
+          <ellipse cx="160" cy="108" rx="26" ry="12" fill="#d98a42" opacity="0.9"/>
+          <rect x="128" y="118" width="13" height="22" rx="6.5" fill="#d98a42"/>
+          <rect x="179" y="118" width="13" height="22" rx="6.5" fill="#d98a42"/>
+          <rect x="142" y="90" width="36" height="6.5" rx="3.2" fill="#d9532f"/>
+          <circle cx="160" cy="98" r="3.5" fill="#d99a1c"/>
+          <circle cx="160" cy="74" r="19" fill="#6d3e23"/>
+          <ellipse cx="143" cy="76" rx="6.5" ry="13" transform="rotate(14 143 76)" fill="#4a2815" class="dog-ear-bob"/>
+          <ellipse cx="177" cy="76" rx="6.5" ry="13" transform="rotate(-14 177 76)" fill="#4a2815" class="dog-ear-bob"/>
+          <ellipse cx="160" cy="80" rx="10.5" ry="7.5" fill="#d98a42"/>
+          <circle cx="160" cy="77" r="4" fill="#1e1815"/>
+          <circle cx="153" cy="69" r="2.5" fill="#1e1815"/>
+          <circle cx="167" cy="69" r="2.5" fill="#1e1815"/>
+          <g class="dog-barbell-press">
+            <line x1="78" y1="42" x2="242" y2="42" stroke="#5b524a" stroke-width="5" stroke-linecap="round"/>
+            <rect x="64" y="24" width="11" height="36" rx="3" fill="#d9532f"/>
+            <rect x="78" y="28" width="7" height="28" rx="2.5" fill="#2a7b5c"/>
+            <rect x="245" y="24" width="11" height="36" rx="3" fill="#d9532f"/>
+            <rect x="235" y="28" width="7" height="28" rx="2.5" fill="#2a7b5c"/>
+            <rect x="129" y="42" width="10" height="24" rx="5" fill="#d98a42"/>
+            <rect x="181" y="42" width="10" height="24" rx="5" fill="#d98a42"/>
+          </g>
+        </svg>`;
+    } else if (scene === "squat") {
+      caption = "Dusty repping clean Back Squats with tight brace";
+      sceneSvg = `
+        <svg viewBox="0 0 320 162" width="100%" style="max-width:340px;display:block;">
+          ${mcmDecor}
+          <ellipse cx="136" cy="139" rx="10" ry="4.5" fill="#d98a42"/>
+          <ellipse cx="184" cy="139" rx="10" ry="4.5" fill="#d98a42"/>
+          <g class="dog-squat-body">
+            <g class="dog-wag-tail">
+              <path d="M112 96 Q90 82 98 68" fill="none" stroke="#5c341d" stroke-width="7.5" stroke-linecap="round"/>
+            </g>
+            <rect x="112" y="82" width="84" height="32" rx="16" fill="#6d3e23"/>
+            <ellipse cx="154" cy="100" rx="26" ry="10" fill="#d98a42" opacity="0.88"/>
+            <rect x="129" y="108" width="12" height="19" rx="6" fill="#d98a42"/>
+            <rect x="177" y="108" width="12" height="19" rx="6" fill="#d98a42"/>
+            <line x1="72" y1="74" x2="248" y2="74" stroke="#5b524a" stroke-width="5" stroke-linecap="round"/>
+            <rect x="58" y="55" width="12" height="38" rx="3" fill="#1e6f78"/>
+            <rect x="73" y="60" width="7" height="28" rx="2.5" fill="#d99a1c"/>
+            <rect x="250" y="55" width="12" height="38" rx="3" fill="#1e6f78"/>
+            <rect x="240" y="60" width="7" height="28" rx="2.5" fill="#d99a1c"/>
+            <circle cx="198" cy="70" r="17" fill="#6d3e23"/>
+            <rect x="206" y="66" width="24" height="13" rx="6.5" fill="#d98a42"/>
+            <circle cx="230" cy="70" r="3.8" fill="#1e1815"/>
+            <circle cx="206" cy="65" r="2.3" fill="#1e1815"/>
+            <ellipse cx="189" cy="74" rx="6" ry="12" transform="rotate(14 189 74)" fill="#4a2815" class="dog-ear-bob"/>
+            <rect x="180" y="79" width="8" height="17" rx="4" transform="rotate(-16 180 79)" fill="#d9532f"/>
+          </g>
+        </svg>`;
+    } else if (scene === "walk") {
+      caption = "Dusty out on walkies — happy trot & tail wags";
+      sceneSvg = `
+        <svg viewBox="0 0 320 162" width="100%" style="max-width:340px;display:block;">
+          ${mcmDecor}
+          <rect x="44" y="96" width="5" height="46" fill="#6b5d52" opacity="0.45"/>
+          <ellipse cx="46.5" cy="74" rx="18" ry="26" fill="rgba(42, 123, 92, 0.25)"/>
+          <g class="dog-paw-drift" fill="#2a7b5c">
+            <circle cx="84" cy="128" r="3"/>
+            <circle cx="96" cy="134" r="2.6"/>
+          </g>
+          <g class="dog-walk-body">
+            <g class="dog-wag-tail">
+              <path d="M98 92 Q78 72 86 58" fill="none" stroke="#5c341d" stroke-width="7.5" stroke-linecap="round"/>
+            </g>
+            <rect x="108" y="112" width="11" height="25" rx="5.5" fill="#b46a2c" class="dog-leg-b"/>
+            <rect x="192" y="112" width="11" height="25" rx="5.5" fill="#b46a2c" class="dog-leg-a"/>
+            <rect x="98" y="82" width="118" height="34" rx="17" fill="#6d3e23"/>
+            <ellipse cx="157" cy="102" rx="42" ry="11" fill="#d98a42" opacity="0.88"/>
+            <rect x="116" y="113" width="11" height="25" rx="5.5" fill="#d98a42" class="dog-leg-a"/>
+            <rect x="200" y="113" width="11" height="25" rx="5.5" fill="#d98a42" class="dog-leg-b"/>
+            <rect x="196" y="80" width="9" height="24" rx="4.5" transform="rotate(-18 196 80)" fill="#d9532f"/>
+            <circle cx="208" cy="105" r="3.5" fill="#d99a1c"/>
+            <circle cx="216" cy="70" r="18" fill="#6d3e23"/>
+            <rect x="224" y="66" width="27" height="14" rx="7" fill="#d98a42"/>
+            <circle cx="251" cy="70" r="4" fill="#1e1815"/>
+            <circle cx="225" cy="65" r="2.4" fill="#1e1815"/>
+            <ellipse cx="206" cy="74" rx="7" ry="14" transform="rotate(18 206 74)" fill="#4a2815" class="dog-ear-bob"/>
+          </g>
+        </svg>`;
+    } else {
+      caption = "Post-walk recharge on Dusty's mustard cushion";
+      sceneSvg = `
+        <svg viewBox="0 0 320 162" width="100%" style="max-width:340px;display:block;">
+          ${mcmDecor}
+          <ellipse cx="160" cy="132" rx="88" ry="15" fill="#d99a1c" opacity="0.35"/>
+          <ellipse cx="160" cy="128" rx="78" ry="12" fill="#d99a1c"/>
+          <g class="dog-nap-breathe">
+            <rect x="100" y="96" width="116" height="32" rx="16" fill="#6d3e23"/>
+            <ellipse cx="158" cy="116" rx="40" ry="9" fill="#d98a42" opacity="0.82"/>
+            <path d="M102 110 Q88 104 94 122" fill="none" stroke="#5c341d" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="214" cy="106" r="17" fill="#6d3e23"/>
+            <rect x="220" y="109" width="24" height="11" rx="5.5" fill="#d98a42"/>
+            <circle cx="244" cy="113" r="3.6" fill="#1e1815"/>
+            <path d="M217 104 Q222 108 227 104" fill="none" stroke="#1e1815" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="204" cy="110" rx="6.5" ry="13" transform="rotate(10 204 110)" fill="#4a2815"/>
+            <rect x="197" y="98" width="7" height="22" rx="3.5" transform="rotate(-14 197 98)" fill="#d9532f"/>
+          </g>
+          <text x="234" y="84" font-family="var(--font-display)" font-weight="700" font-size="16" fill="#1e6f78" class="dog-zzz-1">Z</text>
+          <text x="249" y="68" font-family="var(--font-display)" font-weight="700" font-size="12" fill="#d9532f" class="dog-zzz-2">z</text>
+        </svg>`;
+    }
+
+    stageBox.innerHTML = `
+      ${sceneSvg}
+      <p class="muted-text small" style="margin-top:2px;font-weight:600;">${caption}</p>`;
   }
 
-  function formatRelativeWalkTime(isoDate) {
-    const walkDate = new Date(isoDate);
-    const diffMs = Date.now() - walkDate.getTime();
-    const diffMins = Math.round(diffMs / 60000);
-    if (diffMins < 0) return "Scheduled";
-    if (diffMins < 2) return "Just now";
-    if (diffMins < 60) return `${diffMins} min ago`;
-    const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) return `${diffHours}h ${diffMins % 60}m ago`;
-    const diffDays = Math.floor(diffHours / 24);
-    return `${diffDays} day${diffDays === 1 ? "" : "s"} ago`;
+  function triggerDustyCelebrate() {
+    const stageBox = document.getElementById("dusty-stage-box");
+    if (!stageBox) return;
+    stageBox.classList.remove("celebrate");
+    void stageBox.offsetWidth;
+    stageBox.classList.add("celebrate");
+  }
+
+  function toLocalDateValue(dateObj) {
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+  }
+
+  function formatWalkDayLabel(isoDate) {
+    const d = new Date(isoDate);
+    const now = new Date();
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    if (sameCalendarDay(d, now)) return "Today";
+    if (sameCalendarDay(d, yesterday)) return "Yesterday";
+    return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
   }
 
   function sameCalendarDay(a, b) {
@@ -2078,12 +2268,15 @@
     state.dustyWalks.sort((a, b) => new Date(b.date) - new Date(a.date));
     saveState();
     renderDustyTab();
+    triggerDustyCelebrate();
   }
 
   function renderDustyTab() {
-    const dtInput = document.getElementById("dusty-walk-datetime");
-    if (dtInput && !dtInput.value) {
-      dtInput.value = toLocalDatetimeValue(new Date());
+    renderDustyStage(activeDustyScene);
+
+    const dateInput = document.getElementById("dusty-walk-date");
+    if (dateInput && !dateInput.value) {
+      dateInput.value = toLocalDateValue(new Date());
     }
 
     const now = new Date();
@@ -2098,15 +2291,10 @@
     const subEl = document.getElementById("dusty-last-walk-sub");
     if (state.dustyWalks.length === 0) {
       statusEl.textContent = "No walks logged yet";
-      subEl.textContent = "Tap a quick walk below or log custom walk details.";
+      subEl.textContent = "Tap a quick walk below or log a walk date.";
     } else {
       const latest = state.dustyWalks[0];
-      const d = new Date(latest.date);
-      const timeStr = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-      const dateStr = sameCalendarDay(d, now)
-        ? `Today at ${timeStr}`
-        : d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + ` at ${timeStr}`;
-      statusEl.textContent = `${dateStr} (${formatRelativeWalkTime(latest.date)})`;
+      statusEl.textContent = `Walked ${formatWalkDayLabel(latest.date)}`;
       subEl.textContent = `${latest.duration} min · ${latest.type}${latest.notes ? ` · "${latest.notes}"` : ""}`;
     }
 
@@ -2126,21 +2314,19 @@
     }
     stripEl.innerHTML = daysHtml.join("");
 
-    // Walk history list
+    // Walk history list (date only, no clock time)
     const listEl = document.getElementById("dusty-history-list");
     if (state.dustyWalks.length === 0) {
       listEl.innerHTML = `<p class="muted-text small">No walks logged yet for Dusty. Use the quick buttons above whenever you get back!</p>`;
     } else {
       listEl.innerHTML = state.dustyWalks
         .map((w) => {
-          const d = new Date(w.date);
-          const dateStr = d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-          const timeStr = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+          const dayLabel = formatWalkDayLabel(w.date);
           return `
           <div class="history-item">
             <div>
               <strong>${escapeHtml(w.type)} · ${w.duration} min</strong>
-              <p class="muted-text small">${dateStr} at ${timeStr} (${formatRelativeWalkTime(w.date)})</p>
+              <p class="muted-text small">${escapeHtml(dayLabel)}</p>
               ${w.notes ? `<p class="small" style="margin-top:4px;">"${escapeHtml(w.notes)}"</p>` : ""}
             </div>
             <button type="button" class="btn btn-sm btn-secondary delete-walk-btn" data-id="${w.id}">Remove</button>
@@ -2412,17 +2598,14 @@
       dayWalks.length === 0
         ? `<p class="muted-text small">No Dusty walks logged on this day.</p>`
         : dayWalks
-            .map((w) => {
-              const t = new Date(w.date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-              return `
+            .map((w) => `
               <div class="cal-entry-row">
                 <div>
                   <strong>${escapeHtml(w.type)} · ${w.duration} min</strong>
-                  <p class="muted-text small">${t}${w.notes ? ` · "${escapeHtml(w.notes)}"` : ""}</p>
+                  <p class="muted-text small">${w.notes ? `"${escapeHtml(w.notes)}"` : "Walk completed"}</p>
                 </div>
                 <button type="button" class="shop-del-btn cal-del-walk" data-id="${w.id}" title="Remove walk">&times;</button>
-              </div>`;
-            })
+              </div>`)
             .join("");
 
     const detailEl = document.getElementById("cal-day-detail");
@@ -3091,13 +3274,21 @@
       }
     });
 
-    // Dusty Walk Tracker
+    // Dusty Walk Tracker & Sausage Dog Scene Switcher
+    document.querySelectorAll("#dusty-scene-tabs .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        renderDustyStage(btn.dataset.dustyScene);
+      });
+    });
+
     document.querySelectorAll(".dusty-quick-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         const dur = Number(e.currentTarget.dataset.dur) || 25;
         const type = e.currentTarget.dataset.type || "Neighborhood Loop";
+        const nowD = new Date();
+        const middayIso = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate(), 12, 0, 0).toISOString();
         logDustyWalk({
-          datetimeIso: new Date().toISOString(),
+          datetimeIso: middayIso,
           duration: dur,
           type,
           notes: ""
@@ -3108,18 +3299,23 @@
 
     document.getElementById("dusty-walk-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const dtVal = document.getElementById("dusty-walk-datetime").value;
+      const dateVal = document.getElementById("dusty-walk-date").value;
       const durVal = document.getElementById("dusty-walk-duration").value;
       const typeVal = document.getElementById("dusty-walk-type").value;
       const notesEl = document.getElementById("dusty-walk-notes");
+      let entryIso = new Date().toISOString();
+      if (dateVal && /^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+        const [yy, mm, dd] = dateVal.split("-").map(Number);
+        entryIso = new Date(yy, mm - 1, dd, 12, 0, 0).toISOString();
+      }
       logDustyWalk({
-        datetimeIso: dtVal ? new Date(dtVal).toISOString() : new Date().toISOString(),
+        datetimeIso: entryIso,
         duration: durVal,
         type: typeVal,
         notes: notesEl.value
       });
       notesEl.value = "";
-      document.getElementById("dusty-walk-datetime").value = toLocalDatetimeValue(new Date());
+      document.getElementById("dusty-walk-date").value = toLocalDateValue(new Date());
       showToast("Logged Dusty's walk!");
     });
 
