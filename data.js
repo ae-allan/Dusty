@@ -4,13 +4,15 @@ window.APP_DATA = {
   STARTER_WEIGHTS_KG: {
     squat: 40,
     deadlift: 60,
-    cleanpress: 30
+    cleanpress: 30,
+    overheadpress: 25
   },
 
   GOAL_WEIGHTS_KG: {
-    squat: 60,
-    deadlift: 90,
-    cleanpress: 45
+    squat: 85,
+    deadlift: 100,
+    cleanpress: 35,
+    overheadpress: 35
   },
 
   ACCESSORY_WEIGHTS_KG: {
@@ -94,8 +96,8 @@ window.APP_DATA = {
 
     B: {
       code: "SESSION 2",
-      title: "Deadlift, Squat, Press + Machine & Dumbbell Mix (~45 min)",
-      focus: "Session 2 of 2 (~45 min total) — deadlift hinge strength, lighter squat/press power, lat pulldown machine, dumbbell lunges, and incline climb.",
+      title: "Deadlift, Squat, Overhead Press + Machine & Dumbbell Mix (~45 min)",
+      focus: "Session 2 of 2 (~45 min total) — deadlift hinge strength, paused back squat, strict barbell overhead press, lat pulldown machine, dumbbell lunges, and incline climb.",
       warmup: [
         "3 min easy bike/erg or brisk incline walk",
         "Cat-Cow × 8 + Band Pull-Aparts × 15 + Glute Bridges × 10",
@@ -127,15 +129,15 @@ window.APP_DATA = {
           restSec: 120
         },
         {
-          id: "pushpress_b",
-          liftKey: "cleanpress",
+          id: "overheadpress_b",
+          liftKey: "overheadpress",
           isBarbell: true,
-          animKey: "hang_clean_push_press",
-          name: "Hang Clean + Push Press Complex",
+          animKey: "overhead_press",
+          name: "Barbell Overhead Press",
           sets: 3,
-          reps: 4,
-          multiplier: 0.9,
-          cue: "90% of Clean & Press. Clean from above the knee, then quick hip dip-and-drive overhead.",
+          reps: 5,
+          multiplier: 1.0,
+          cue: "Strict standing press from upper chest — squeeze glutes, brace core, tuck chin back and press straight up.",
           restSec: 120
         },
         {
@@ -238,6 +240,27 @@ window.APP_DATA = {
         { t: 0.74, label: "5. Overhead Press Lockout", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [175, 38], elbow: [172, 34], hand: [172, 14], bar: [172, 12] },
         { t: 0.88, label: "6. Lower to Rack", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [174, 38], elbow: [194, 62], hand: [178, 58], bar: [178, 56] },
         { t: 1.0, label: "1. Return to Floor", ankle: [170, 198], knee: [188, 160], hip: [146, 134], shoulder: [182, 98], head: [194, 82], elbow: [184, 132], hand: [184, 164], bar: [184, 168] }
+      ]
+    },
+
+    overhead_press: {
+      title: "Barbell Overhead Press",
+      badge: "Upper-Body Strength",
+      equipment: "Barbell (Front Rack → Strict Overhead Lockout)",
+      cycleMs: 3600,
+      propType: "barbell",
+      cues: [
+        "Set grip just outside shoulders with wrists stacked straight over forearms.",
+        "Squeeze glutes, brace abs tight, and keep knees locked (no leg drive).",
+        "Tuck chin slightly back so bar travels straight up past your face.",
+        "Push head slightly forward at the top with biceps by ears, then lower smoothly to collarbones."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Brace in Front Rack", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [174, 38], elbow: [194, 62], hand: [178, 58], bar: [178, 56] },
+        { t: 0.25, label: "2. Clear Chin & Press", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [168, 38], elbow: [180, 44], hand: [175, 32], bar: [175, 30] },
+        { t: 0.52, label: "3. Strong Overhead Lockout", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [175, 38], elbow: [172, 34], hand: [172, 14], bar: [172, 12] },
+        { t: 0.85, label: "4. Controlled Lower", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [174, 38], elbow: [194, 62], hand: [178, 58], bar: [178, 56] },
+        { t: 1.0, label: "1. Reset & Breathe", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [174, 38], elbow: [194, 62], hand: [178, 58], bar: [178, 56] }
       ]
     },
 
@@ -511,6 +534,18 @@ window.APP_DATA = {
         "Front rack: Let bar rest across anterior delts (not wrists); keep ribs tucked down before pressing.",
         "Press: Squeeze glutes and quads tight, tuck chin slightly back so bar travels in a straight vertical line, then push head through the window at lockout.",
         "Return-to-barbell tip: If lower-back fatigues, perform each set as 1 Clean + 3 Strict Presses."
+      ]
+    },
+    {
+      lift: "Overhead Press",
+      animKey: "overhead_press",
+      badge: "Upper Body Pillar",
+      subtitle: "Strict standing lockout & shoulder stability",
+      cues: [
+        "Take bar out of rack across collarbones with elbows slightly in front of the bar.",
+        "Stack wrists over elbows, brace abs, and squeeze glutes hard so lower back doesn't arch.",
+        "Pull chin slightly back to clear the face, then drive straight up until shoulders shrug slightly at lockout.",
+        "Return-to-barbell tip: Treat every rep like the first — reset your breath at shoulder height."
       ]
     }
   ],

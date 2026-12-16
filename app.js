@@ -20,6 +20,7 @@
     activeDay: "A",
     nextDay: "A",
     rampMode: "steady",
+    targetsVersion: 2,
     bannerRecipeIdx: 0,
     bannerDateKey: "",
     weights: { ...STARTER_WEIGHTS_KG },
@@ -61,13 +62,15 @@
       if (!raw) return structuredCloneCompat(DEFAULT_STATE);
       const parsed = JSON.parse(raw);
       const validDay = (d) => (d === "A" || d === "B" ? d : "A");
+      const needsV2TargetGoals = (parsed.targetsVersion || 1) < 2;
       return {
         ...structuredCloneCompat(DEFAULT_STATE),
         ...parsed,
+        targetsVersion: 2,
         activeDay: validDay(parsed.activeDay),
         nextDay: validDay(parsed.nextDay),
         weights: { ...STARTER_WEIGHTS_KG, ...(parsed.weights || {}) },
-        goalWeights: { ...GOAL_WEIGHTS_KG, ...(parsed.goalWeights || {}) },
+        goalWeights: needsV2TargetGoals ? { ...GOAL_WEIGHTS_KG } : { ...GOAL_WEIGHTS_KG, ...(parsed.goalWeights || {}) },
         accessoryWeights: { ...ACCESSORY_WEIGHTS_KG, ...(parsed.accessoryWeights || {}) },
         history: Array.isArray(parsed.history) ? parsed.history : [],
         shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
@@ -738,14 +741,18 @@
 
       if (entry.metTarget && rpe <= 8) {
         let incKg = state.unit === "lb" ? 5 / 2.20462 : 2.5;
-        if (state.rampMode === "gentle" && entry.liftKey === "cleanpress") {
+        if (state.rampMode === "gentle" && (entry.liftKey === "cleanpress" || entry.liftKey === "overheadpress")) {
           incKg = state.unit === "lb" ? 2.5 / 2.20462 : 1.25;
         }
         const baseKg = Math.max(state.weights[entry.liftKey], entry.actualWeightKg || 0);
         state.weights[entry.liftKey] = Math.round((baseKg + incKg) * 100) / 100;
-        progressed.push(
-          `${entry.liftKey === "cleanpress" ? "Clean & Press" : entry.liftKey[0].toUpperCase() + entry.liftKey.slice(1)} → ${formatWeight(state.weights[entry.liftKey])}`
-        );
+        const liftLabels = {
+          squat: "Squat",
+          deadlift: "Deadlift",
+          cleanpress: "Clean & Press",
+          overheadpress: "Overhead Press"
+        };
+        progressed.push(`${liftLabels[entry.liftKey] || entry.liftKey} → ${formatWeight(state.weights[entry.liftKey])}`);
       }
     });
 
@@ -983,7 +990,7 @@
   }
 
   function saveTargetsFromLiftsInputs(showFeedback = false) {
-    ["squat", "deadlift", "cleanpress"].forEach((key) => {
+    ["squat", "deadlift", "cleanpress", "overheadpress"].forEach((key) => {
       const workInput = document.querySelector(`.lift-target-input[data-lift-target="${key}"]`);
       const goalInput = document.querySelector(`.lift-goal-input[data-lift-goal="${key}"]`);
       if (workInput) {
@@ -1079,7 +1086,8 @@
     const cards = [
       { key: "squat", name: "Back Squat", note: "Session 1 (3×5) & Session 2 Pause (3×4)" },
       { key: "deadlift", name: "Deadlift", note: "Session 2 (3×5) & Hinge Progression" },
-      { key: "cleanpress", name: "Clean & Press", note: "Session 1 (4×3) & Session 2 Complex (3×4)" }
+      { key: "cleanpress", name: "Clean & Press", note: "Session 1 (4×3)" },
+      { key: "overheadpress", name: "Overhead Press", note: "Session 2 (3×5 Strict Press)" }
     ];
     const stepVal = state.unit === "lb" ? "5" : "2.5";
 
@@ -1216,7 +1224,7 @@
     if (points.length === 0) {
       container.innerHTML = `
         <div style="padding:26px;text-align:center;background:var(--surface-alt);border-radius:10px;">
-          <p class="muted-text small">Complete your first workout session to plot Squat, Deadlift, and Clean &amp; Press progression over time.</p>
+          <p class="muted-text small">Complete your first workout session to plot Squat, Deadlift, Clean &amp; Press, and Overhead Press progression over time.</p>
         </div>`;
       return;
     }
@@ -1230,7 +1238,8 @@
     const seriesKeys = [
       { key: "squat", color: "#e55b3c" },
       { key: "deadlift", color: "#0f8a5f" },
-      { key: "cleanpress", color: "#0e7490" }
+      { key: "cleanpress", color: "#0e7490" },
+      { key: "overheadpress", color: "#d97706" }
     ];
 
     const allVals = points.flatMap((p) =>

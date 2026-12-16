@@ -967,6 +967,7 @@ button, input, select {
 .dot-squat { background: #e55b3c; }
 .dot-deadlift { background: #0f8a5f; }
 .dot-cleanpress { background: #0e7490; }
+.dot-overheadpress { background: #d97706; }
 
 .chart-container {
   width: 100%;
