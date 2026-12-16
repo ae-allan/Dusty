@@ -9,9 +9,9 @@ window.APP_DATA = {
 
   PROGRAM_DAYS: {
     A: {
-      code: "DAY A",
-      title: "Squat & Clean & Press + EMOM Engine",
-      focus: "Re-grooving squat depth, crisp bar path on the clean & strict overhead lockout.",
+      code: "SESSION 1",
+      title: "Squat, Clean & Press + EMOM Engine",
+      focus: "Session 1 of 2 weekly workouts — re-grooving squat depth, crisp bar path on the clean & strict overhead lockout.",
       warmup: [
         "3 min brisk row, bike, or skipping to raise core temp",
         "90/90 Hip Switches × 6/side + World's Greatest Stretch × 4/side",
@@ -21,6 +21,7 @@ window.APP_DATA = {
         {
           id: "squat_a",
           liftKey: "squat",
+          animKey: "back_squat",
           name: "Back Squat",
           sets: 3,
           reps: 5,
@@ -31,6 +32,7 @@ window.APP_DATA = {
         {
           id: "cleanpress_a",
           liftKey: "cleanpress",
+          animKey: "clean_and_press",
           name: "Barbell Clean & Press",
           sets: 4,
           reps: 3,
@@ -42,6 +44,7 @@ window.APP_DATA = {
           id: "row_a",
           liftKey: null,
           fixedKg: 24,
+          animKey: "pendlay_row",
           name: "Pendlay or Dumbbell Row (Postural Balance)",
           sets: 3,
           reps: 8,
@@ -53,15 +56,16 @@ window.APP_DATA = {
       conditioning: {
         title: "10-Minute EMOM Conditioning",
         preset: "emom:10",
+        animKey: "kettlebell_swing",
         prescription: "Odd minutes: 10 Kettlebell Swings (crisp hip snap) · Even minutes: 6–8 Burpees or 35s Assault Bike / Row sprint.",
         target: "Move smoothly at ~75–80% effort; you should finish each minute with 20+ seconds to recover."
       }
     },
 
     B: {
-      code: "DAY B",
-      title: "Deadlift & Hinge Conditioning",
-      focus: "Rebuilding posterior chain tension, wedge setup, and anaerobic conditioning.",
+      code: "SESSION 2",
+      title: "Deadlift, Squat & Press Power + AMRAP",
+      focus: "Session 2 of 2 weekly workouts — rebuilding posterior chain tension, 2nd weekly squat/press touch & aerobic-power engine.",
       warmup: [
         "3 min easy bike/erg or brisk incline walk",
         "Cat-Cow × 8 + Band Pull-Aparts × 15 + Glute Bridges × 10",
@@ -71,6 +75,7 @@ window.APP_DATA = {
         {
           id: "deadlift_b",
           liftKey: "deadlift",
+          animKey: "deadlift",
           name: "Conventional Deadlift",
           sets: 3,
           reps: 5,
@@ -81,67 +86,31 @@ window.APP_DATA = {
         {
           id: "tempo_squat_b",
           liftKey: "squat",
-          name: "Paused Squat (Technique Builder)",
+          animKey: "paused_squat",
+          name: "Paused Back Squat (Technique Builder)",
           sets: 3,
-          reps: 4,
-          multiplier: 0.75,
-          cue: "75% of working squat. 2-second pause in the hole without losing tightness.",
+          reps: 5,
+          multiplier: 0.8,
+          cue: "80% of working squat. 2-second pause in the hole without losing tightness — reinforces Session 1 squat.",
           restSec: 120
         },
         {
           id: "pushpress_b",
           liftKey: "cleanpress",
+          animKey: "hang_clean_push_press",
           name: "Hang Clean + Push Press Complex",
           sets: 3,
           reps: 4,
           multiplier: 0.9,
-          cue: "90% of Clean & Press. Quick hip dip-and-drive overhead to build explosive power.",
-          restSec: 120
-        }
-      ],
-      conditioning: {
-        title: "12-Minute Aerobic-Power AMRAP",
-        preset: "rest:120",
-        prescription: "As many steady rounds as possible in 12 min: 200m Run/Row (or 40s High-Knees) · 10 Push-Ups · 12 Air Squats · 20m Heavy Farmer's Carry.",
-        target: "Nasal-to-controlled breathing pace. Builds work capacity without trashing tomorrow's recovery."
-      }
-    },
-
-    C: {
-      code: "DAY C",
-      title: "Squat Volume, Clean & Press Speed & Engine",
-      focus: "Higher-quality reps with sub-maximal loads plus work-capacity intervals.",
-      warmup: [
-        "3 min jump rope / row + ankle dorsiflexion rocks × 8/side",
-        "Thoracic Open-Books × 6/side + Scapular Push-Ups × 10",
-        "Barbell Warm-Up Complex (bar only): 5 RDL, 5 Hang Clean, 5 Strict Press, 5 Back Squat"
-      ],
-      exercises: [
-        {
-          id: "squat_c",
-          liftKey: "squat",
-          name: "Back Squat (Volume & Bar Speed)",
-          sets: 3,
-          reps: 6,
-          multiplier: 0.9,
-          cue: "90% of Day A squat. Crisp, snappy ascent out of the bottom; every rep looks identical.",
+          cue: "90% of Clean & Press. Clean from above the knee, then quick hip dip-and-drive overhead.",
           restSec: 120
         },
         {
-          id: "cleanpress_c",
-          liftKey: "cleanpress",
-          name: "Clean & Press (Technical Doubles)",
-          sets: 5,
-          reps: 2,
-          multiplier: 1.05,
-          cue: "Slightly heavier or ultra-crisp doubles. Keep bar brushing thighs and punch straight up.",
-          restSec: 120
-        },
-        {
-          id: "rdl_c",
+          id: "rdl_b",
           liftKey: "deadlift",
+          animKey: "rdl",
           name: "Romanian Deadlift (RDL)",
-          sets: 3,
+          sets: 2,
           reps: 8,
           multiplier: 0.7,
           cue: "70% of Deadlift. Soft knee bend, push hips straight back until hamstring stretch, snap tall.",
@@ -149,17 +118,207 @@ window.APP_DATA = {
         }
       ],
       conditioning: {
-        title: "The Iron Engine — 5 Rounds of 40s / 20s",
-        preset: "interval:40:20:5",
-        prescription: "5 rounds (40s work / 20s rest): Alternate Dumbbell Thrusters (light), Kettlebell Goblet Marches, or Bike/Row hard efforts + finish with 2×45s Forearm Plank.",
-        target: "Keep output consistent from Round 1 through Round 5."
+        title: "12-Minute Aerobic-Power AMRAP",
+        preset: "rest:120",
+        animKey: "air_squat_pushup",
+        prescription: "As many steady rounds as possible in 12 min: 200m Run/Row (or 40s High-Knees) · 10 Push-Ups · 12 Air Squats · 20m Heavy Farmer's Carry.",
+        target: "Nasal-to-controlled breathing pace. Builds work capacity without trashing recovery before next week."
       }
+    }
+  },
+
+  EXERCISE_ANIMATIONS: {
+    back_squat: {
+      title: "Back Squat",
+      badge: "Squat Pattern",
+      equipment: "Barbell on upper back (traps)",
+      cycleMs: 3600,
+      propType: "barbell",
+      cues: [
+        "Set bar across upper traps and pull elbows slightly down to lock upper back.",
+        "Inhale 360° into your belly and break hips and knees together.",
+        "Descend under control until hip crease reaches parallel (or just below).",
+        "Drive through mid-foot, keeping chest and hips rising together."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Brace & Unrack", ankle: [170, 198], knee: [173, 152], hip: [167, 108], shoulder: [171, 58], head: [175, 38], elbow: [158, 76], hand: [165, 58], bar: [165, 56] },
+        { t: 0.35, label: "2. Controlled Descent", ankle: [170, 198], knee: [195, 160], hip: [148, 134], shoulder: [166, 86], head: [173, 66], elbow: [152, 102], hand: [160, 84], bar: [160, 82] },
+        { t: 0.55, label: "3. Parallel Depth", ankle: [170, 198], knee: [204, 164], hip: [140, 154], shoulder: [166, 106], head: [174, 86], elbow: [150, 122], hand: [160, 104], bar: [160, 102] },
+        { t: 0.85, label: "4. Drive Up Tall", ankle: [170, 198], knee: [173, 152], hip: [167, 108], shoulder: [171, 58], head: [175, 38], elbow: [158, 76], hand: [165, 58], bar: [165, 56] },
+        { t: 1.0, label: "1. Brace & Reset", ankle: [170, 198], knee: [173, 152], hip: [167, 108], shoulder: [171, 58], head: [175, 38], elbow: [158, 76], hand: [165, 58], bar: [165, 56] }
+      ]
+    },
+
+    paused_squat: {
+      title: "Paused Back Squat",
+      badge: "Squat Technique",
+      equipment: "Barbell (80% load · 2s bottom hold)",
+      cycleMs: 4400,
+      propType: "barbell",
+      cues: [
+        "Lower under control for 2–3 seconds to full parallel depth.",
+        "Hold the bottom position for a full 2-second count while staying braced (don't relax into ligaments).",
+        "Explode smoothly up out of the hole without your hips shooting backward."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Tall Brace", ankle: [170, 198], knee: [173, 152], hip: [167, 108], shoulder: [171, 58], head: [175, 38], elbow: [158, 76], hand: [165, 58], bar: [165, 56] },
+        { t: 0.28, label: "2. Controlled Descent", ankle: [170, 198], knee: [204, 164], hip: [140, 154], shoulder: [166, 106], head: [174, 86], elbow: [150, 122], hand: [160, 104], bar: [160, 102] },
+        { t: 0.62, label: "3. PAUSE 2s (Stay Tight)", ankle: [170, 198], knee: [204, 164], hip: [140, 154], shoulder: [166, 106], head: [174, 86], elbow: [150, 122], hand: [160, 104], bar: [160, 102] },
+        { t: 0.88, label: "4. Explosive Drive", ankle: [170, 198], knee: [173, 152], hip: [167, 108], shoulder: [171, 58], head: [175, 38], elbow: [158, 76], hand: [165, 58], bar: [165, 56] },
+        { t: 1.0, label: "1. Reset", ankle: [170, 198], knee: [173, 152], hip: [167, 108], shoulder: [171, 58], head: [175, 38], elbow: [158, 76], hand: [165, 58], bar: [165, 56] }
+      ]
+    },
+
+    clean_and_press: {
+      title: "Barbell Clean & Press",
+      badge: "Full-Body Power",
+      equipment: "Barbell (Mid-shin → Front Rack → Overhead)",
+      cycleMs: 5200,
+      propType: "barbell",
+      cues: [
+        "Set up over mid-foot with flat back; sweep bar close up shins and thighs.",
+        "Extend hips violently (jump & shrug) and snap elbows quickly under into front rack.",
+        "Reset breath, squeeze glutes, tuck chin back and press straight overhead.",
+        "Lock out with biceps by ears, then lower under control."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Mid-Shin Setup", ankle: [170, 198], knee: [188, 160], hip: [146, 134], shoulder: [182, 98], head: [194, 82], elbow: [184, 132], hand: [184, 164], bar: [184, 168] },
+        { t: 0.22, label: "2. Triple Extension Pull", ankle: [170, 196], knee: [174, 150], hip: [172, 104], shoulder: [170, 54], head: [174, 34], elbow: [184, 70], hand: [184, 96], bar: [184, 98] },
+        { t: 0.38, label: "3. Fast Front-Rack Catch", ankle: [170, 198], knee: [186, 158], hip: [158, 120], shoulder: [170, 72], head: [174, 52], elbow: [194, 76], hand: [178, 72], bar: [178, 70] },
+        { t: 0.54, label: "4. Brace in Rack", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [174, 38], elbow: [194, 62], hand: [178, 58], bar: [178, 56] },
+        { t: 0.74, label: "5. Overhead Press Lockout", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [175, 38], elbow: [172, 34], hand: [172, 14], bar: [172, 12] },
+        { t: 0.88, label: "6. Lower to Rack", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [174, 38], elbow: [194, 62], hand: [178, 58], bar: [178, 56] },
+        { t: 1.0, label: "1. Return to Floor", ankle: [170, 198], knee: [188, 160], hip: [146, 134], shoulder: [182, 98], head: [194, 82], elbow: [184, 132], hand: [184, 164], bar: [184, 168] }
+      ]
+    },
+
+    hang_clean_push_press: {
+      title: "Hang Clean + Push Press",
+      badge: "Explosive Complex",
+      equipment: "Barbell (Knee Hang → Rack → Dip & Drive)",
+      cycleMs: 4600,
+      propType: "barbell",
+      cues: [
+        "Hinge hips back so bar rests just above the knees with chest tall.",
+        "Snap hips forward, shrug, and punch elbows through into front rack.",
+        "Shallow 10cm vertical knee dip (torso upright), then drive legs to launch bar overhead."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Above-Knee Hang", ankle: [170, 198], knee: [182, 156], hip: [148, 122], shoulder: [184, 82], head: [194, 66], elbow: [186, 112], hand: [184, 138], bar: [184, 140] },
+        { t: 0.24, label: "2. Hang Clean Catch", ankle: [170, 198], knee: [186, 158], hip: [158, 120], shoulder: [170, 72], head: [174, 52], elbow: [194, 76], hand: [178, 72], bar: [178, 70] },
+        { t: 0.44, label: "3. Shallow Knee Dip", ankle: [170, 198], knee: [185, 158], hip: [164, 120], shoulder: [170, 72], head: [174, 52], elbow: [192, 74], hand: [176, 70], bar: [176, 68] },
+        { t: 0.68, label: "4. Leg-Driven Push Press", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [175, 38], elbow: [172, 34], hand: [172, 14], bar: [172, 12] },
+        { t: 0.88, label: "5. Return to Rack", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [174, 38], elbow: [194, 62], hand: [178, 58], bar: [178, 56] },
+        { t: 1.0, label: "1. Lower to Hang", ankle: [170, 198], knee: [182, 156], hip: [148, 122], shoulder: [184, 82], head: [194, 66], elbow: [186, 112], hand: [184, 138], bar: [184, 140] }
+      ]
+    },
+
+    deadlift: {
+      title: "Conventional Deadlift",
+      badge: "Hinge Pillar",
+      equipment: "Barbell from floor (mid-foot)",
+      cycleMs: 3800,
+      propType: "barbell",
+      cues: [
+        "Set bar directly over mid-foot (~2.5 cm from shins).",
+        "Hinge back, grip just outside shins, pull slack out until plates click.",
+        "Push the floor away with your legs, keeping bar brushing shins and thighs.",
+        "Stand tall squeezing glutes (don't hyperextend lower back), then hinge down."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Wedge Setup", ankle: [170, 198], knee: [188, 160], hip: [142, 132], shoulder: [182, 98], head: [196, 82], elbow: [184, 134], hand: [184, 168], bar: [184, 172] },
+        { t: 0.25, label: "2. Push Floor Away", ankle: [170, 198], knee: [182, 156], hip: [152, 120], shoulder: [178, 80], head: [188, 62], elbow: [180, 114], hand: [180, 142], bar: [180, 144] },
+        { t: 0.50, label: "3. Tall Glute Lockout", ankle: [170, 198], knee: [173, 152], hip: [170, 108], shoulder: [171, 58], head: [175, 38], elbow: [174, 86], hand: [176, 116], bar: [178, 118] },
+        { t: 0.72, label: "4. Controlled Hinge Down", ankle: [170, 198], knee: [182, 156], hip: [150, 122], shoulder: [178, 82], head: [188, 64], elbow: [180, 114], hand: [180, 144], bar: [180, 146] },
+        { t: 1.0, label: "1. Reset on Floor", ankle: [170, 198], knee: [188, 160], hip: [142, 132], shoulder: [182, 98], head: [196, 82], elbow: [184, 134], hand: [184, 168], bar: [184, 172] }
+      ]
+    },
+
+    rdl: {
+      title: "Romanian Deadlift (RDL)",
+      badge: "Hamstring & Grip",
+      equipment: "Barbell (Top-down hinge)",
+      cycleMs: 3600,
+      propType: "barbell",
+      cues: [
+        "Start tall with soft, unlocked knees (about 15° bend — keep this angle fixed).",
+        "Push hips straight backward as if closing a car door with your glutes.",
+        "Slide bar down thighs until just below kneecaps when hamstrings reach full tension.",
+        "Drive hips forward to stand tall."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Tall Start", ankle: [170, 198], knee: [174, 152], hip: [170, 108], shoulder: [171, 58], head: [175, 38], elbow: [174, 86], hand: [176, 116], bar: [178, 118] },
+        { t: 0.45, label: "2. Push Hips Back", ankle: [170, 198], knee: [178, 154], hip: [138, 114], shoulder: [182, 88], head: [198, 76], elbow: [182, 118], hand: [182, 148], bar: [182, 150] },
+        { t: 0.62, label: "3. Hamstring Stretch", ankle: [170, 198], knee: [178, 154], hip: [136, 116], shoulder: [184, 92], head: [200, 80], elbow: [183, 122], hand: [182, 154], bar: [182, 156] },
+        { t: 0.90, label: "4. Snap Hips Forward", ankle: [170, 198], knee: [174, 152], hip: [170, 108], shoulder: [171, 58], head: [175, 38], elbow: [174, 86], hand: [176, 116], bar: [178, 118] },
+        { t: 1.0, label: "1. Tall Finish", ankle: [170, 198], knee: [174, 152], hip: [170, 108], shoulder: [171, 58], head: [175, 38], elbow: [174, 86], hand: [176, 116], bar: [178, 118] }
+      ]
+    },
+
+    pendlay_row: {
+      title: "Pendlay / Bent-Over Row",
+      badge: "Upper-Back Balance",
+      equipment: "Barbell or Dumbbells",
+      cycleMs: 3000,
+      propType: "barbell",
+      cues: [
+        "Hinge torso near parallel to the floor with flat spine and braced core.",
+        "Keep torso still — pull elbows up and back to touch lower ribs/sternum.",
+        "Squeeze shoulder blades together briefly, then lower cleanly back to floor/hang."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Hinged Setup", ankle: [170, 198], knee: [180, 156], hip: [140, 118], shoulder: [190, 106], head: [208, 98], elbow: [190, 138], hand: [190, 168], bar: [190, 172] },
+        { t: 0.38, label: "2. Pull to Lower Ribs", ankle: [170, 198], knee: [180, 156], hip: [140, 118], shoulder: [190, 104], head: [208, 96], elbow: [162, 92], hand: [174, 120], bar: [174, 122] },
+        { t: 0.55, label: "3. Squeeze Back", ankle: [170, 198], knee: [180, 156], hip: [140, 118], shoulder: [190, 104], head: [208, 96], elbow: [160, 90], hand: [174, 118], bar: [174, 120] },
+        { t: 0.90, label: "4. Lower Cleanly", ankle: [170, 198], knee: [180, 156], hip: [140, 118], shoulder: [190, 106], head: [208, 98], elbow: [190, 138], hand: [190, 168], bar: [190, 172] },
+        { t: 1.0, label: "1. Reset", ankle: [170, 198], knee: [180, 156], hip: [140, 118], shoulder: [190, 106], head: [208, 98], elbow: [190, 138], hand: [190, 168], bar: [190, 172] }
+      ]
+    },
+
+    kettlebell_swing: {
+      title: "Kettlebell Swing (EMOM Engine)",
+      badge: "Conditioning Demo",
+      equipment: "Kettlebell (plus Burpees/Erg on even mins)",
+      cycleMs: 2200,
+      propType: "kettlebell",
+      cues: [
+        "Hike bell high between upper thighs with flat back — it's a hip hinge, not a squat.",
+        "Snap hips forward explosively to float bell to chest height with relaxed arms.",
+        "Let bell fall back toward hips before hinging at the last moment."
+      ],
+      frames: [
+        { t: 0.0, label: "1. High Hike Hinge", ankle: [170, 198], knee: [182, 158], hip: [138, 122], shoulder: [184, 88], head: [198, 74], elbow: [168, 116], hand: [152, 136], bar: [146, 146] },
+        { t: 0.45, label: "2. Crisp Hip Snap Float", ankle: [170, 198], knee: [173, 152], hip: [170, 108], shoulder: [171, 58], head: [175, 38], elbow: [196, 62], hand: [218, 66], bar: [224, 72] },
+        { t: 0.85, label: "3. Catch in Hinge", ankle: [170, 198], knee: [182, 158], hip: [138, 122], shoulder: [184, 88], head: [198, 74], elbow: [168, 116], hand: [152, 136], bar: [146, 146] },
+        { t: 1.0, label: "1. Next Rep", ankle: [170, 198], knee: [182, 158], hip: [138, 122], shoulder: [184, 88], head: [198, 74], elbow: [168, 116], hand: [152, 136], bar: [146, 146] }
+      ]
+    },
+
+    air_squat_pushup: {
+      title: "AMRAP Conditioning Cycle (Air Squat & Push-Up)",
+      badge: "Conditioning Demo",
+      equipment: "Bodyweight + Row/Run + Farmer's Carry",
+      cycleMs: 3600,
+      propType: "bodyweight",
+      cues: [
+        "Air Squats: Reach arms forward for balance, hit full depth, stand tall cleanly.",
+        "Push-Ups: Rigid plank line from heels to head, chest touches near floor, press straight up.",
+        "Farmer's Carry: Hold heavy dumbbells/kettlebells at sides, tall posture, brisk steady steps."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Air Squat Start", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [175, 38], elbow: [192, 66], hand: [212, 66], bar: [212, 66] },
+        { t: 0.25, label: "2. Air Squat Bottom", ankle: [170, 198], knee: [204, 164], hip: [140, 154], shoulder: [168, 104], head: [175, 84], elbow: [192, 102], hand: [216, 98], bar: [216, 98] },
+        { t: 0.52, label: "3. Plank Top (Push-Up)", ankle: [110, 194], knee: [148, 174], hip: [184, 154], shoulder: [224, 134], head: [244, 124], elbow: [224, 166], hand: [224, 198], bar: [224, 198] },
+        { t: 0.76, label: "4. Chest-to-Floor Push-Up", ankle: [110, 194], knee: [148, 184], hip: [184, 174], shoulder: [224, 166], head: [244, 158], elbow: [204, 178], hand: [224, 198], bar: [224, 198] },
+        { t: 1.0, label: "1. Next Movement", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [175, 38], elbow: [192, 66], hand: [212, 66], bar: [212, 66] }
+      ]
     }
   },
 
   FORM_GUIDES: [
     {
       lift: "Back Squat",
+      animKey: "back_squat",
       badge: "Lower Body Pillar",
       subtitle: "Rebuilding depth, brace & knee tracking",
       cues: [
@@ -171,6 +330,7 @@ window.APP_DATA = {
     },
     {
       lift: "Deadlift",
+      animKey: "deadlift",
       badge: "Posterior Chain Pillar",
       subtitle: "Wedge tension & neutral spine",
       cues: [
@@ -182,6 +342,7 @@ window.APP_DATA = {
     },
     {
       lift: "Clean & Press",
+      animKey: "clean_and_press",
       badge: "Full-Body Power Pillar",
       subtitle: "Triple extension + crisp overhead lockout",
       cues: [

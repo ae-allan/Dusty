@@ -2,7 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "iron_and_fuel_state_v1";
-  const { STARTER_WEIGHTS_KG, PROGRAM_DAYS, FORM_GUIDES, ONION_GARLIC_SWAPS, RECIPES } = window.APP_DATA;
+  const { STARTER_WEIGHTS_KG, PROGRAM_DAYS, EXERCISE_ANIMATIONS, FORM_GUIDES, ONION_GARLIC_SWAPS, RECIPES } = window.APP_DATA;
 
   const DEFAULT_STATE = {
     unit: "kg",
@@ -41,9 +41,12 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredCloneCompat(DEFAULT_STATE);
       const parsed = JSON.parse(raw);
+      const validDay = (d) => (d === "A" || d === "B" ? d : "A");
       return {
         ...structuredCloneCompat(DEFAULT_STATE),
         ...parsed,
+        activeDay: validDay(parsed.activeDay),
+        nextDay: validDay(parsed.nextDay),
         weights: { ...STARTER_WEIGHTS_KG, ...(parsed.weights || {}) },
         history: Array.isArray(parsed.history) ? parsed.history : [],
         shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : []
@@ -202,9 +205,19 @@
     });
   }
 
+  function getSessionsThisWeekCount() {
+    const now = new Date();
+    const dayOfWeek = (now.getDay() + 6) % 7; // Mon = 0 .. Sun = 6
+    const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
+    return state.history.filter((h) => new Date(h.date) >= weekStart).length;
+  }
+
   function renderTrainTab() {
+    const weekCount = getSessionsThisWeekCount();
+    const weekEl = document.getElementById("stat-week-progress");
+    if (weekEl) weekEl.textContent = `${Math.min(weekCount, 2)} / 2`;
     document.getElementById("stat-sessions").textContent = state.history.length;
-    document.getElementById("stat-next-day").textContent = `Day ${state.nextDay}`;
+    document.getElementById("stat-next-day").textContent = state.nextDay === "B" ? "Session 2" : "Session 1";
 
     renderCalibration();
 
@@ -251,7 +264,10 @@
               <h3 class="exercise-name">${escapeHtml(ex.name)}</h3>
               <p class="exercise-cue">${escapeHtml(ex.cue)}</p>
             </div>
-            <span class="exercise-target">${ex.sets} × ${ex.reps} @ ${targetDisplay} ${state.unit}</span>
+            <div class="exercise-actions-inline">
+              ${ex.animKey ? `<button type="button" class="watch-anim-btn" data-anim="${ex.animKey}">▶ Watch Demo</button>` : ""}
+              <span class="exercise-target">${ex.sets} × ${ex.reps} @ ${targetDisplay} ${state.unit}</span>
+            </div>
           </div>
           <div class="ramp-note">
             <span>Warm-up ramp: Bar (${barW} ${state.unit}) × 5 → ${warmup50} ${state.unit} × 5 → ${warmup75} ${state.unit} × 3</span>
@@ -291,9 +307,12 @@
             <span class="eyebrow">Conditioning Finisher</span>
             <h3>${escapeHtml(day.conditioning.title)}</h3>
           </div>
-          <button type="button" class="btn btn-sm btn-primary" id="load-cond-timer-btn" data-preset="${day.conditioning.preset}">
-            Load in Gym Clock
-          </button>
+          <div class="exercise-actions-inline">
+            ${day.conditioning.animKey ? `<button type="button" class="watch-anim-btn" data-anim="${day.conditioning.animKey}">▶ Watch Moves</button>` : ""}
+            <button type="button" class="btn btn-sm btn-primary" id="load-cond-timer-btn" data-preset="${day.conditioning.preset}">
+              Load in Gym Clock
+            </button>
+          </div>
         </div>
         <p class="small"><strong>Work:</strong> ${escapeHtml(day.conditioning.prescription)}</p>
         <p class="muted-text small" style="margin-top:4px;"><strong>Pacing:</strong> ${escapeHtml(day.conditioning.target)}</p>
@@ -353,6 +372,10 @@
         document.getElementById("plate-target-weight").value = w;
         renderPlateCalculator();
       });
+    });
+
+    card.querySelectorAll(".watch-anim-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => openExerciseModal(e.currentTarget.dataset.anim));
     });
 
     document.getElementById("reset-day-sets-btn").addEventListener("click", () => {
@@ -428,7 +451,7 @@
       exercises: loggedExercises
     });
 
-    const order = ["A", "B", "C"];
+    const order = ["A", "B"];
     const nextIdx = (order.indexOf(dayKey) + 1) % order.length;
     state.nextDay = order[nextIdx];
     state.activeDay = state.nextDay;
@@ -437,10 +460,11 @@
     saveState();
     renderTrainTab();
 
+    const sessionLabel = dayKey === "B" ? "Session 2" : "Session 1";
     if (progressed.length > 0) {
-      showToast(`Saved! Progressed: ${progressed.join(" · ")}`);
+      showToast(`Saved ${sessionLabel}! Progressed: ${progressed.join(" · ")}`);
     } else {
-      showToast(`Day ${dayKey} logged! Weights held steady for clean reps.`);
+      showToast(`${sessionLabel} logged! Weights held steady for clean reps.`);
     }
   }
 
@@ -639,9 +663,9 @@
   function renderLiftsTab() {
     const grid = document.getElementById("lift-summary-grid");
     const cards = [
-      { key: "squat", name: "Back Squat", note: "Day A (3×5) & Day C (3×6)" },
-      { key: "deadlift", name: "Deadlift", note: "Day B (3×5) & Day C RDL" },
-      { key: "cleanpress", name: "Clean & Press", note: "Day A (4×3) & Day C (5×2)" }
+      { key: "squat", name: "Back Squat", note: "Session 1 (3×5) & Session 2 Pause (3×5)" },
+      { key: "deadlift", name: "Deadlift", note: "Session 2 (3×5) & RDL (2×8)" },
+      { key: "cleanpress", name: "Clean & Press", note: "Session 1 (4×3) & Session 2 Complex (3×4)" }
     ];
 
     grid.innerHTML = cards
@@ -663,7 +687,10 @@
     document.getElementById("form-guides-grid").innerHTML = FORM_GUIDES.map(
       (g) => `
       <div class="card form-guide-card">
-        <span class="pill pill-soft-accent">${escapeHtml(g.badge)}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="pill pill-soft-accent">${escapeHtml(g.badge)}</span>
+          ${g.animKey ? `<button type="button" class="watch-anim-btn" data-anim="${g.animKey}">▶ Watch Animation</button>` : ""}
+        </div>
         <h3 class="card-title" style="margin-top:8px;">${escapeHtml(g.lift)}</h3>
         <p class="muted-text small">${escapeHtml(g.subtitle)}</p>
         <ul>
@@ -672,9 +699,13 @@
       </div>`
     ).join("");
 
+    document.querySelectorAll("#form-guides-grid .watch-anim-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => openExerciseModal(e.currentTarget.dataset.anim));
+    });
+
     const histEl = document.getElementById("workout-history-list");
     if (state.history.length === 0) {
-      histEl.innerHTML = `<p class="muted-text small">No completed sessions yet. Finish Day A, B, or C in the Train tab to build your progression chart.</p>`;
+      histEl.innerHTML = `<p class="muted-text small">No completed sessions yet. Finish Session 1 or Session 2 in the Train tab to build your progression chart.</p>`;
     } else {
       histEl.innerHTML = state.history
         .map((h) => {
@@ -726,9 +757,9 @@
     const plotH = h - pad.top - pad.bottom;
 
     const seriesKeys = [
-      { key: "squat", color: "#d94e28" },
-      { key: "deadlift", color: "#17724d" },
-      { key: "cleanpress", color: "#2563eb" }
+      { key: "squat", color: "#c84b2a" },
+      { key: "deadlift", color: "#4d6b47" },
+      { key: "cleanpress", color: "#1d6365" }
     ];
 
     const allVals = points.flatMap((p) =>
@@ -1059,6 +1090,171 @@
     });
   }
 
+  // ---------- Exercise Visual Animation Engine ----------
+  let animPlayer = {
+    def: null,
+    playing: true,
+    speed: 1,
+    rafId: null,
+    lastTs: 0,
+    progress: 0
+  };
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function easeInOut(t) {
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
+  function interpolatePose(frames, progress) {
+    let f0 = frames[0];
+    let f1 = frames[frames.length - 1];
+    for (let i = 0; i < frames.length - 1; i++) {
+      if (progress >= frames[i].t && progress <= frames[i + 1].t) {
+        f0 = frames[i];
+        f1 = frames[i + 1];
+        break;
+      }
+    }
+    const span = Math.max(0.0001, f1.t - f0.t);
+    const localT = easeInOut(Math.min(1, Math.max(0, (progress - f0.t) / span)));
+    const keys = ["ankle", "knee", "hip", "shoulder", "head", "elbow", "hand", "bar"];
+    const pose = { label: f0.label };
+    keys.forEach((k) => {
+      pose[k] = [lerp(f0[k][0], f1[k][0], localT), lerp(f0[k][1], f1[k][1], localT)];
+    });
+    return pose;
+  }
+
+  function renderAnimSvgFrame(def, pose) {
+    const svg = document.getElementById("anim-svg");
+    if (!svg) return;
+
+    const [ax, ay] = pose.ankle;
+    const [kx, ky] = pose.knee;
+    const [hx, hy] = pose.hip;
+    const [sx, sy] = pose.shoulder;
+    const [headX, headY] = pose.head;
+    const [ex, ey] = pose.elbow;
+    const [handX, handY] = pose.hand;
+    const [bx, by] = pose.bar;
+
+    let propMarkup = "";
+    if (def.propType === "barbell") {
+      propMarkup = `
+        <line x1="${(bx - 24).toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx + 24).toFixed(1)}" y2="${by.toFixed(1)}" stroke="#4d6b47" stroke-width="3.5" stroke-linecap="round" />
+        <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="15" fill="rgba(212, 154, 42, 0.28)" stroke="#d49a2a" stroke-width="3.5" />
+        <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" fill="#c84b2a" />
+      `;
+    } else if (def.propType === "kettlebell") {
+      propMarkup = `
+        <path d="M ${(bx - 5).toFixed(1)} ${(by - 4).toFixed(1)} A 5 5 0 0 1 ${(bx + 5).toFixed(1)} ${(by - 4).toFixed(1)}" fill="none" stroke="#1d6365" stroke-width="3" />
+        <circle cx="${bx.toFixed(1)}" cy="${(by + 6).toFixed(1)}" r="10" fill="#1d6365" stroke="#d49a2a" stroke-width="2" />
+      `;
+    }
+
+    const footEnd = def.propType === "bodyweight" && pose.ankle[0] < 130 ? ax : ax + 16;
+    const footEndY = def.propType === "bodyweight" && pose.ankle[0] < 130 ? ay + 12 : ay + 6;
+
+    svg.innerHTML = `
+      <!-- Mid-century geometric backdrop -->
+      <circle cx="88" cy="150" r="68" fill="rgba(212, 154, 42, 0.14)" />
+      <path d="M 245 206 A 56 56 0 0 1 357 206 Z" fill="rgba(29, 99, 101, 0.10)" />
+      <line x1="20" y1="206" x2="340" y2="206" stroke="var(--border)" stroke-width="3" stroke-linecap="round" />
+
+      <!-- Back leg shadow -->
+      <line x1="${(ax - 7).toFixed(1)}" y1="${ay.toFixed(1)}" x2="${(kx - 7).toFixed(1)}" y2="${ky.toFixed(1)}" stroke="var(--muted)" stroke-width="7" stroke-linecap="round" opacity="0.45" />
+      <line x1="${(kx - 7).toFixed(1)}" y1="${ky.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="var(--muted)" stroke-width="8" stroke-linecap="round" opacity="0.45" />
+
+      <!-- Front leg -->
+      <line x1="${ax.toFixed(1)}" y1="${(ay + 6).toFixed(1)}" x2="${footEnd.toFixed(1)}" y2="${footEndY.toFixed(1)}" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" />
+      <line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${kx.toFixed(1)}" y2="${ky.toFixed(1)}" stroke="var(--ink)" stroke-width="8.5" stroke-linecap="round" />
+      <line x1="${kx.toFixed(1)}" y1="${ky.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="var(--ink)" stroke-width="9.5" stroke-linecap="round" />
+
+      <!-- Torso & Head -->
+      <line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#1d6365" stroke-width="11" stroke-linecap="round" />
+      <circle cx="${headX.toFixed(1)}" cy="${headY.toFixed(1)}" r="12.5" fill="var(--ink)" />
+
+      <!-- Arm -->
+      <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#c84b2a" stroke-width="7" stroke-linecap="round" />
+      <line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${handX.toFixed(1)}" y2="${handY.toFixed(1)}" stroke="#c84b2a" stroke-width="6" stroke-linecap="round" />
+
+      <!-- Joint markers -->
+      <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="4.5" fill="#d49a2a" />
+      <circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="4" fill="#d49a2a" />
+      <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.5" fill="#fffdf8" stroke="#c84b2a" stroke-width="2" />
+
+      <!-- Barbell / Kettlebell -->
+      ${propMarkup}
+    `;
+
+    document.getElementById("anim-phase-label").textContent = pose.label;
+    document.getElementById("anim-progress-fill").style.width = `${Math.round(animPlayer.progress * 100)}%`;
+  }
+
+  function stepAnimation(ts) {
+    if (!animPlayer.def) return;
+    if (!animPlayer.lastTs) animPlayer.lastTs = ts;
+    const dt = ts - animPlayer.lastTs;
+    animPlayer.lastTs = ts;
+
+    if (animPlayer.playing) {
+      animPlayer.progress = (animPlayer.progress + (dt * animPlayer.speed) / animPlayer.def.cycleMs) % 1;
+    }
+
+    const pose = interpolatePose(animPlayer.def.frames, animPlayer.progress);
+    renderAnimSvgFrame(animPlayer.def, pose);
+
+    if (!document.getElementById("exercise-modal").classList.contains("hidden")) {
+      animPlayer.rafId = requestAnimationFrame(stepAnimation);
+    }
+  }
+
+  function openExerciseModal(animKey) {
+    const def = EXERCISE_ANIMATIONS[animKey];
+    if (!def) return;
+    if (animPlayer.rafId) cancelAnimationFrame(animPlayer.rafId);
+
+    animPlayer.def = def;
+    animPlayer.playing = true;
+    animPlayer.progress = 0;
+    animPlayer.lastTs = 0;
+
+    document.getElementById("anim-modal-badge").textContent = def.badge;
+    document.getElementById("modal-exercise-title").textContent = def.title;
+    document.getElementById("modal-exercise-sub").textContent = "Animated form guide — click Pause or Slow-Mo anytime.";
+    document.getElementById("anim-equipment-note").textContent = def.equipment;
+    document.getElementById("anim-play-pause-btn").textContent = "Pause";
+    document.getElementById("anim-speed-btn").textContent = animPlayer.speed < 1 ? "Speed: 0.6×" : "Speed: 1×";
+    document.getElementById("modal-exercise-cues").innerHTML = def.cues
+      .map((c) => `<li>${escapeHtml(c)}</li>`)
+      .join("");
+
+    document.getElementById("exercise-modal").classList.remove("hidden");
+    animPlayer.rafId = requestAnimationFrame(stepAnimation);
+  }
+
+  function closeExerciseModal() {
+    if (animPlayer.rafId) {
+      cancelAnimationFrame(animPlayer.rafId);
+      animPlayer.rafId = null;
+    }
+    document.getElementById("exercise-modal").classList.add("hidden");
+  }
+
+  function toggleAnimPlay() {
+    animPlayer.playing = !animPlayer.playing;
+    animPlayer.lastTs = 0;
+    document.getElementById("anim-play-pause-btn").textContent = animPlayer.playing ? "Pause" : "Play";
+  }
+
+  function toggleAnimSpeed() {
+    animPlayer.speed = animPlayer.speed === 1 ? 0.6 : 1;
+    document.getElementById("anim-speed-btn").textContent = animPlayer.speed < 1 ? "Speed: 0.6×" : "Speed: 1×";
+  }
+
   // ---------- Event Wiring ----------
   function init() {
     applyTheme();
@@ -1186,6 +1382,20 @@
     document.getElementById("modal-close-btn").addEventListener("click", closeRecipeModal);
     document.getElementById("recipe-modal").addEventListener("click", (e) => {
       if (e.target.id === "recipe-modal") closeRecipeModal();
+    });
+
+    // Exercise animation modal controls
+    document.getElementById("exercise-modal-close-btn").addEventListener("click", closeExerciseModal);
+    document.getElementById("exercise-modal").addEventListener("click", (e) => {
+      if (e.target.id === "exercise-modal") closeExerciseModal();
+    });
+    document.getElementById("anim-play-pause-btn").addEventListener("click", toggleAnimPlay);
+    document.getElementById("anim-speed-btn").addEventListener("click", toggleAnimSpeed);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeRecipeModal();
+        closeExerciseModal();
+      }
     });
 
     // Shopping list custom add & actions

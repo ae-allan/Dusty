@@ -1,20 +1,23 @@
 :root {
-  --bg: #f5f4f0;
-  --surface: #ffffff;
-  --surface-alt: #f0eee8;
-  --border: #e1ded6;
-  --ink: #16181d;
-  --muted: #5c616d;
-  --accent: #d94e28;
-  --accent-hover: #be3f1d;
-  --accent-soft: rgba(217, 78, 40, 0.11);
-  --emerald: #17724d;
-  --emerald-hover: #125c3e;
-  --emerald-soft: rgba(23, 114, 77, 0.12);
-  --blue: #2563eb;
-  --amber: #c27803;
-  --danger: #c62828;
-  --shadow: 0 4px 18px rgba(17, 20, 26, 0.06);
+  --bg: #f4efe6;
+  --surface: #fffdf8;
+  --surface-alt: #eae2d3;
+  --border: #d8cebd;
+  --ink: #241f1c;
+  --muted: #665d55;
+  --accent: #c84b2a;
+  --accent-hover: #ad3d20;
+  --accent-soft: rgba(200, 75, 42, 0.12);
+  --emerald: #4d6b47;
+  --emerald-hover: #3e5839;
+  --emerald-soft: rgba(77, 107, 71, 0.14);
+  --teal: #1d6365;
+  --mustard: #d49a2a;
+  --mustard-soft: rgba(212, 154, 42, 0.16);
+  --blue: #1d6365;
+  --amber: #c48718;
+  --danger: #b8332a;
+  --shadow: 0 4px 18px rgba(36, 31, 28, 0.07);
   --radius: 14px;
   --radius-sm: 9px;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -23,19 +26,23 @@
 }
 
 [data-theme="dark"] {
-  --bg: #101216;
-  --surface: #181c22;
-  --surface-alt: #21262e;
-  --border: #2c333e;
-  --ink: #f1f3f5;
-  --muted: #9aa3b2;
-  --accent: #f0653e;
-  --accent-hover: #ff7751;
-  --accent-soft: rgba(240, 101, 62, 0.16);
-  --emerald: #2eb87e;
-  --emerald-hover: #3dcf92;
-  --emerald-soft: rgba(46, 184, 126, 0.16);
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --bg: #171512;
+  --surface: #211e1a;
+  --surface-alt: #2b2621;
+  --border: #3d362e;
+  --ink: #f4efe6;
+  --muted: #b0a69a;
+  --accent: #e0613f;
+  --accent-hover: #ee7454;
+  --accent-soft: rgba(224, 97, 63, 0.17);
+  --emerald: #759c6b;
+  --emerald-hover: #89b27e;
+  --emerald-soft: rgba(117, 156, 107, 0.18);
+  --teal: #499b9d;
+  --mustard: #e6b145;
+  --mustard-soft: rgba(230, 177, 69, 0.17);
+  --blue: #499b9d;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 * {
@@ -233,11 +240,11 @@ button, input, select {
   border-color: var(--accent);
 }
 
-/* Persistent Recipe Spotlight Banner */
+/* Persistent Recipe Spotlight Banner — Mid-Century Peacock Teal & Mustard */
 .recipe-banner {
-  background: linear-gradient(120deg, #123e2d 0%, #18583e 55%, #1d4a3a 100%);
-  color: #f4faf7;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(120deg, #16494b 0%, #1d6365 56%, #2f5a49 100%);
+  color: #fbf7ee;
+  border-bottom: 2px solid #d49a2a;
 }
 
 .recipe-banner-inner {
@@ -273,14 +280,14 @@ button, input, select {
 }
 
 .pill-emerald {
-  background: #2eb87e;
-  color: #0b2419;
+  background: #e2ab3b;
+  color: #241f1c;
 }
 
 .pill-outline {
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #dcf5e9;
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(251, 247, 238, 0.32);
+  color: #f5efe2;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .pill-soft-emerald {
@@ -297,19 +304,19 @@ button, input, select {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #9ce6c5;
+  color: #f1c453;
   font-weight: 700;
 }
 
 .banner-title {
   font-size: 1.15rem;
-  color: #ffffff;
+  color: #fffdf8;
   margin: 2px 0;
 }
 
 .banner-meta {
   font-size: 0.86rem;
-  color: #d6efe3;
+  color: #e6dfd1;
 }
 
 .recipe-banner-actions {
@@ -362,21 +369,21 @@ button, input, select {
 }
 
 .btn-emerald {
-  background: #2eb87e;
-  color: #0b2419;
+  background: #e2ab3b;
+  color: #241f1c;
 }
 
 .btn-emerald:hover {
-  background: #42cb91;
+  background: #eeb94d;
 }
 
 .btn-white {
-  background: #ffffff;
-  color: #143628;
+  background: #fffdf8;
+  color: #16494b;
 }
 
 .btn-white:hover {
-  background: #e9f5ef;
+  background: #f4efe6;
 }
 
 .btn-ghost-light {
@@ -561,7 +568,7 @@ button, input, select {
 
 .day-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   margin-bottom: 14px;
 }
@@ -957,9 +964,9 @@ button, input, select {
   display: inline-block;
 }
 
-.dot-squat { background: #d94e28; }
-.dot-deadlift { background: #17724d; }
-.dot-cleanpress { background: #2563eb; }
+.dot-squat { background: #c84b2a; }
+.dot-deadlift { background: #4d6b47; }
+.dot-cleanpress { background: #1d6365; }
 
 .chart-container {
   width: 100%;
@@ -1417,4 +1424,108 @@ button, input, select {
   .add-shop-form button {
     grid-column: span 1;
   }
+}
+
+
+/* Weekly Rhythm & Exercise Animation Modal */
+.weekly-rhythm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--mustard-soft);
+  border: 1px solid rgba(212, 154, 42, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 0.86rem;
+}
+
+.exercise-actions-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.watch-anim-btn {
+  background: var(--surface-alt);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.watch-anim-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.anim-stage-wrap {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin: 14px 0;
+}
+
+.anim-stage-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.anim-phase-pill {
+  background: var(--accent);
+  color: #fffdf8;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.anim-svg-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.anim-progress-track {
+  height: 5px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.anim-progress-fill {
+  height: 100%;
+  background: var(--teal);
+  width: 0%;
+}
+
+.anim-controls-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
 }

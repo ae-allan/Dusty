@@ -1,8 +1,9 @@
 # Iron & Fuel
 
-Personal Return-to-Barbell Strength & Conditioning Tracker paired with a High-Protein, Low-FODMAP Kitchen & Smart Shopping List.
+Personal 2-Day/Week Return-to-Barbell Strength & Conditioning Tracker paired with a Mid-Century Modern UI, Clickable Exercise Animations, and a High-Protein, Low-FODMAP Kitchen & Smart Shopping List.
 
 ## Highlights
-- **Strength & Conditioning**: Focused 3-day re-entry program around **Back Squat**, **Deadlift**, and **Clean & Press**, with progressive overload, warm-up ramps, plate calculator, and built-in EMOM/interval/rest timer.
+- **2 Weekly Strength & Conditioning Sessions**: Balanced Session 1 & Session 2 rotation covering **Back Squat**, **Deadlift**, **Clean & Press**, **Paused Back Squat**, **Hang Clean + Push Press**, **Romanian Deadlift (RDL)**, **Pendlay Row**, plus **EMOM** & **AMRAP** conditioning finishers.
+- **Clickable Visual Exercise Animations**: Tap **▶ Watch Demo** on any lift or conditioning block to view a smooth multi-phase animated form guide with Pause, 0.6× Slow-Mo, and key technique cues.
 - **Recipe Spotlight Banner & Low-FODMAP Meals**: High-protein recipes (38g–48g protein per serving) that strictly avoid **chicken**, **mushrooms**, **onion bulbs**, and **garlic cloves**, using proven low-FODMAP alternatives (garlic-infused olive oil, spring onion green tops, chives, leek green leaves, and asafoetida/hing).
 - **Smart Shopping List**: Add all ingredients from any recipe in one tap, plus add your own custom groceries or household items, check items off, and copy your list.

@@ -90,17 +90,21 @@
       <section class="tab-panel active" id="tab-train" aria-labelledby="train-heading">
         <div class="section-header-row">
           <div>
-            <h1 id="train-heading" class="page-title">Return-to-Strength &amp; Conditioning</h1>
-            <p class="page-subtitle">Rebuilding Squat, Deadlift, Clean &amp; Press and work capacity from the ground up — smart progression without burnout.</p>
+            <h1 id="train-heading" class="page-title">2-Day Strength &amp; Conditioning</h1>
+            <p class="page-subtitle">Built for 2 focused weekly sessions — rebuilding Squat, Deadlift, Clean &amp; Press and conditioning from the ground up.</p>
           </div>
           <div class="header-stats-strip">
             <div class="mini-stat">
-              <span class="mini-stat-label">Sessions Done</span>
+              <span class="mini-stat-label">This Week</span>
+              <span class="mini-stat-val" id="stat-week-progress">0 / 2</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Total Logged</span>
               <span class="mini-stat-val" id="stat-sessions">0</span>
             </div>
             <div class="mini-stat">
               <span class="mini-stat-label">Next Up</span>
-              <span class="mini-stat-val" id="stat-next-day">Day A</span>
+              <span class="mini-stat-val" id="stat-next-day">Session 1</span>
             </div>
           </div>
         </div>
@@ -148,19 +152,20 @@
         <!-- Split Selector + Timer Layout -->
         <div class="train-layout">
           <div class="train-main">
-            <!-- Day Selector Pills -->
-            <div class="day-tabs" role="tablist" aria-label="Training days">
+            <div class="weekly-rhythm-bar">
+              <span><strong>Weekly Cadence:</strong> Complete Session 1 &amp; Session 2 each week (e.g. Tue &amp; Fri) — every exercise includes a clickable <strong>▶ Watch Demo</strong> animation.</span>
+              <span class="pill pill-soft-emerald">2× / Week Re-Entry</span>
+            </div>
+
+            <!-- Session Selector Pills -->
+            <div class="day-tabs" role="tablist" aria-label="Weekly training sessions">
               <button class="day-tab active" data-day="A" role="tab">
-                <span class="day-tab-code">DAY A</span>
-                <span class="day-tab-name">Squat &amp; Clean/Press</span>
+                <span class="day-tab-code">SESSION 1 · DAY A</span>
+                <span class="day-tab-name">Squat, Clean &amp; Press + EMOM</span>
               </button>
               <button class="day-tab" data-day="B" role="tab">
-                <span class="day-tab-code">DAY B</span>
-                <span class="day-tab-name">Deadlift &amp; Hinge Engine</span>
-              </button>
-              <button class="day-tab" data-day="C" role="tab">
-                <span class="day-tab-code">DAY C</span>
-                <span class="day-tab-name">Volume &amp; Conditioning</span>
+                <span class="day-tab-code">SESSION 2 · DAY B</span>
+                <span class="day-tab-name">Deadlift, Squat, Press &amp; AMRAP</span>
               </button>
             </div>
 
@@ -390,6 +395,41 @@
     <div class="modal-dialog">
       <button class="modal-close" id="modal-close-btn" aria-label="Close modal">&times;</button>
       <div id="modal-recipe-content"></div>
+    </div>
+  </div>
+
+  <!-- Exercise Visual Animation Modal -->
+  <div class="modal-backdrop hidden" id="exercise-modal" role="dialog" aria-modal="true" aria-labelledby="modal-exercise-title">
+    <div class="modal-dialog">
+      <button class="modal-close" id="exercise-modal-close-btn" aria-label="Close animation modal">&times;</button>
+      <span class="pill pill-soft-accent" id="anim-modal-badge">Movement Demo</span>
+      <h2 id="modal-exercise-title" style="margin-top:8px;">Exercise Demo</h2>
+      <p class="muted-text small" id="modal-exercise-sub"></p>
+
+      <div class="anim-stage-wrap">
+        <div class="anim-stage-top">
+          <span class="anim-phase-pill" id="anim-phase-label">1. Setup</span>
+          <span class="muted-text small" id="anim-equipment-note">Barbell</span>
+        </div>
+        <div class="anim-svg-box">
+          <svg id="anim-svg" viewBox="0 0 360 240" width="100%" height="230" aria-label="Animated exercise form demonstration"></svg>
+        </div>
+        <div class="anim-progress-track">
+          <div class="anim-progress-fill" id="anim-progress-fill"></div>
+        </div>
+        <div class="anim-controls-bar">
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="anim-play-pause-btn">Pause</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="anim-speed-btn">Speed: 1×</button>
+          </div>
+          <span class="muted-text small">Watch joint path &amp; bar line</span>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h4>Key Technique Cues</h4>
+        <ul class="steps-list" id="modal-exercise-cues"></ul>
+      </div>
     </div>
   </div>
 
