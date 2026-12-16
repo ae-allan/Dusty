@@ -155,6 +155,8 @@
 
     if (tabName === "lifts") {
       renderLiftsTab();
+    } else if (tabName === "calendar") {
+      renderCalendarTab();
     } else if (tabName === "dusty") {
       renderDustyTab();
     } else if (tabName === "recipes") {
@@ -1448,6 +1450,193 @@
     }
   }
 
+  // ---------- Monthly Calendar Overview ----------
+  const nowInit = new Date();
+  let calendarState = {
+    year: nowInit.getFullYear(),
+    month: nowInit.getMonth(), // 0-11
+    selectedKey: toDateKey(nowInit),
+    filter: "all" // all | workouts | walks
+  };
+
+  function toDateKey(d) {
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function renderCalendarTab() {
+    const { year, month, selectedKey, filter } = calendarState;
+    const monthStart = new Date(year, month, 1);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const startOffset = (monthStart.getDay() + 6) % 7; // Mon=0 .. Sun=6
+    const todayKey = toDateKey(new Date());
+
+    document.getElementById("cal-month-title").textContent = monthStart.toLocaleDateString(undefined, {
+      month: "long",
+      year: "numeric"
+    });
+
+    document.querySelectorAll("[data-cal-filter]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.calFilter === filter);
+    });
+
+    // Group workouts and Dusty walks by YYYY-MM-DD
+    const workoutsByDay = {};
+    state.history.forEach((h) => {
+      const k = toDateKey(new Date(h.date));
+      if (!workoutsByDay[k]) workoutsByDay[k] = [];
+      workoutsByDay[k].push(h);
+    });
+
+    const walksByDay = {};
+    state.dustyWalks.forEach((w) => {
+      const k = toDateKey(new Date(w.date));
+      if (!walksByDay[k]) walksByDay[k] = [];
+      walksByDay[k].push(w);
+    });
+
+    let monthWorkoutCount = 0;
+    let monthWalkCount = 0;
+    let monthActiveDays = 0;
+
+    const cells = [];
+    for (let i = 0; i < startOffset; i++) {
+      cells.push(`<div class="cal-cell empty" aria-hidden="true"></div>`);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const d = new Date(year, month, day);
+      const key = toDateKey(d);
+      const dayWorkouts = workoutsByDay[key] || [];
+      const dayWalks = walksByDay[key] || [];
+
+      monthWorkoutCount += dayWorkouts.length;
+      monthWalkCount += dayWalks.length;
+      if (dayWorkouts.length > 0 || dayWalks.length > 0) {
+        monthActiveDays += 1;
+      }
+
+      const showWorkouts = filter === "all" || filter === "workouts";
+      const showWalks = filter === "all" || filter === "walks";
+
+      const workoutBadges = showWorkouts
+        ? dayWorkouts
+            .map((w) => {
+              const sLbl = w.day === "B" ? "S2" : "S1";
+              return `<span class="cal-pill cal-pill-workout">🏋️ ${sLbl}</span>`;
+            })
+            .join("")
+        : "";
+
+      let walkBadge = "";
+      if (showWalks && dayWalks.length > 0) {
+        const totalMin = dayWalks.reduce((acc, w) => acc + (Number(w.duration) || 0), 0);
+        walkBadge =
+          dayWalks.length === 1
+            ? `<span class="cal-pill cal-pill-walk">🐾 ${totalMin}m</span>`
+            : `<span class="cal-pill cal-pill-walk">🐾 ×${dayWalks.length} (${totalMin}m)</span>`;
+      }
+
+      cells.push(`
+        <button type="button" class="cal-cell ${key === todayKey ? "today" : ""} ${key === selectedKey ? "selected" : ""}" data-cal-date="${key}">
+          <span class="cal-day-num">${day}</span>
+          ${workoutBadges}
+          ${walkBadge}
+        </button>`);
+    }
+
+    document.getElementById("cal-month-workouts").textContent = monthWorkoutCount;
+    document.getElementById("cal-month-walks").textContent = monthWalkCount;
+    document.getElementById("cal-month-active-days").textContent = monthActiveDays;
+
+    const grid = document.getElementById("calendar-grid");
+    grid.innerHTML = cells.join("");
+
+    grid.querySelectorAll("[data-cal-date]").forEach((cell) => {
+      cell.addEventListener("click", (e) => {
+        calendarState.selectedKey = e.currentTarget.dataset.calDate;
+        renderCalendarTab();
+      });
+    });
+
+    renderCalendarDayDetail(selectedKey, workoutsByDay[selectedKey] || [], walksByDay[selectedKey] || []);
+  }
+
+  function renderCalendarDayDetail(dateKey, dayWorkouts, dayWalks) {
+    const [y, m, d] = dateKey.split("-").map(Number);
+    const dateObj = new Date(y, m - 1, d);
+    const prettyDate = dateObj.toLocaleDateString(undefined, {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric"
+    });
+
+    const workoutsHtml =
+      dayWorkouts.length === 0
+        ? `<p class="muted-text small">No workouts logged on this day.</p>`
+        : dayWorkouts
+            .map((h) => {
+              const exText = h.exercises
+                .map((e) => `${e.name.split(" (")[0]}: ${formatWeight(e.topWeightKg)}`)
+                .join(" · ");
+              return `
+              <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+                <strong>${h.day === "B" ? "Session 2" : "Session 1"} — ${escapeHtml(h.title)}</strong>
+                <p class="muted-text small">RPE ${h.rpe}/10 · ${escapeHtml(exText)}</p>
+                ${h.notes ? `<p class="small">Note: "${escapeHtml(h.notes)}"</p>` : ""}
+              </div>`;
+            })
+            .join("");
+
+    const walksHtml =
+      dayWalks.length === 0
+        ? `<p class="muted-text small">No Dusty walks logged on this day.</p>`
+        : dayWalks
+            .map((w) => {
+              const t = new Date(w.date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+              return `
+              <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+                <strong>🐾 ${escapeHtml(w.type)} · ${w.duration} min</strong>
+                <p class="muted-text small">${t}${w.notes ? ` · "${escapeHtml(w.notes)}"` : ""}</p>
+              </div>`;
+            })
+            .join("");
+
+    const detailEl = document.getElementById("cal-day-detail");
+    detailEl.innerHTML = `
+      <div class="card-head-toggle">
+        <div>
+          <span class="eyebrow">Selected Day</span>
+          <h2 class="card-title">${escapeHtml(prettyDate)}</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-secondary" id="cal-log-walk-day-btn">+ Log Dusty Walk for Day</button>
+          <button type="button" class="btn btn-sm btn-primary" id="cal-go-train-btn">Go to Train</button>
+        </div>
+      </div>
+      <div class="cal-detail-grid">
+        <div class="cal-detail-box">
+          <h3>Strength Workouts (${dayWorkouts.length})</h3>
+          ${workoutsHtml}
+        </div>
+        <div class="cal-detail-box">
+          <h3>Dusty's Walks (${dayWalks.length})</h3>
+          ${walksHtml}
+        </div>
+      </div>`;
+
+    document.getElementById("cal-go-train-btn").addEventListener("click", () => switchTab("train"));
+    document.getElementById("cal-log-walk-day-btn").addEventListener("click", () => {
+      switchTab("dusty");
+      const dtInput = document.getElementById("dusty-walk-datetime");
+      if (dtInput) {
+        dtInput.value = `${dateKey}T12:00`;
+        dtInput.focus();
+      }
+    });
+  }
+
   // ---------- Event Wiring ----------
   function init() {
     applyTheme();
@@ -1676,6 +1865,42 @@
       saveState();
       renderDustyTab();
       showToast("Dusty's walk log cleared");
+    });
+
+    // Calendar navigation & filters
+    document.getElementById("cal-prev-btn").addEventListener("click", () => {
+      if (calendarState.month === 0) {
+        calendarState.month = 11;
+        calendarState.year -= 1;
+      } else {
+        calendarState.month -= 1;
+      }
+      renderCalendarTab();
+    });
+
+    document.getElementById("cal-next-btn").addEventListener("click", () => {
+      if (calendarState.month === 11) {
+        calendarState.month = 0;
+        calendarState.year += 1;
+      } else {
+        calendarState.month += 1;
+      }
+      renderCalendarTab();
+    });
+
+    document.getElementById("cal-today-btn").addEventListener("click", () => {
+      const today = new Date();
+      calendarState.year = today.getFullYear();
+      calendarState.month = today.getMonth();
+      calendarState.selectedKey = toDateKey(today);
+      renderCalendarTab();
+    });
+
+    document.querySelectorAll("[data-cal-filter]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        calendarState.filter = e.currentTarget.dataset.calFilter;
+        renderCalendarTab();
+      });
     });
   }
 
