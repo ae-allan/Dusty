@@ -1,9 +1,12 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "iron_and_fuel_state_v1";
-  const SYNC_STORAGE_KEY = "iron_and_fuel_sync_v1";
-  const SYNC_GIST_FILENAME = "iron-and-fuel-sync.json";
+  const STORAGE_KEY = "coachdusty_state_v1";
+  const LEGACY_STORAGE_KEY = "iron_and_fuel_state_v1";
+  const SYNC_STORAGE_KEY = "coachdusty_sync_v1";
+  const LEGACY_SYNC_STORAGE_KEY = "iron_and_fuel_sync_v1";
+  const SYNC_GIST_FILENAME = "coachdusty-sync.json";
+  const LEGACY_SYNC_GIST_FILENAME = "iron-and-fuel-sync.json";
   const {
     STARTER_WEIGHTS_KG,
     GOAL_WEIGHTS_KG,
@@ -66,7 +69,7 @@
   // ---------- Storage & Helpers ----------
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
       if (!raw) return structuredCloneCompat(DEFAULT_STATE);
       return sanitizeMergedState(JSON.parse(raw));
     } catch {
@@ -76,7 +79,7 @@
 
   function loadSyncConfig() {
     try {
-      const raw = localStorage.getItem(SYNC_STORAGE_KEY);
+      const raw = localStorage.getItem(SYNC_STORAGE_KEY) || localStorage.getItem(LEGACY_SYNC_STORAGE_KEY);
       if (!raw) return { token: "", gistId: "", lastSyncedAt: "" };
       const parsed = JSON.parse(raw);
       return {
@@ -481,10 +484,10 @@
   }
 
   function getCoachDustyLine(pct) {
-    if (pct === 0) return "Coach Dusty: Ready when you are — brace tight & tap sets off as you go!";
-    if (pct < 50) return "Coach Dusty: Nice start! Smooth reps, steady breathing.";
-    if (pct < 100) return "Coach Dusty: Past halfway — keep driving through mid-foot!";
-    return "Coach Dusty: Session smashed! Hit Complete & Save below!";
+    if (pct === 0) return "Coach Dusty: Short legs, big lifts — let's make some paw-gress! Tap sets off as you go.";
+    if (pct < 50) return "Coach Dusty: Sniffed out a strong start! Keep that tail wagging and brace tight.";
+    if (pct < 100) return "Coach Dusty: Past halfway — don't paws now, drive through mid-foot!";
+    return "Coach Dusty: Un-fur-gettable session! Hit Complete & Save for a job well-done, hound.";
   }
 
   function renderMiniWeightDogSvg() {
@@ -1334,8 +1337,8 @@
     );
     const liftsMsg =
       state.history.length === 0
-        ? `Coach Dusty: Milestone Goals set (${avgGoalPct}% there already)! Adjust any target below before lifting.`
-        : `Coach Dusty: ${state.history.length} session(s) logged — sitting at ${avgGoalPct}% toward your Milestone Goals!`;
+        ? `Coach Dusty: Targets locked & loaded (${avgGoalPct}% there already) — slow and steady wins the sausage race!`
+        : `Coach Dusty: ${state.history.length} session(s) in the bag — ${avgGoalPct}% toward Milestone Goals. Raising the bar-k!`;
     setCoachDustyBar("lifts-coach-dusty", "lifts", liftsMsg);
 
     // Populate accessory inputs & ramp pace
@@ -1735,13 +1738,13 @@
     }
 
     const grid = document.getElementById("recipes-grid");
-    let chefMsg = `Chef Dusty: ${visiblePool.length} quick, simple UK-style meals today — high-protein & 100% chicken/mushroom-free.`;
+    let chefMsg = `Chef Dusty: ${visiblePool.length} bone-appétit UK meals today — high-protein & 100% chicken/mushroom-free (sausage-dog approved!).`;
     if (tokens.length > 0) {
-      chefMsg = `Chef Dusty: Sniffed out ${scored.length} meal(s) using your ingredients!`;
+      chefMsg = `Chef Dusty: Nose to the floor — sniffed out ${scored.length} paw-some meal(s) from your cupboard!`;
     } else if (state.recipeFilter === "favorites") {
-      chefMsg = `Chef Dusty: Guarding your ${favCount} saved favourite meal(s)!`;
+      chefMsg = `Chef Dusty: Guarding your ${favCount} top-dog favourite recipe(s)!`;
     } else if (state.mealFilter !== "all") {
-      chefMsg = `Chef Dusty: Showing ${scored.length} ${state.mealFilter} picks — all quick to prep!`;
+      chefMsg = `Chef Dusty: Serving ${scored.length} ${state.mealFilter} pick(s) — hot off the sausage-dog stove!`;
     }
     setCoachDustyBar("recipes-coach-dusty", "chef", chefMsg);
 
@@ -1969,11 +1972,11 @@
       recipeSources.size > 0 ? `${recipeSources.size} recipe(s) included` : "";
 
     const remainingShop = total - checked;
-    let shopMsg = "Shopper Dusty: Basket's empty — tap '+ Shopping List' on any recipe or type items below!";
+    let shopMsg = "Shopper Dusty: Basket's looking a little bare-bones — tap '+ Shopping List' on a meal or add bits below!";
     if (total > 0 && remainingShop === 0) {
-      shopMsg = `Shopper Dusty: All ${total} item(s) ticked off — top work!`;
+      shopMsg = `Shopper Dusty: All ${total} item(s) ticked off — top dog! Treat time?`;
     } else if (total > 0) {
-      shopMsg = `Shopper Dusty: ${remainingShop} item(s) left to grab (${checked}/${total} ticked)!`;
+      shopMsg = `Shopper Dusty: ${remainingShop} item(s) left to fetch (${checked}/${total} in the trolley)!`;
     }
     setCoachDustyBar("shop-coach-dusty", "shop", shopMsg);
 
@@ -2247,7 +2250,7 @@
     let sceneSvg = "";
     let caption = "";
     if (scene === "weights") {
-      caption = "Dusty hitting strict Overhead Barbell Presses";
+      caption = "Short arms, long torso, maximum bark-bell power!";
       sceneSvg = `
         <svg viewBox="0 0 320 162" width="100%" style="max-width:340px;display:block;">
           ${mcmDecor}
@@ -2279,7 +2282,7 @@
           </g>
         </svg>`;
     } else if (scene === "squat") {
-      caption = "Dusty repping clean Back Squats with tight brace";
+      caption = "Dachshund depth check: already low to the floor, still squatting clean!";
       sceneSvg = `
         <svg viewBox="0 0 320 162" width="100%" style="max-width:340px;display:block;">
           ${mcmDecor}
@@ -2307,7 +2310,7 @@
           </g>
         </svg>`;
     } else if (scene === "walk") {
-      caption = "Dusty out on walkies — happy trot & tail wags";
+      caption = "Long doggo on a brisk stroll — short legs, full zoomie pace!";
       sceneSvg = `
         <svg viewBox="0 0 320 162" width="100%" style="max-width:340px;display:block;">
           ${mcmDecor}
@@ -2337,7 +2340,7 @@
           </g>
         </svg>`;
     } else if (scene === "chef") {
-      caption = "Chef Dusty whipping up a quick Low-FODMAP dinner";
+      caption = "Chef Dusty stirring a quick Low-FODMAP feast — bone appétit!";
       sceneSvg = `
         <svg viewBox="0 0 320 162" width="100%" style="max-width:340px;display:block;">
           ${mcmDecor}
@@ -2368,7 +2371,7 @@
           <rect x="157" y="59" width="29" height="6" rx="2" fill="#d9532f"/>
         </svg>`;
     } else {
-      caption = "Post-walk recharge on Dusty's mustard cushion";
+      caption = "Snug as a sausage in a blanket — recharging those short legs!";
       sceneSvg = `
         <svg viewBox="0 0 320 162" width="100%" style="max-width:340px;display:block;">
           ${mcmDecor}
@@ -2454,8 +2457,8 @@
     const statusEl = document.getElementById("dusty-last-walk-status");
     const subEl = document.getElementById("dusty-last-walk-sub");
     if (state.dustyWalks.length === 0) {
-      statusEl.textContent = "No walks logged yet";
-      subEl.textContent = "Tap a quick walk below or log a walk date.";
+      statusEl.textContent = "Waiting by the lead...";
+      subEl.textContent = "Tap a quick walk below — Dusty's tail is already wagging!";
     } else {
       const latest = state.dustyWalks[0];
       statusEl.textContent = `Walked ${formatWalkDayLabel(latest.date)}`;
@@ -2641,8 +2644,8 @@
     const calTotalActs = monthWorkoutCount + monthReformerCount + monthWalkCount;
     const calMsg =
       calTotalActs === 0
-        ? "Coach Dusty: Fresh month! Tap any calendar day to log a Workout, Reformer, or Dusty Walkies."
-        : `Coach Dusty: ${monthWorkoutCount} workout(s), ${monthReformerCount} Reformer & ${monthWalkCount} walk(s) logged this month — keep rolling!`;
+        ? "Coach Dusty: Fresh month! Let's start on the right paw — tap any day to log Lifts, Reformer, or Walkies."
+        : `Coach Dusty: ${monthWorkoutCount} workout(s), ${monthReformerCount} Reformer & ${monthWalkCount} walk(s) this month — pawsitively unstoppable!`;
     setCoachDustyBar("cal-coach-dusty", "calendar", calMsg);
 
     const grid = document.getElementById("calendar-grid");
@@ -2937,7 +2940,7 @@
     if (syncConfig.gistId) {
       try {
         const existing = await githubGistFetch(`https://api.github.com/gists/${encodeURIComponent(syncConfig.gistId)}`);
-        if (existing && existing.files && existing.files[SYNC_GIST_FILENAME]) {
+        if (existing && existing.files && (existing.files[SYNC_GIST_FILENAME] || existing.files[LEGACY_SYNC_GIST_FILENAME])) {
           return { gist: existing, created: false };
         }
       } catch {
@@ -2947,7 +2950,11 @@
 
     const list = await githubGistFetch("https://api.github.com/gists?per_page=100");
     const matched = (Array.isArray(list) ? list : []).find(
-      (g) => g && g.files && Object.prototype.hasOwnProperty.call(g.files, SYNC_GIST_FILENAME)
+      (g) =>
+        g &&
+        g.files &&
+        (Object.prototype.hasOwnProperty.call(g.files, SYNC_GIST_FILENAME) ||
+          Object.prototype.hasOwnProperty.call(g.files, LEGACY_SYNC_GIST_FILENAME))
     );
     if (matched) {
       syncConfig.gistId = matched.id;
@@ -2960,7 +2967,7 @@
     const created = await githubGistFetch("https://api.github.com/gists", {
       method: "POST",
       body: JSON.stringify({
-        description: "Iron & Fuel Cross-Device Sync State (Private)",
+        description: "CoachDusty Cross-Device Sync State (Private)",
         public: false,
         files: {
           [SYNC_GIST_FILENAME]: {
@@ -2976,7 +2983,7 @@
   }
 
   function parseGistState(gist) {
-    const fileObj = gist?.files?.[SYNC_GIST_FILENAME];
+    const fileObj = gist?.files?.[SYNC_GIST_FILENAME] || gist?.files?.[LEGACY_SYNC_GIST_FILENAME];
     if (!fileObj || !fileObj.content) return null;
     try {
       return JSON.parse(fileObj.content);

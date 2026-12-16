@@ -1,6 +1,8 @@
-# Iron & Fuel
+# CoachDusty
 
-Personal 2-Day/Week Return-to-Barbell Strength & Conditioning Tracker paired with a Mid-Century Modern UI, Clickable Exercise Animations, and a High-Protein, Low-FODMAP Kitchen & Smart Shopping List.
+Personal 2-Day/Week Return-to-Barbell Strength & Conditioning Tracker paired with a Mid-Century Modern Sausage Dog UI, Clickable Exercise Animations, Dusty Walk Tracker, Monthly Activity Calendar, and High-Protein, Low-FODMAP Kitchen & Smart Shopping List.
+
+Live site: https://ae-allan.github.io/CoachDusty/
 
 ## Highlights
 - **2 Weekly Strength & Conditioning Sessions**: Balanced Session 1 & Session 2 rotation covering **Back Squat**, **Deadlift**, **Clean & Press**, **Paused Back Squat**, **Hang Clean + Push Press**, **Romanian Deadlift (RDL)**, **Pendlay Row**, plus **EMOM** & **AMRAP** conditioning finishers.
