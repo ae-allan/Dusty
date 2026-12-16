@@ -1,6 +1,6 @@
 # Dusty
 
-**D**iet **U**nderstanding, **S**trength **T**raining, **Y**ou — Personal 2-Day/Week Return-to-Barbell Strength & Conditioning Tracker paired with a Mid-Century Modern Sausage Dog UI, Clickable Exercise Animations, Dusty Walk Tracker, Monthly Activity Calendar, and High-Protein, Low-FODMAP Kitchen & Smart Shopping List.
+**D**iet, **U**nderstanding, **S**trength, **T**racking, **Y**ou — Personal 2-Day/Week Return-to-Barbell Strength & Conditioning Tracker paired with a Mid-Century Modern Sausage Dog UI, Clickable Exercise Animations, Dusty Walk Tracker, Monthly Activity Calendar, and High-Protein, Low-FODMAP Kitchen & Smart Shopping List.
 
 Live site: https://ae-allan.github.io/Dusty/
 
