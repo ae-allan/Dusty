@@ -13,12 +13,14 @@
     rampMode: "steady",
     calibrationOpen: false,
     bannerRecipeIdx: 0,
+    bannerDateKey: "",
     weights: { ...STARTER_WEIGHTS_KG },
     history: [],
     shoppingList: [],
     dustyWalks: [],
     reformerSessions: [],
     favoriteRecipes: [],
+    dislikedRecipes: [],
     recipeFilter: "all",
     recipeSearch: ""
   };
@@ -55,7 +57,8 @@
         shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
         dustyWalks: Array.isArray(parsed.dustyWalks) ? parsed.dustyWalks : [],
         reformerSessions: Array.isArray(parsed.reformerSessions) ? parsed.reformerSessions : [],
-        favoriteRecipes: Array.isArray(parsed.favoriteRecipes) ? parsed.favoriteRecipes : []
+        favoriteRecipes: Array.isArray(parsed.favoriteRecipes) ? parsed.favoriteRecipes : [],
+        dislikedRecipes: Array.isArray(parsed.dislikedRecipes) ? parsed.dislikedRecipes : []
       };
     } catch {
       return structuredCloneCompat(DEFAULT_STATE);
@@ -173,9 +176,26 @@
   }
 
   // ---------- Recipe Spotlight Banner ----------
+  function getNonDislikedRecipes() {
+    const active = RECIPES.filter((r) => !state.dislikedRecipes.includes(r.id));
+    return active.length > 0 ? active : RECIPES;
+  }
+
+  function getCurrentBannerRecipe() {
+    const list = getNonDislikedRecipes();
+    const todayKey = toDateKey(new Date());
+    if (state.bannerDateKey !== todayKey) {
+      state.bannerDateKey = todayKey;
+      const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+      state.bannerRecipeIdx = dayOfYear % list.length;
+      saveState();
+    }
+    const idx = ((state.bannerRecipeIdx % list.length) + list.length) % list.length;
+    return list[idx];
+  }
+
   function renderBanner() {
-    const idx = ((state.bannerRecipeIdx % RECIPES.length) + RECIPES.length) % RECIPES.length;
-    const recipe = RECIPES[idx];
+    const recipe = getCurrentBannerRecipe();
     document.getElementById("banner-recipe-title").textContent = recipe.title;
     document.getElementById("banner-recipe-meta").innerHTML =
       `<strong>${recipe.protein}g Protein</strong> · ${recipe.calories} kcal · ${recipe.prepMin} min · Swap: ${escapeHtml(recipe.swapNote)}`;
@@ -902,13 +922,35 @@
     return state.favoriteRecipes.includes(recipeId);
   }
 
+  function isDislikedRecipe(recipeId) {
+    return state.dislikedRecipes.includes(recipeId);
+  }
+
   function toggleFavoriteRecipe(recipeId) {
     if (isFavoriteRecipe(recipeId)) {
       state.favoriteRecipes = state.favoriteRecipes.filter((id) => id !== recipeId);
       showToast("Removed from Favourites");
     } else {
+      state.dislikedRecipes = state.dislikedRecipes.filter((id) => id !== recipeId);
       state.favoriteRecipes.push(recipeId);
       showToast("Saved to Favourites ♥");
+    }
+    saveState();
+    renderBanner();
+    if (state.activeTab === "recipes") renderRecipesTab();
+  }
+
+  function toggleDislikeRecipe(recipeId) {
+    if (isDislikedRecipe(recipeId)) {
+      state.dislikedRecipes = state.dislikedRecipes.filter((id) => id !== recipeId);
+      if (state.recipeFilter === "disliked" && state.dislikedRecipes.length === 0) {
+        state.recipeFilter = "all";
+      }
+      showToast("Recipe restored to recommendations");
+    } else {
+      state.dislikedRecipes.push(recipeId);
+      state.favoriteRecipes = state.favoriteRecipes.filter((id) => id !== recipeId);
+      showToast("Hidden — won't recommend this recipe again");
     }
     saveState();
     renderBanner();
@@ -963,6 +1005,11 @@
     const favCountEl = document.getElementById("fav-count-badge");
     if (favCountEl) favCountEl.textContent = state.favoriteRecipes.length;
 
+    const dislikedChip = document.getElementById("disliked-filter-chip");
+    const dislikedCountEl = document.getElementById("disliked-count-badge");
+    if (dislikedCountEl) dislikedCountEl.textContent = state.dislikedRecipes.length;
+    if (dislikedChip) dislikedChip.classList.toggle("hidden", state.dislikedRecipes.length === 0 && state.recipeFilter !== "disliked");
+
     document.querySelectorAll("#recipe-filters .chip-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.filter === state.recipeFilter);
     });
@@ -990,6 +1037,8 @@
 
     let pool = RECIPES.filter((r) => {
       const f = state.recipeFilter;
+      if (f === "disliked") return isDislikedRecipe(r.id);
+      if (isDislikedRecipe(r.id)) return false;
       if (f === "favorites" && !isFavoriteRecipe(r.id)) return false;
       if (f === "40plus" && r.protein < 40) return false;
       if (f === "quick" && r.prepMin > 20) return false;
@@ -1053,6 +1102,7 @@
     grid.innerHTML = scored
       .map(({ recipe: r, matched }) => {
         const saved = isFavoriteRecipe(r.id);
+        const disliked = isDislikedRecipe(r.id);
         const matchHtml =
           tokens.length > 0 && matched.length > 0
             ? `<div class="match-pill">Matches ${matched.length}/${tokens.length}: ${escapeHtml(matched.join(", "))}</div>`
@@ -1062,9 +1112,14 @@
         <div class="recipe-card-clickable" data-open-id="${r.id}">
           <div class="recipe-card-badges">
             <span class="protein-badge">${r.protein}g Protein</span>
-            <button type="button" class="fav-btn ${saved ? "saved" : ""}" data-fav-id="${r.id}" aria-label="Save ${escapeHtml(r.title)} to favourites">
-              ${saved ? "♥ Saved" : "☆ Save Favourite"}
-            </button>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+              ${
+                disliked
+                  ? `<button type="button" class="fav-btn" data-dislike-id="${r.id}">↺ Restore</button>`
+                  : `<button type="button" class="fav-btn ${saved ? "saved" : ""}" data-fav-id="${r.id}" aria-label="Save ${escapeHtml(r.title)} to favourites">${saved ? "♥ Saved" : "☆ Save Favourite"}</button>
+                     <button type="button" class="dislike-btn" data-dislike-id="${r.id}" title="Don't recommend this recipe again">✕ Not for me</button>`
+              }
+            </div>
           </div>
           <h3 class="card-title">${escapeHtml(r.title)}</h3>
           <p class="muted-text small">${r.prepMin} min · Strictly no chicken, no mushrooms</p>
@@ -1090,10 +1145,16 @@
       })
       .join("");
 
-    grid.querySelectorAll(".fav-btn").forEach((btn) => {
+    grid.querySelectorAll("[data-fav-id]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         toggleFavoriteRecipe(e.currentTarget.dataset.favId);
+      });
+    });
+    grid.querySelectorAll("[data-dislike-id]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleDislikeRecipe(e.currentTarget.dataset.dislikeId);
       });
     });
     grid.querySelectorAll(".recipe-card-clickable").forEach((el) => {
@@ -1113,11 +1174,13 @@
     const modal = document.getElementById("recipe-modal");
     const content = document.getElementById("modal-recipe-content");
     const saved = isFavoriteRecipe(r.id);
+    const disliked = isDislikedRecipe(r.id);
 
     content.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-right:34px;">
         <span class="pill pill-soft-emerald">Low-FODMAP · No Chicken · No Mushrooms</span>
         <button type="button" class="fav-btn ${saved ? "saved" : ""}" id="modal-fav-btn">${saved ? "♥ Saved to Favourites" : "☆ Save Favourite"}</button>
+        <button type="button" class="dislike-btn" id="modal-dislike-btn">${disliked ? "↺ Restore Recipe" : "✕ Not for me (Hide)"}</button>
       </div>
       <h2 id="modal-recipe-title" style="margin-top:8px;">${escapeHtml(r.title)}</h2>
       <p class="muted-text small" style="margin-top:4px;">${r.prepMin} min · ${r.protein}g Protein · ${r.carbs}g Carbs · ${r.fat}g Fat · ${r.calories} kcal</p>
@@ -1153,6 +1216,10 @@
     document.getElementById("modal-fav-btn").addEventListener("click", () => {
       toggleFavoriteRecipe(r.id);
       openRecipeModal(r.id);
+    });
+    document.getElementById("modal-dislike-btn").addEventListener("click", () => {
+      toggleDislikeRecipe(r.id);
+      closeRecipeModal();
     });
     document.getElementById("modal-add-all-btn").addEventListener("click", () => addRecipeToShoppingList(r.id));
     content.querySelectorAll(".modal-add-one-btn").forEach((btn) => {
@@ -1990,21 +2057,22 @@
 
     // Banner actions
     document.getElementById("banner-next-btn").addEventListener("click", () => {
-      state.bannerRecipeIdx = (state.bannerRecipeIdx + 1) % RECIPES.length;
+      const list = getNonDislikedRecipes();
+      state.bannerRecipeIdx = (state.bannerRecipeIdx + 1) % list.length;
       saveState();
       renderBanner();
     });
     document.getElementById("banner-fav-btn").addEventListener("click", () => {
-      const idx = ((state.bannerRecipeIdx % RECIPES.length) + RECIPES.length) % RECIPES.length;
-      toggleFavoriteRecipe(RECIPES[idx].id);
+      toggleFavoriteRecipe(getCurrentBannerRecipe().id);
+    });
+    document.getElementById("banner-dislike-btn").addEventListener("click", () => {
+      toggleDislikeRecipe(getCurrentBannerRecipe().id);
     });
     document.getElementById("banner-view-btn").addEventListener("click", () => {
-      const idx = ((state.bannerRecipeIdx % RECIPES.length) + RECIPES.length) % RECIPES.length;
-      openRecipeModal(RECIPES[idx].id);
+      openRecipeModal(getCurrentBannerRecipe().id);
     });
     document.getElementById("banner-add-shop-btn").addEventListener("click", () => {
-      const idx = ((state.bannerRecipeIdx % RECIPES.length) + RECIPES.length) % RECIPES.length;
-      addRecipeToShoppingList(RECIPES[idx].id);
+      addRecipeToShoppingList(getCurrentBannerRecipe().id);
     });
     document.getElementById("banner-swaps-btn").addEventListener("click", () => {
       switchTab("recipes");

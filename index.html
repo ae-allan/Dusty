@@ -80,6 +80,7 @@
         <div class="recipe-banner-actions">
           <button class="btn btn-sm btn-ghost-light" id="banner-next-btn" title="Next featured recipe">Next Meal ↻</button>
           <button class="btn btn-sm btn-ghost-light" id="banner-fav-btn">☆ Save Favourite</button>
+          <button class="btn btn-sm btn-ghost-light" id="banner-dislike-btn" title="Hide and never recommend this meal">✕ Not for me</button>
           <button class="btn btn-sm btn-white" id="banner-view-btn">View Recipe</button>
           <button class="btn btn-sm btn-emerald" id="banner-add-shop-btn">+ Add to Shopping List</button>
           <button class="btn btn-sm btn-ghost-light" id="banner-swaps-btn">Onion/Garlic Swaps</button>
@@ -311,6 +312,7 @@
             <button class="chip-btn" data-filter="beef-pork">Beef &amp; Pork</button>
             <button class="chip-btn" data-filter="seafood">Seafood</button>
             <button class="chip-btn" data-filter="plant-dairy">Tofu, Eggs &amp; Dairy</button>
+            <button class="chip-btn hidden" data-filter="disliked" id="disliked-filter-chip">Hidden (<span id="disliked-count-badge">0</span>)</button>
           </div>
           <div class="search-box">
             <input type="search" id="recipe-search" placeholder="Search ingredients (e.g. salmon, potatoes, chives)..." aria-label="Search ingredients for recipe recommendations" />

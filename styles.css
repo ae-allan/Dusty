@@ -2052,3 +2052,24 @@ button, input, select {
 .recipe-card-clickable:hover .card-title {
   color: var(--accent);
 }
+
+
+/* Dislike / Hide Recipe Button */
+.dislike-btn {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.dislike-btn:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: rgba(184, 51, 42, 0.08);
+}
