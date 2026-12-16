@@ -1796,7 +1796,7 @@
     }
 
     const grid = document.getElementById("recipes-grid");
-    let chefMsg = `Chef Dusty: ${visiblePool.length} bone-appétit UK meals today — high-protein & 100% chicken/mushroom-free (sausage-dog approved!).`;
+    let chefMsg = `Chef Dusty: ${visiblePool.length} bone-appétit meals today — high-protein & 100% chicken/mushroom-free (sausage-dog approved!).`;
     if (tokens.length > 0) {
       chefMsg = `Chef Dusty: Nose to the floor — sniffed out ${scored.length} paw-some meal(s) from your cupboard!`;
     } else if (state.recipeFilter === "favorites") {
