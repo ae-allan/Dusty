@@ -22,6 +22,7 @@
     favoriteRecipes: [],
     savedFavoriteObjects: {},
     dislikedRecipes: [],
+    dislikedTitles: [],
     mealFilter: "all",
     recipeFilter: "all",
     recipeSearch: ""
@@ -61,7 +62,8 @@
         reformerSessions: Array.isArray(parsed.reformerSessions) ? parsed.reformerSessions : [],
         favoriteRecipes: Array.isArray(parsed.favoriteRecipes) ? parsed.favoriteRecipes : [],
         savedFavoriteObjects: parsed.savedFavoriteObjects && typeof parsed.savedFavoriteObjects === "object" ? parsed.savedFavoriteObjects : {},
-        dislikedRecipes: Array.isArray(parsed.dislikedRecipes) ? parsed.dislikedRecipes : []
+        dislikedRecipes: Array.isArray(parsed.dislikedRecipes) ? parsed.dislikedRecipes : [],
+        dislikedTitles: Array.isArray(parsed.dislikedTitles) ? parsed.dislikedTitles : []
       };
     } catch {
       return structuredCloneCompat(DEFAULT_STATE);
@@ -163,6 +165,10 @@
       banner.classList.toggle("hidden", tabName !== "recipes" && tabName !== "shop");
     }
 
+    if (tabName === "recipes" || tabName === "shop") {
+      refreshDailyRecipesIfNeeded();
+    }
+
     if (tabName === "lifts") {
       renderLiftsTab();
     } else if (tabName === "calendar") {
@@ -178,9 +184,26 @@
     }
   }
 
+  function refreshDailyRecipesIfNeeded() {
+    if (
+      typeof window.APP_DATA.getEffectiveBatchDateStr !== "function" ||
+      typeof window.APP_DATA.generateDailyRecipesForDate !== "function"
+    ) {
+      return;
+    }
+    const targetDate = window.APP_DATA.getEffectiveBatchDateStr();
+    if (window.APP_DATA.RECIPES_BATCH_DATE !== targetDate) {
+      const fresh = window.APP_DATA.generateDailyRecipesForDate(targetDate);
+      RECIPES.splice(0, RECIPES.length, ...fresh);
+      window.APP_DATA.RECIPES_BATCH_DATE = targetDate;
+      renderBanner();
+      if (state.activeTab === "recipes") renderRecipesTab();
+    }
+  }
+
   // ---------- Recipe Spotlight Banner ----------
   function getNonDislikedRecipes() {
-    const active = RECIPES.filter((r) => !state.dislikedRecipes.includes(r.id));
+    const active = RECIPES.filter((r) => !isDislikedRecipe(r.id));
     return active.length > 0 ? active : RECIPES;
   }
 
@@ -941,7 +964,10 @@
   }
 
   function isDislikedRecipe(recipeId) {
-    return state.dislikedRecipes.includes(recipeId);
+    if (state.dislikedRecipes.includes(recipeId)) return true;
+    const obj = findKnownRecipe(recipeId);
+    if (!obj) return false;
+    return state.dislikedTitles.includes(obj.title.toLowerCase());
   }
 
   function toggleFavoriteRecipe(recipeId) {
@@ -952,6 +978,9 @@
     } else {
       const recipeObj = findKnownRecipe(recipeId);
       state.dislikedRecipes = state.dislikedRecipes.filter((id) => id !== recipeId);
+      if (recipeObj) {
+        state.dislikedTitles = state.dislikedTitles.filter((t) => t !== recipeObj.title.toLowerCase());
+      }
       if (!state.favoriteRecipes.includes(recipeId)) state.favoriteRecipes.push(recipeId);
       if (recipeObj) {
         if (!state.savedFavoriteObjects) state.savedFavoriteObjects = {};
@@ -965,14 +994,20 @@
   }
 
   function toggleDislikeRecipe(recipeId) {
+    const recipeObj = findKnownRecipe(recipeId);
+    const titleKey = recipeObj ? recipeObj.title.toLowerCase() : "";
     if (isDislikedRecipe(recipeId)) {
       state.dislikedRecipes = state.dislikedRecipes.filter((id) => id !== recipeId);
-      if (state.recipeFilter === "disliked" && state.dislikedRecipes.length === 0) {
+      if (titleKey) {
+        state.dislikedTitles = state.dislikedTitles.filter((t) => t !== titleKey);
+      }
+      if (state.recipeFilter === "disliked" && state.dislikedRecipes.length === 0 && state.dislikedTitles.length === 0) {
         state.recipeFilter = "all";
       }
       showToast("Recipe restored to recommendations");
     } else {
-      state.dislikedRecipes.push(recipeId);
+      if (!state.dislikedRecipes.includes(recipeId)) state.dislikedRecipes.push(recipeId);
+      if (titleKey && !state.dislikedTitles.includes(titleKey)) state.dislikedTitles.push(titleKey);
       state.favoriteRecipes = state.favoriteRecipes.filter((id) => id !== recipeId);
       if (state.savedFavoriteObjects) delete state.savedFavoriteObjects[recipeId];
       showToast("Hidden — won't recommend this recipe again");
@@ -1018,6 +1053,9 @@
   }
 
   function renderRecipesTab() {
+    const batchDateEl = document.getElementById("recipes-batch-date");
+    if (batchDateEl) batchDateEl.textContent = window.APP_DATA.RECIPES_BATCH_DATE || "Today";
+
     document.getElementById("swap-grid").innerHTML = ONION_GARLIC_SWAPS.map(
       (s) => `
       <div class="swap-box">
@@ -2373,6 +2411,11 @@
         calendarState.filter = e.currentTarget.dataset.calFilter;
         renderCalendarTab();
       });
+    });
+
+    window.addEventListener("focus", refreshDailyRecipesIfNeeded);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) refreshDailyRecipesIfNeeded();
     });
   }
 
