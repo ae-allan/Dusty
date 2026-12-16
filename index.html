@@ -304,6 +304,7 @@
         <div class="recipe-controls">
           <div class="filter-chips" id="recipe-filters" role="group" aria-label="Filter recipes">
             <button class="chip-btn active" data-filter="all">All Meals</button>
+            <button class="chip-btn" data-filter="favorites" id="fav-filter-chip">♥ Favourites (<span id="fav-count-badge">0</span>)</button>
             <button class="chip-btn" data-filter="40plus">40g+ Protein</button>
             <button class="chip-btn" data-filter="quick">Quick (&le; 20 min)</button>
             <button class="chip-btn" data-filter="beef-pork">Beef &amp; Pork</button>
@@ -311,9 +312,32 @@
             <button class="chip-btn" data-filter="plant-dairy">Tofu, Eggs &amp; Dairy</button>
           </div>
           <div class="search-box">
-            <input type="search" id="recipe-search" placeholder="Search ingredients or meals..." aria-label="Search recipes" />
+            <input type="search" id="recipe-search" placeholder="Search ingredients (e.g. salmon, potatoes, chives)..." aria-label="Search ingredients for recipe recommendations" />
           </div>
         </div>
+
+        <!-- Ingredient Quick-Pick & Recommendation Status -->
+        <div class="ingredient-matcher-bar">
+          <span class="muted-text small"><strong>What do you have in?</strong> Tap or type ingredients:</span>
+          <div class="ingredient-quick-chips" id="ingredient-quick-chips">
+            <button type="button" class="chip-btn chip-sm" data-ing="steak">Sirloin Steak</button>
+            <button type="button" class="chip-btn chip-sm" data-ing="salmon">Salmon</button>
+            <button type="button" class="chip-btn chip-sm" data-ing="beef">Beef Mince</button>
+            <button type="button" class="chip-btn chip-sm" data-ing="prawns">Prawns</button>
+            <button type="button" class="chip-btn chip-sm" data-ing="tuna">Tuna</button>
+            <button type="button" class="chip-btn chip-sm" data-ing="eggs">Eggs</button>
+            <button type="button" class="chip-btn chip-sm" data-ing="tofu">Tofu</button>
+            <button type="button" class="chip-btn chip-sm" data-ing="yogurt">Greek Yogurt</button>
+            <button type="button" class="chip-btn chip-sm" data-ing="potatoes">Potatoes</button>
+            <button type="button" class="chip-btn chip-sm" data-ing="rice">Rice</button>
+            <button type="button" class="chip-btn chip-sm" data-ing="quinoa">Quinoa</button>
+            <button type="button" class="chip-btn chip-sm" data-ing="spinach">Spinach</button>
+            <button type="button" class="chip-btn chip-sm" data-ing="chives">Chives</button>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary hidden" id="clear-ing-search-btn">Clear Ingredients</button>
+        </div>
+
+        <div class="recommendation-banner hidden" id="recipe-recommendation-banner"></div>
 
         <!-- Recipes Grid -->
         <div class="recipes-grid" id="recipes-grid">
@@ -477,12 +501,16 @@
         <div class="section-header-row">
           <div>
             <h1 id="calendar-heading" class="page-title">Monthly Activity Calendar</h1>
-            <p class="page-subtitle">See your strength workouts and Dusty's dog walks together across the month. Tap any day to inspect details.</p>
+            <p class="page-subtitle">See your strength workouts, Reformer Pilates sessions, and Dusty's dog walks together across the month.</p>
           </div>
           <div class="header-stats-strip">
             <div class="mini-stat">
               <span class="mini-stat-label">Workouts</span>
               <span class="mini-stat-val" id="cal-month-workouts">0</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Reformer</span>
+              <span class="mini-stat-val" id="cal-month-reformer">0</span>
             </div>
             <div class="mini-stat">
               <span class="mini-stat-label">Dusty Walks</span>
@@ -507,11 +535,13 @@
               <div class="calendar-toolbar-right">
                 <div class="calendar-legend">
                   <span class="legend-item"><i class="dot dot-squat"></i>Workout</span>
+                  <span class="legend-item"><i class="dot dot-cleanpress"></i>Reformer</span>
                   <span class="legend-item"><i class="dot dot-deadlift"></i>Dusty Walk</span>
                 </div>
                 <div class="calendar-filter-row" role="group" aria-label="Filter calendar items">
                   <button type="button" class="chip-btn active" data-cal-filter="all">All</button>
                   <button type="button" class="chip-btn" data-cal-filter="workouts">Workouts</button>
+                  <button type="button" class="chip-btn" data-cal-filter="reformer">Reformer</button>
                   <button type="button" class="chip-btn" data-cal-filter="walks">Dusty</button>
                 </div>
               </div>

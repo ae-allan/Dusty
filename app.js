@@ -17,6 +17,8 @@
     history: [],
     shoppingList: [],
     dustyWalks: [],
+    reformerSessions: [],
+    favoriteRecipes: [],
     recipeFilter: "all",
     recipeSearch: ""
   };
@@ -51,7 +53,9 @@
         weights: { ...STARTER_WEIGHTS_KG, ...(parsed.weights || {}) },
         history: Array.isArray(parsed.history) ? parsed.history : [],
         shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
-        dustyWalks: Array.isArray(parsed.dustyWalks) ? parsed.dustyWalks : []
+        dustyWalks: Array.isArray(parsed.dustyWalks) ? parsed.dustyWalks : [],
+        reformerSessions: Array.isArray(parsed.reformerSessions) ? parsed.reformerSessions : [],
+        favoriteRecipes: Array.isArray(parsed.favoriteRecipes) ? parsed.favoriteRecipes : []
       };
     } catch {
       return structuredCloneCompat(DEFAULT_STATE);
@@ -889,6 +893,57 @@
   }
 
   // ---------- Recipes Tab ----------
+  function isFavoriteRecipe(recipeId) {
+    return state.favoriteRecipes.includes(recipeId);
+  }
+
+  function toggleFavoriteRecipe(recipeId) {
+    if (isFavoriteRecipe(recipeId)) {
+      state.favoriteRecipes = state.favoriteRecipes.filter((id) => id !== recipeId);
+      showToast("Removed from Favourites");
+    } else {
+      state.favoriteRecipes.push(recipeId);
+      showToast("Saved to Favourites ♥");
+    }
+    saveState();
+    if (state.activeTab === "recipes") renderRecipesTab();
+  }
+
+  function parseSearchTokens(rawQuery) {
+    const stopWords = new Set(["and", "or", "with", "the", "a", "an", "in", "on", "of"]);
+    return rawQuery
+      .toLowerCase()
+      .split(/[\s,;]+/)
+      .map((t) => t.trim())
+      .filter((t) => t.length >= 2 && !stopWords.has(t));
+  }
+
+  function scoreRecipeForTokens(recipe, tokens) {
+    if (tokens.length === 0) return { matched: [], missingCount: 0 };
+    const ingText = recipe.ingredients.map((i) => i.name.toLowerCase()).join(" | ");
+    const fullText = `${recipe.title} ${recipe.swapNote} ${ingText} ${recipe.tags.join(" ")}`.toLowerCase();
+
+    const aliases = {
+      scallion: ["scallion", "spring onion"],
+      scallions: ["scallion", "spring onion"],
+      yoghurt: ["yogurt"],
+      potato: ["potato", "potatoes"],
+      egg: ["egg", "eggs"],
+      prawn: ["prawn", "prawns"],
+      onion: ["spring onion", "chives", "leek"],
+      garlic: ["garlic-infused"]
+    };
+
+    const matched = [];
+    tokens.forEach((tok) => {
+      const variants = aliases[tok] || [tok];
+      if (variants.some((v) => fullText.includes(v))) {
+        matched.push(tok);
+      }
+    });
+    return { matched, missingCount: tokens.length - matched.length };
+  }
+
   function renderRecipesTab() {
     document.getElementById("swap-grid").innerHTML = ONION_GARLIC_SWAPS.map(
       (s) => `
@@ -899,44 +954,96 @@
       </div>`
     ).join("");
 
+    const favCountEl = document.getElementById("fav-count-badge");
+    if (favCountEl) favCountEl.textContent = state.favoriteRecipes.length;
+
     document.querySelectorAll("#recipe-filters .chip-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.filter === state.recipeFilter);
     });
 
-    const query = state.recipeSearch.trim().toLowerCase();
-    const filtered = RECIPES.filter((r) => {
+    const tokens = parseSearchTokens(state.recipeSearch);
+    const clearBtn = document.getElementById("clear-ing-search-btn");
+    if (clearBtn) clearBtn.classList.toggle("hidden", tokens.length === 0);
+
+    document.querySelectorAll("#ingredient-quick-chips .chip-btn").forEach((btn) => {
+      const ing = btn.dataset.ing.toLowerCase();
+      btn.classList.toggle("active", tokens.includes(ing));
+    });
+
+    const recBanner = document.getElementById("recipe-recommendation-banner");
+    const restrictedNotes = [];
+    if (tokens.some((t) => t.includes("chicken"))) {
+      restrictedNotes.push("Chicken is excluded by your preference — showing high-protein beef, pork, seafood & tofu alternatives.");
+    }
+    if (tokens.some((t) => t.includes("mushroom"))) {
+      restrictedNotes.push("Mushrooms are excluded by your preference — all recipes below are 100% mushroom-free.");
+    }
+    if (tokens.some((t) => t === "onion" || t === "garlic")) {
+      restrictedNotes.push("Low-FODMAP tip: Use garlic-infused olive oil, spring onion green tops, chives, or asafoetida instead of onion/garlic bulbs.");
+    }
+
+    let pool = RECIPES.filter((r) => {
       const f = state.recipeFilter;
+      if (f === "favorites" && !isFavoriteRecipe(r.id)) return false;
       if (f === "40plus" && r.protein < 40) return false;
       if (f === "quick" && r.prepMin > 20) return false;
       if (f === "beef-pork" && r.category !== "beef-pork") return false;
       if (f === "seafood" && r.category !== "seafood") return false;
       if (f === "plant-dairy" && r.category !== "plant-dairy") return false;
-
-      if (query) {
-        const haystack = [r.title, r.swapNote, ...r.tags, ...r.ingredients.map((i) => i.name)]
-          .join(" ")
-          .toLowerCase();
-        if (!haystack.includes(query)) return false;
-      }
       return true;
     });
 
+    let scored = pool.map((r) => ({ recipe: r, ...scoreRecipeForTokens(r, tokens) }));
+
+    if (tokens.length > 0) {
+      const matchedAny = scored.filter((item) => item.matched.length > 0);
+      if (matchedAny.length > 0) {
+        matchedAny.sort((a, b) => b.matched.length - a.matched.length || b.recipe.protein - a.recipe.protein);
+        scored = matchedAny;
+        const best = matchedAny[0];
+        recBanner.innerHTML = `<strong>Recommended for "${escapeHtml(tokens.join(", "))}":</strong> Top pick is <strong>${escapeHtml(best.recipe.title)}</strong> (${best.matched.length}/${tokens.length} ingredient match${best.matched.length > 1 ? "es" : ""}).${restrictedNotes.length ? ` <span class="muted-text">${escapeHtml(restrictedNotes.join(" "))}</span>` : ""}`;
+        recBanner.classList.remove("hidden");
+      } else {
+        // Fallback: recommend highest-protein recipes when searched ingredients don't match directly
+        scored = scored.sort((a, b) => b.recipe.protein - a.recipe.protein).slice(0, 3);
+        recBanner.innerHTML = `<strong>No exact match for "${escapeHtml(tokens.join(", "))}"</strong> — here are top high-protein Low-FODMAP recommendations instead.${restrictedNotes.length ? ` <span>${escapeHtml(restrictedNotes.join(" "))}</span>` : ""}`;
+        recBanner.classList.remove("hidden");
+      }
+    } else {
+      recBanner.classList.add("hidden");
+    }
+
     const grid = document.getElementById("recipes-grid");
-    if (filtered.length === 0) {
-      grid.innerHTML = `<div class="card"><p class="muted-text">No recipes matched your search. Clear filters to view all high-protein low-FODMAP meals.</p></div>`;
+    if (scored.length === 0) {
+      const msg =
+        state.recipeFilter === "favorites"
+          ? "No favourite recipes saved yet. Tap \"☆ Save\" on any meal to keep your go-to favourites here."
+          : "No recipes matched your filter. Try switching back to All Meals.";
+      grid.innerHTML = `<div class="card"><p class="muted-text">${msg}</p></div>`;
       return;
     }
 
-    grid.innerHTML = filtered
-      .map(
-        (r) => `
+    grid.innerHTML = scored
+      .map(({ recipe: r, matched }) => {
+        const saved = isFavoriteRecipe(r.id);
+        const matchHtml =
+          tokens.length > 0 && matched.length > 0
+            ? `<div class="match-pill">Matches ${matched.length}/${tokens.length}: ${escapeHtml(matched.join(", "))}</div>`
+            : "";
+        return `
       <article class="recipe-card">
         <div>
           <div class="recipe-card-top">
             <h3 class="card-title">${escapeHtml(r.title)}</h3>
-            <span class="protein-badge">${r.protein}g Protein</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <button type="button" class="fav-btn ${saved ? "saved" : ""}" data-fav-id="${r.id}" aria-label="Save ${escapeHtml(r.title)} to favourites">
+                ${saved ? "♥ Saved" : "☆ Save"}
+              </button>
+              <span class="protein-badge">${r.protein}g Protein</span>
+            </div>
           </div>
           <p class="muted-text small">${r.prepMin} min · Strictly no chicken, no mushrooms</p>
+          ${matchHtml}
 
           <div class="macro-strip">
             <div><span class="macro-val">${r.protein}g</span><span class="macro-lbl">Protein</span></div>
@@ -954,10 +1061,13 @@
           <button type="button" class="btn btn-secondary btn-sm view-recipe-btn" data-id="${r.id}">View Recipe</button>
           <button type="button" class="btn btn-primary btn-sm add-recipe-shop-btn" data-id="${r.id}">+ Shopping List</button>
         </div>
-      </article>`
-      )
+      </article>`;
+      })
       .join("");
 
+    grid.querySelectorAll(".fav-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => toggleFavoriteRecipe(e.currentTarget.dataset.favId));
+    });
     grid.querySelectorAll(".view-recipe-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => openRecipeModal(e.currentTarget.dataset.id));
     });
@@ -971,9 +1081,13 @@
     if (!r) return;
     const modal = document.getElementById("recipe-modal");
     const content = document.getElementById("modal-recipe-content");
+    const saved = isFavoriteRecipe(r.id);
 
     content.innerHTML = `
-      <span class="pill pill-soft-emerald">Low-FODMAP · No Chicken · No Mushrooms</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-right:34px;">
+        <span class="pill pill-soft-emerald">Low-FODMAP · No Chicken · No Mushrooms</span>
+        <button type="button" class="fav-btn ${saved ? "saved" : ""}" id="modal-fav-btn">${saved ? "♥ Saved to Favourites" : "☆ Save Favourite"}</button>
+      </div>
       <h2 id="modal-recipe-title" style="margin-top:8px;">${escapeHtml(r.title)}</h2>
       <p class="muted-text small" style="margin-top:4px;">${r.prepMin} min · ${r.protein}g Protein · ${r.carbs}g Carbs · ${r.fat}g Fat · ${r.calories} kcal</p>
 
@@ -1005,6 +1119,10 @@
       </div>
     `;
 
+    document.getElementById("modal-fav-btn").addEventListener("click", () => {
+      toggleFavoriteRecipe(r.id);
+      openRecipeModal(r.id);
+    });
     document.getElementById("modal-add-all-btn").addEventListener("click", () => addRecipeToShoppingList(r.id));
     content.querySelectorAll(".modal-add-one-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
@@ -1496,11 +1614,20 @@
       walksByDay[k].push(w);
     });
 
+    const reformerByDay = {};
+    state.reformerSessions.forEach((r) => {
+      const k = toDateKey(new Date(r.date));
+      if (!reformerByDay[k]) reformerByDay[k] = [];
+      reformerByDay[k].push(r);
+    });
+
     let monthWorkoutCount = 0;
+    let monthReformerCount = 0;
     let monthWalkCount = 0;
     let monthActiveDays = 0;
 
     const showWorkouts = filter === "all" || filter === "workouts";
+    const showReformer = filter === "all" || filter === "reformer";
     const showWalks = filter === "all" || filter === "walks";
 
     const cells = [];
@@ -1510,12 +1637,14 @@
       const isOutside = cellDate.getMonth() !== month;
       const key = toDateKey(cellDate);
       const dayWorkouts = workoutsByDay[key] || [];
+      const dayReformer = reformerByDay[key] || [];
       const dayWalks = walksByDay[key] || [];
 
       if (!isOutside) {
         monthWorkoutCount += dayWorkouts.length;
+        monthReformerCount += dayReformer.length;
         monthWalkCount += dayWalks.length;
-        if (dayWorkouts.length > 0 || dayWalks.length > 0) {
+        if (dayWorkouts.length > 0 || dayReformer.length > 0 || dayWalks.length > 0) {
           monthActiveDays += 1;
         }
       }
@@ -1525,6 +1654,13 @@
         dayWorkouts.forEach((w) => {
           const lbl = w.day === "B" ? "Session 2 · Deadlift" : "Session 1 · Squat";
           eventBars.push(`<span class="cal-event-bar cal-event-workout" title="${escapeHtml(w.title)}">${lbl}</span>`);
+        });
+      }
+      if (showReformer) {
+        dayReformer.forEach((r) => {
+          eventBars.push(
+            `<span class="cal-event-bar cal-event-reformer" title="Reformer Pilates: ${escapeHtml(r.focus)}">Reformer · ${r.duration}m</span>`
+          );
         });
       }
       if (showWalks) {
@@ -1556,6 +1692,8 @@
     }
 
     document.getElementById("cal-month-workouts").textContent = monthWorkoutCount;
+    const refCountEl = document.getElementById("cal-month-reformer");
+    if (refCountEl) refCountEl.textContent = monthReformerCount;
     document.getElementById("cal-month-walks").textContent = monthWalkCount;
     document.getElementById("cal-month-active-days").textContent = monthActiveDays;
 
@@ -1572,7 +1710,27 @@
       });
     });
 
-    renderCalendarDayDetail(selectedKey, workoutsByDay[selectedKey] || [], walksByDay[selectedKey] || []);
+    renderCalendarDayDetail(
+      selectedKey,
+      workoutsByDay[selectedKey] || [],
+      reformerByDay[selectedKey] || [],
+      walksByDay[selectedKey] || []
+    );
+  }
+
+  function logReformerOnDate(dateKey, focus = "Full Body Reformer", duration = 50) {
+    const [y, m, d] = dateKey.split("-").map(Number);
+    const entryDate = new Date(y, m - 1, d, 10, 0, 0);
+    state.reformerSessions.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      date: entryDate.toISOString(),
+      focus,
+      duration: Number(duration) || 50
+    });
+    state.reformerSessions.sort((a, b) => new Date(b.date) - new Date(a.date));
+    saveState();
+    renderCalendarTab();
+    showToast(`Logged Reformer session (${focus}) on ${dateKey}`);
   }
 
   function quickLogWorkoutOnDate(dayKey, dateKey) {
@@ -1612,7 +1770,7 @@
     showToast(`Logged ${day.code} on ${dateKey}`);
   }
 
-  function renderCalendarDayDetail(dateKey, dayWorkouts, dayWalks) {
+  function renderCalendarDayDetail(dateKey, dayWorkouts, dayReformer, dayWalks) {
     const [y, m, d] = dateKey.split("-").map(Number);
     const dateObj = new Date(y, m - 1, d);
     const prettyDate = dateObj.toLocaleDateString(undefined, {
@@ -1640,6 +1798,22 @@
                 <button type="button" class="shop-del-btn cal-del-workout" data-id="${h.id}" title="Remove workout">&times;</button>
               </div>`;
             })
+            .join("");
+
+    const reformerHtml =
+      dayReformer.length === 0
+        ? `<p class="muted-text small">No Reformer session logged on this day.</p>`
+        : dayReformer
+            .map(
+              (r) => `
+              <div class="cal-entry-row">
+                <div>
+                  <strong>Reformer Pilates · ${escapeHtml(r.focus)}</strong>
+                  <p class="muted-text small">${r.duration} min</p>
+                </div>
+                <button type="button" class="shop-del-btn cal-del-reformer" data-id="${r.id}" title="Remove Reformer session">&times;</button>
+              </div>`
+            )
             .join("");
 
     const walksHtml =
@@ -1675,6 +1849,15 @@
       </div>
 
       <div class="cal-inspector-section">
+        <h3>Reformer Pilates (${dayReformer.length})</h3>
+        ${reformerHtml}
+        <div class="cal-quick-actions">
+          <button type="button" class="btn btn-sm btn-secondary cal-quick-reformer-btn" data-focus="Full Body Reformer" data-dur="50">+ Log Reformer Session (50m Full Body)</button>
+          <button type="button" class="btn btn-sm btn-secondary cal-quick-reformer-btn" data-focus="Core &amp; Mobility Reformer" data-dur="45">+ Log Reformer Session (45m Core &amp; Mobility)</button>
+        </div>
+      </div>
+
+      <div class="cal-inspector-section">
         <h3>Dusty's Walks (${dayWalks.length})</h3>
         ${walksHtml}
         <div class="cal-quick-actions">
@@ -1688,6 +1871,12 @@
 
     detailEl.querySelectorAll(".cal-quick-workout-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => quickLogWorkoutOnDate(e.currentTarget.dataset.day, dateKey));
+    });
+
+    detailEl.querySelectorAll(".cal-quick-reformer-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        logReformerOnDate(dateKey, e.currentTarget.dataset.focus, e.currentTarget.dataset.dur);
+      });
     });
 
     detailEl.querySelectorAll(".cal-quick-walk-btn").forEach((btn) => {
@@ -1710,6 +1899,15 @@
       btn.addEventListener("click", (e) => {
         const id = e.currentTarget.dataset.id;
         state.history = state.history.filter((x) => x.id !== id);
+        saveState();
+        renderCalendarTab();
+      });
+    });
+
+    detailEl.querySelectorAll(".cal-del-reformer").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const id = e.currentTarget.dataset.id;
+        state.reformerSessions = state.reformerSessions.filter((r) => r.id !== id);
         saveState();
         renderCalendarTab();
       });
@@ -1845,6 +2043,25 @@
     });
     document.getElementById("recipe-search").addEventListener("input", (e) => {
       state.recipeSearch = e.target.value;
+      renderRecipesTab();
+    });
+
+    document.querySelectorAll("#ingredient-quick-chips .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const ing = e.currentTarget.dataset.ing.toLowerCase();
+        const searchEl = document.getElementById("recipe-search");
+        const tokens = parseSearchTokens(searchEl.value);
+        const nextTokens = tokens.includes(ing) ? tokens.filter((t) => t !== ing) : [...tokens, ing];
+        searchEl.value = nextTokens.join(", ");
+        state.recipeSearch = searchEl.value;
+        renderRecipesTab();
+      });
+    });
+
+    document.getElementById("clear-ing-search-btn").addEventListener("click", () => {
+      const searchEl = document.getElementById("recipe-search");
+      searchEl.value = "";
+      state.recipeSearch = "";
       renderRecipesTab();
     });
 
