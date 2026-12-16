@@ -10,10 +10,10 @@ window.APP_DATA = {
   PROGRAM_DAYS: {
     A: {
       code: "SESSION 1",
-      title: "Squat, Clean & Press + EMOM Engine",
-      focus: "Session 1 of 2 weekly workouts — re-grooving squat depth, crisp bar path on the clean & strict overhead lockout.",
+      title: "Squat, Clean & Press + Dumbbell & Machine Mix (~45 min)",
+      focus: "Session 1 of 2 (~45 min total) — barbell strength first, followed by cable/machine back work, dumbbell pressing, and cardio machine intervals.",
       warmup: [
-        "3 min brisk row, bike, or skipping to raise core temp",
+        "3 min brisk row, bike, or treadmill walk to raise core temp",
         "90/90 Hip Switches × 6/side + World's Greatest Stretch × 4/side",
         "Empty-bar Good Mornings × 8, Front-Rack Elbows-Up Stretch × 20s, Goblet Squat Pry × 5"
       ],
@@ -21,6 +21,7 @@ window.APP_DATA = {
         {
           id: "squat_a",
           liftKey: "squat",
+          isBarbell: true,
           animKey: "back_squat",
           name: "Back Squat",
           sets: 3,
@@ -32,6 +33,7 @@ window.APP_DATA = {
         {
           id: "cleanpress_a",
           liftKey: "cleanpress",
+          isBarbell: true,
           animKey: "clean_and_press",
           name: "Barbell Clean & Press",
           sets: 4,
@@ -43,29 +45,44 @@ window.APP_DATA = {
         {
           id: "row_a",
           liftKey: null,
-          fixedKg: 24,
-          animKey: "pendlay_row",
-          name: "Pendlay or Dumbbell Row (Postural Balance)",
+          isBarbell: false,
+          fixedKg: 35,
+          animKey: "cable_row",
+          name: "Seated Cable or Chest-Supported Machine Row",
           sets: 3,
-          reps: 8,
+          reps: 10,
           multiplier: 1.0,
-          cue: "Keep torso quiet and pull elbows back to lock shoulders down for healthier presses.",
-          restSec: 90
+          cue: "Keep chest tall, pull handles to lower ribs, and squeeze shoulder blades for 1 second.",
+          restSec: 75
+        },
+        {
+          id: "db_incline_a",
+          liftKey: null,
+          isBarbell: false,
+          fixedKg: 16,
+          animKey: "db_incline_press",
+          name: "Incline Dumbbell Press (per dumbbell)",
+          sets: 3,
+          reps: 10,
+          multiplier: 1.0,
+          cue: "Set bench ~30°, tuck elbows slightly at 45°, lower to chest level and press smoothly.",
+          restSec: 75
         }
       ],
       conditioning: {
-        title: "10-Minute EMOM Conditioning",
-        preset: "emom:10",
-        animKey: "kettlebell_swing",
-        prescription: "Odd minutes: 10 Kettlebell Swings (crisp hip snap) · Even minutes: 6–8 Burpees or 35s Assault Bike / Row sprint.",
-        target: "Move smoothly at ~75–80% effort; you should finish each minute with 20+ seconds to recover."
+        title: "Cardio Machine Intervals (Rower, Bike or SkiErg)",
+        preset: "interval:60:30:5",
+        summaryMeta: "~8 min · Rower / Bike / SkiErg",
+        animKey: "machine_cardio",
+        prescription: "Pick Rower, Assault/Stationary Bike, or SkiErg: 5 rounds of 60s brisk effort / 30s easy recovery spin.",
+        target: "Smooth, repeatable pace (~8 min) so the full session wraps right around 45 minutes."
       }
     },
 
     B: {
       code: "SESSION 2",
-      title: "Deadlift, Squat & Press Power + AMRAP",
-      focus: "Session 2 of 2 weekly workouts — rebuilding posterior chain tension, 2nd weekly squat/press touch & aerobic-power engine.",
+      title: "Deadlift, Squat, Press + Machine & Dumbbell Mix (~45 min)",
+      focus: "Session 2 of 2 (~45 min total) — deadlift hinge strength, lighter squat/press power, lat pulldown machine, dumbbell lunges, and incline climb.",
       warmup: [
         "3 min easy bike/erg or brisk incline walk",
         "Cat-Cow × 8 + Band Pull-Aparts × 15 + Glute Bridges × 10",
@@ -75,21 +92,23 @@ window.APP_DATA = {
         {
           id: "deadlift_b",
           liftKey: "deadlift",
+          isBarbell: true,
           animKey: "deadlift",
           name: "Conventional Deadlift",
           sets: 3,
           reps: 5,
           multiplier: 1.0,
           cue: "Pull slack out of the bar until plates click, lats in back pockets, push the floor away.",
-          restSec: 180
+          restSec: 150
         },
         {
           id: "tempo_squat_b",
           liftKey: "squat",
+          isBarbell: true,
           animKey: "paused_squat",
           name: "Paused Back Squat (Technique Builder)",
           sets: 3,
-          reps: 5,
+          reps: 4,
           multiplier: 0.8,
           cue: "80% of working squat. 2-second pause in the hole without losing tightness — reinforces Session 1 squat.",
           restSec: 120
@@ -97,6 +116,7 @@ window.APP_DATA = {
         {
           id: "pushpress_b",
           liftKey: "cleanpress",
+          isBarbell: true,
           animKey: "hang_clean_push_press",
           name: "Hang Clean + Push Press Complex",
           sets: 3,
@@ -106,23 +126,39 @@ window.APP_DATA = {
           restSec: 120
         },
         {
-          id: "rdl_b",
-          liftKey: "deadlift",
-          animKey: "rdl",
-          name: "Romanian Deadlift (RDL)",
+          id: "lat_pulldown_b",
+          liftKey: null,
+          isBarbell: false,
+          fixedKg: 40,
+          animKey: "lat_pulldown",
+          name: "Lat Pulldown Machine",
+          sets: 3,
+          reps: 10,
+          multiplier: 1.0,
+          cue: "Slightly wider than shoulder grip, drive elbows down to upper chest without swinging torso.",
+          restSec: 75
+        },
+        {
+          id: "db_lunge_b",
+          liftKey: null,
+          isBarbell: false,
+          fixedKg: 12,
+          animKey: "db_lunge",
+          name: "Dumbbell Reverse Lunges (per dumbbell, 10/leg)",
           sets: 2,
-          reps: 8,
-          multiplier: 0.7,
-          cue: "70% of Deadlift. Soft knee bend, push hips straight back until hamstring stretch, snap tall.",
-          restSec: 90
+          reps: 10,
+          multiplier: 1.0,
+          cue: "Hold dumbbells at sides, step back softly, keep front shin upright, drive through front heel.",
+          restSec: 60
         }
       ],
       conditioning: {
-        title: "12-Minute Aerobic-Power AMRAP",
-        preset: "rest:120",
-        animKey: "air_squat_pushup",
-        prescription: "As many steady rounds as possible in 12 min: 200m Run/Row (or 40s High-Knees) · 10 Push-Ups · 12 Air Squats · 20m Heavy Farmer's Carry.",
-        target: "Nasal-to-controlled breathing pace. Builds work capacity without trashing recovery before next week."
+        title: "Dumbbell Farmer's Carry + Machine Climb",
+        preset: "rest:360",
+        summaryMeta: "~7 min · StairMaster / Incline + Carry",
+        animKey: "db_carry_machine",
+        prescription: "2 × 25m Heavy Dumbbell Farmer's Carry (tall posture), then 6 min steady Incline Treadmill Walk (6–10%) or StairMaster climb.",
+        target: "Steady controlled breathing (~7 min) to build aerobic fitness & grip without exceeding ~45 min total."
       }
     }
   },
@@ -295,7 +331,7 @@ window.APP_DATA = {
     },
 
     air_squat_pushup: {
-      title: "AMRAP Conditioning Cycle (Air Squat & Push-Up)",
+      title: "Conditioning Cycle (Air Squat & Push-Up)",
       badge: "Conditioning Demo",
       equipment: "Bodyweight + Row/Run + Farmer's Carry",
       cycleMs: 3600,
@@ -311,6 +347,118 @@ window.APP_DATA = {
         { t: 0.52, label: "3. Plank Top (Push-Up)", ankle: [110, 194], knee: [148, 174], hip: [184, 154], shoulder: [224, 134], head: [244, 124], elbow: [224, 166], hand: [224, 198], bar: [224, 198] },
         { t: 0.76, label: "4. Chest-to-Floor Push-Up", ankle: [110, 194], knee: [148, 184], hip: [184, 174], shoulder: [224, 166], head: [244, 158], elbow: [204, 178], hand: [224, 198], bar: [224, 198] },
         { t: 1.0, label: "1. Next Movement", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [175, 38], elbow: [192, 66], hand: [212, 66], bar: [212, 66] }
+      ]
+    },
+
+    cable_row: {
+      title: "Seated Cable or Machine Row",
+      badge: "Machine Upper-Back",
+      equipment: "Cable Row or Chest-Supported Machine",
+      cycleMs: 2800,
+      propType: "kettlebell",
+      cues: [
+        "Sit upright with tall chest and slight knee bend against footplate.",
+        "Pull elbows straight back along your sides toward lower ribs without leaning far back.",
+        "Pause 1 second squeezing shoulder blades together, then reach forward under control."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Full Reach Setup", ankle: [222, 192], knee: [184, 166], hip: [134, 168], shoulder: [148, 114], head: [152, 92], elbow: [182, 120], hand: [214, 124], bar: [218, 124] },
+        { t: 0.45, label: "2. Pull Elbows to Ribs", ankle: [222, 192], knee: [184, 166], hip: [134, 168], shoulder: [134, 112], head: [138, 90], elbow: [114, 134], hand: [152, 136], bar: [156, 136] },
+        { t: 0.62, label: "3. Squeeze Back (1s)", ankle: [222, 192], knee: [184, 166], hip: [134, 168], shoulder: [134, 112], head: [138, 90], elbow: [114, 134], hand: [152, 136], bar: [156, 136] },
+        { t: 1.0, label: "4. Controlled Return", ankle: [222, 192], knee: [184, 166], hip: [134, 168], shoulder: [148, 114], head: [152, 92], elbow: [182, 120], hand: [214, 124], bar: [218, 124] }
+      ]
+    },
+
+    db_incline_press: {
+      title: "Incline Dumbbell Press",
+      badge: "Dumbbell Accessory",
+      equipment: "Pair of Dumbbells + 30° Incline Bench",
+      cycleMs: 3000,
+      propType: "barbell",
+      cues: [
+        "Plant feet firmly, squeeze shoulder blades onto the bench pad.",
+        "Lower dumbbells smoothly with elbows angled ~45° from ribs until near outer chest.",
+        "Press dumbbells up and slightly inward over upper chest without locking shoulders forward."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Top Start Position", ankle: [216, 198], knee: [204, 162], hip: [164, 164], shoulder: [130, 126], head: [118, 108], elbow: [142, 92], hand: [148, 60], bar: [148, 58] },
+        { t: 0.45, label: "2. Controlled Lower", ankle: [216, 198], knee: [204, 162], hip: [164, 164], shoulder: [130, 126], head: [118, 108], elbow: [122, 140], hand: [138, 114], bar: [138, 112] },
+        { t: 0.88, label: "3. Smooth Drive Up", ankle: [216, 198], knee: [204, 162], hip: [164, 164], shoulder: [130, 126], head: [118, 108], elbow: [142, 92], hand: [148, 60], bar: [148, 58] },
+        { t: 1.0, label: "1. Reset", ankle: [216, 198], knee: [204, 162], hip: [164, 164], shoulder: [130, 126], head: [118, 108], elbow: [142, 92], hand: [148, 60], bar: [148, 58] }
+      ]
+    },
+
+    lat_pulldown: {
+      title: "Lat Pulldown Machine",
+      badge: "Machine Upper-Back",
+      equipment: "Lat Pulldown Cable Machine",
+      cycleMs: 2900,
+      propType: "barbell",
+      cues: [
+        "Lock thighs snugly under knee pad and sit tall with slight chest lift.",
+        "Initiate by pulling shoulders down away from ears, then drive elbows toward hips.",
+        "Bring bar to upper chest/collarbone and let arms extend smoothly overhead."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Overhead Reach", ankle: [176, 198], knee: [192, 158], hip: [152, 158], shoulder: [152, 104], head: [154, 82], elbow: [156, 62], hand: [160, 26], bar: [160, 24] },
+        { t: 0.48, label: "2. Drive Elbows Down", ankle: [176, 198], knee: [192, 158], hip: [152, 158], shoulder: [148, 106], head: [152, 84], elbow: [146, 124], hand: [162, 94], bar: [162, 92] },
+        { t: 0.65, label: "3. Chest Squeeze", ankle: [176, 198], knee: [192, 158], hip: [152, 158], shoulder: [148, 106], head: [152, 84], elbow: [146, 124], hand: [162, 94], bar: [162, 92] },
+        { t: 1.0, label: "4. Controlled Extension", ankle: [176, 198], knee: [192, 158], hip: [152, 158], shoulder: [152, 104], head: [154, 82], elbow: [156, 62], hand: [160, 26], bar: [160, 24] }
+      ]
+    },
+
+    db_lunge: {
+      title: "Dumbbell Reverse Lunges",
+      badge: "Dumbbell Single-Leg",
+      equipment: "Pair of Dumbbells held at sides",
+      cycleMs: 3200,
+      propType: "kettlebell",
+      cues: [
+        "Stand tall holding dumbbells at your sides with braced core.",
+        "Step one foot back softly, lowering back knee toward the floor (90°/90° knee angles).",
+        "Drive through your front heel to stand tall and alternate legs."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Tall Start", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [175, 38], elbow: [172, 86], hand: [172, 114], bar: [172, 118] },
+        { t: 0.45, label: "2. 90/90 Lunge Bottom", ankle: [188, 198], knee: [194, 156], hip: [152, 150], shoulder: [158, 102], head: [164, 82], elbow: [158, 130], hand: [158, 158], bar: [158, 162] },
+        { t: 0.88, label: "3. Drive Through Front Heel", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [175, 38], elbow: [172, 86], hand: [172, 114], bar: [172, 118] },
+        { t: 1.0, label: "1. Switch Legs", ankle: [170, 198], knee: [173, 152], hip: [168, 108], shoulder: [171, 58], head: [175, 38], elbow: [172, 86], hand: [172, 114], bar: [172, 118] }
+      ]
+    },
+
+    machine_cardio: {
+      title: "Cardio Machine Intervals (Rower / Bike / SkiErg)",
+      badge: "Machine Conditioning",
+      equipment: "Rower, Assault Bike, Stationary Bike, or SkiErg",
+      cycleMs: 2200,
+      propType: "kettlebell",
+      cues: [
+        "Rower: Push hard with legs first, lean back slightly, then pull handle to lower ribs.",
+        "Bike / SkiErg: Maintain smooth rhythmic breathing during 60s work efforts.",
+        "Use the 30s recovery spin/rest to bring heart rate down before the next round."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Catch / Drive Setup", ankle: [216, 192], knee: [204, 154], hip: [158, 166], shoulder: [182, 116], head: [192, 96], elbow: [196, 128], hand: [216, 132], bar: [220, 132] },
+        { t: 0.48, label: "2. Full Leg Drive & Pull", ankle: [216, 192], knee: [178, 174], hip: [122, 168], shoulder: [104, 118], head: [102, 96], elbow: [92, 136], hand: [124, 138], bar: [128, 138] },
+        { t: 0.92, label: "3. Smooth Recovery", ankle: [216, 192], knee: [204, 154], hip: [158, 166], shoulder: [182, 116], head: [192, 96], elbow: [196, 128], hand: [216, 132], bar: [220, 132] },
+        { t: 1.0, label: "1. Next Stroke", ankle: [216, 192], knee: [204, 154], hip: [158, 166], shoulder: [182, 116], head: [192, 96], elbow: [196, 128], hand: [216, 132], bar: [220, 132] }
+      ]
+    },
+
+    db_carry_machine: {
+      title: "Heavy Dumbbell Carry + Incline Climb",
+      badge: "Carry & Machine",
+      equipment: "Heavy Dumbbells + Treadmill Incline / StairMaster",
+      cycleMs: 2800,
+      propType: "kettlebell",
+      cues: [
+        "Farmer's Carry: Pack shoulders down, brace core, walk briskly without side-to-side sway.",
+        "Machine Climb: Keep upright posture on Treadmill (6–10% incline) or StairMaster without slouching onto rails."
+      ],
+      frames: [
+        { t: 0.0, label: "1. Tall Carry Posture", ankle: [164, 198], knee: [170, 152], hip: [168, 108], shoulder: [170, 58], head: [174, 38], elbow: [170, 88], hand: [170, 118], bar: [170, 124] },
+        { t: 0.50, label: "2. Brisk March Step", ankle: [184, 194], knee: [186, 150], hip: [170, 108], shoulder: [172, 58], head: [176, 38], elbow: [172, 88], hand: [172, 118], bar: [172, 124] },
+        { t: 1.0, label: "1. Steady Stride", ankle: [164, 198], knee: [170, 152], hip: [168, 108], shoulder: [170, 58], head: [174, 38], elbow: [170, 88], hand: [170, 118], bar: [170, 124] }
       ]
     }
   },

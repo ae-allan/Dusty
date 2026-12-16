@@ -363,12 +363,18 @@
               <span class="exercise-target">${ex.sets} × ${ex.reps} @ ${targetDisplay} ${state.unit}</span>
             </div>
           </div>
-          <div class="ramp-note">
-            <span>Warm-up ramp: Bar (${barW} ${state.unit}) × 5 → ${warmup50} ${state.unit} × 5 → ${warmup75} ${state.unit} × 3</span>
-            <button type="button" class="btn btn-sm btn-secondary load-plate-btn" data-weight="${targetDisplay}">
-              Load Plates (${targetDisplay})
-            </button>
-          </div>
+          ${
+            ex.isBarbell !== false && ex.liftKey !== null
+              ? `<div class="ramp-note">
+                   <span>Warm-up ramp: Bar (${barW} ${state.unit}) × 5 → ${warmup50} ${state.unit} × 5 → ${warmup75} ${state.unit} × 3</span>
+                   <button type="button" class="btn btn-sm btn-secondary load-plate-btn" data-weight="${targetDisplay}">
+                     Load Plates (${targetDisplay})
+                   </button>
+                 </div>`
+              : `<div class="ramp-note">
+                   <span>Dumbbell / Machine accessory · ${ex.restSec || 75}s rest between sets</span>
+                 </div>`
+          }
           <div class="sets-table">
             ${rowsHtml}
           </div>
@@ -398,7 +404,7 @@
           ${overviewItemsHtml}
           <div class="overview-item">
             <span class="overview-item-title">${escapeHtml(day.conditioning.title)}</span>
-            <span class="overview-item-meta">Finisher · ${day.conditioning.preset.startsWith("emom") ? "10 min EMOM" : "12 min AMRAP"}</span>
+            <span class="overview-item-meta">${escapeHtml(day.conditioning.summaryMeta || "Finisher · ~7–8 min")}</span>
           </div>
         </div>
       </div>
@@ -798,8 +804,8 @@
   function renderLiftsTab() {
     const grid = document.getElementById("lift-summary-grid");
     const cards = [
-      { key: "squat", name: "Back Squat", note: "Session 1 (3×5) & Session 2 Pause (3×5)" },
-      { key: "deadlift", name: "Deadlift", note: "Session 2 (3×5) & RDL (2×8)" },
+      { key: "squat", name: "Back Squat", note: "Session 1 (3×5) & Session 2 Pause (3×4)" },
+      { key: "deadlift", name: "Deadlift", note: "Session 2 (3×5) & Hinge Progression" },
       { key: "cleanpress", name: "Clean & Press", note: "Session 1 (4×3) & Session 2 Complex (3×4)" }
     ];
 
