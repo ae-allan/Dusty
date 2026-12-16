@@ -2481,6 +2481,7 @@
           <circle cx="164" cy="74" r="17" fill="#6d3e23"/>
           <rect x="171" y="70" width="24" height="13" rx="6.5" fill="#d98a42"/>
           <circle cx="195" cy="74" r="3.8" fill="#1e1815"/>
+          <circle cx="172" cy="69" r="2.4" fill="#1e1815"/>
           <ellipse cx="155" cy="78" rx="6" ry="12" transform="rotate(14 155 78)" fill="#4a2815" class="dog-ear-bob"/>
           <path d="M150 82 L172 82 L161 98 Z" fill="#d9532f"/>
         </svg>`;
@@ -2540,6 +2541,7 @@
           <circle cx="166" cy="74" r="17" fill="#6d3e23"/>
           <rect x="173" y="70" width="24" height="13" rx="6.5" fill="#d98a42"/>
           <circle cx="197" cy="74" r="3.8" fill="#1e1815"/>
+          <circle cx="174" cy="69" r="2.4" fill="#1e1815"/>
           <ellipse cx="157" cy="78" rx="6" ry="12" transform="rotate(14 157 78)" fill="#4a2815" class="dog-ear-bob"/>
           <rect x="150" y="58" width="32" height="6.5" rx="3.2" fill="#d9532f"/>
           <circle cx="174" cy="94" r="5" fill="#d99a1c"/>
@@ -3114,7 +3116,7 @@
       if (showReformer) {
         dayReformer.forEach(() => {
           eventBars.push(
-            `<span class="cal-event-bar cal-event-reformer" title="reformer">reformer</span>`
+            `<span class="cal-event-bar cal-event-reformer" title="Reformer">Reformer</span>`
           );
         });
       }
@@ -3216,9 +3218,9 @@
     renderCalendarTab();
     showDustyCelebration({
       scene: "reformer",
-      badge: "reformer logged!",
+      badge: "Reformer Logged!",
       title: "Long & Strong Sausage Stretch!",
-      subtitle: `reformer saved for ${dateKey}. Dusty's core is cheering you on!`
+      subtitle: `Reformer saved for ${dateKey}. Dusty's core is cheering you on!`
     });
   }
 
@@ -3315,10 +3317,10 @@
               (r) => `
               <div class="cal-entry-row">
                 <div>
-                  <strong>reformer</strong>
+                  <strong>Reformer</strong>
                   <p class="muted-text small">Completed</p>
                 </div>
-                <button type="button" class="shop-del-btn cal-del-reformer" data-id="${r.id}" title="Remove reformer">&times;</button>
+                <button type="button" class="shop-del-btn cal-del-reformer" data-id="${r.id}" title="Remove Reformer">&times;</button>
               </div>`
             )
             .join("");
@@ -3388,10 +3390,10 @@
       </div>
 
       <div class="cal-inspector-section">
-        <h3>reformer (${dayReformer.length})</h3>
+        <h3>Reformer (${dayReformer.length})</h3>
         ${reformerHtml}
         <div class="cal-quick-actions">
-          <button type="button" class="btn btn-sm btn-secondary cal-quick-reformer-btn">+ Log reformer</button>
+          <button type="button" class="btn btn-sm btn-secondary cal-quick-reformer-btn">+ Log Reformer</button>
         </div>
       </div>
 
