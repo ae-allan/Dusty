@@ -5,8 +5,8 @@
   const LEGACY_STORAGE_KEY = "iron_and_fuel_state_v1";
   const SYNC_STORAGE_KEY = "coachdusty_sync_v1";
   const LEGACY_SYNC_STORAGE_KEY = "iron_and_fuel_sync_v1";
-  const SYNC_GIST_FILENAME = "coachdusty-sync.json";
-  const LEGACY_SYNC_GIST_FILENAME = "iron-and-fuel-sync.json";
+  const SYNC_GIST_FILENAME = "dusty-sync.json";
+  const LEGACY_SYNC_FILENAMES = ["coachdusty-sync.json", "iron-and-fuel-sync.json"];
   const {
     STARTER_WEIGHTS_KG,
     GOAL_WEIGHTS_KG,
@@ -2937,10 +2937,18 @@
   }
 
   async function findOrCreateSyncGist() {
+    const hasKnownSyncFile = (g) =>
+      Boolean(
+        g &&
+          g.files &&
+          (Object.prototype.hasOwnProperty.call(g.files, SYNC_GIST_FILENAME) ||
+            LEGACY_SYNC_FILENAMES.some((f) => Object.prototype.hasOwnProperty.call(g.files, f)))
+      );
+
     if (syncConfig.gistId) {
       try {
         const existing = await githubGistFetch(`https://api.github.com/gists/${encodeURIComponent(syncConfig.gistId)}`);
-        if (existing && existing.files && (existing.files[SYNC_GIST_FILENAME] || existing.files[LEGACY_SYNC_GIST_FILENAME])) {
+        if (hasKnownSyncFile(existing)) {
           return { gist: existing, created: false };
         }
       } catch {
@@ -2949,13 +2957,7 @@
     }
 
     const list = await githubGistFetch("https://api.github.com/gists?per_page=100");
-    const matched = (Array.isArray(list) ? list : []).find(
-      (g) =>
-        g &&
-        g.files &&
-        (Object.prototype.hasOwnProperty.call(g.files, SYNC_GIST_FILENAME) ||
-          Object.prototype.hasOwnProperty.call(g.files, LEGACY_SYNC_GIST_FILENAME))
-    );
+    const matched = (Array.isArray(list) ? list : []).find(hasKnownSyncFile);
     if (matched) {
       syncConfig.gistId = matched.id;
       saveSyncConfig();
@@ -2967,7 +2969,7 @@
     const created = await githubGistFetch("https://api.github.com/gists", {
       method: "POST",
       body: JSON.stringify({
-        description: "CoachDusty Cross-Device Sync State (Private)",
+        description: "Dusty Cross-Device Sync State (Private)",
         public: false,
         files: {
           [SYNC_GIST_FILENAME]: {
@@ -2983,7 +2985,9 @@
   }
 
   function parseGistState(gist) {
-    const fileObj = gist?.files?.[SYNC_GIST_FILENAME] || gist?.files?.[LEGACY_SYNC_GIST_FILENAME];
+    const fileObj =
+      gist?.files?.[SYNC_GIST_FILENAME] ||
+      LEGACY_SYNC_FILENAMES.map((f) => gist?.files?.[f]).find(Boolean);
     if (!fileObj || !fileObj.content) return null;
     try {
       return JSON.parse(fileObj.content);
