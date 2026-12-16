@@ -2073,3 +2073,71 @@ button, input, select {
   color: var(--danger);
   background: rgba(184, 51, 42, 0.08);
 }
+
+
+/* Breakfast / Lunch / Dinner Meal Tabs */
+.meal-type-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.meal-pill-tab {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.meal-pill-tab:hover {
+  border-color: var(--accent);
+}
+
+.meal-pill-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffdf8;
+}
+
+.meal-type-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.meal-breakfast {
+  background: var(--mustard-soft);
+  color: #9e6b09;
+}
+
+[data-theme="dark"] .meal-breakfast {
+  color: var(--mustard);
+}
+
+.meal-lunch {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+
+.meal-dinner {
+  background: rgba(29, 99, 101, 0.14);
+  color: var(--teal);
+}
+
+@media (max-width: 640px) {
+  .meal-type-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

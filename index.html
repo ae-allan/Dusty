@@ -302,10 +302,18 @@
           </div>
         </div>
 
+        <!-- Meal Time Tabs (Breakfast / Lunch / Dinner) -->
+        <div class="meal-type-bar" id="meal-type-filters" role="group" aria-label="Filter by meal type">
+          <button type="button" class="meal-pill-tab active" data-meal="all">All Meals (<span id="meal-count-all">50</span>)</button>
+          <button type="button" class="meal-pill-tab" data-meal="breakfast">Breakfast (<span id="meal-count-breakfast">0</span>)</button>
+          <button type="button" class="meal-pill-tab" data-meal="lunch">Lunch (<span id="meal-count-lunch">0</span>)</button>
+          <button type="button" class="meal-pill-tab" data-meal="dinner">Dinner (<span id="meal-count-dinner">0</span>)</button>
+        </div>
+
         <!-- Filter Bar -->
         <div class="recipe-controls">
           <div class="filter-chips" id="recipe-filters" role="group" aria-label="Filter recipes">
-            <button class="chip-btn active" data-filter="all">All Meals</button>
+            <button class="chip-btn active" data-filter="all">All</button>
             <button class="chip-btn" data-filter="favorites" id="fav-filter-chip">♥ Favourites (<span id="fav-count-badge">0</span>)</button>
             <button class="chip-btn" data-filter="40plus">40g+ Protein</button>
             <button class="chip-btn" data-filter="quick">Quick (&le; 20 min)</button>

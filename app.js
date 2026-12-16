@@ -20,7 +20,9 @@
     dustyWalks: [],
     reformerSessions: [],
     favoriteRecipes: [],
+    savedFavoriteObjects: {},
     dislikedRecipes: [],
+    mealFilter: "all",
     recipeFilter: "all",
     recipeSearch: ""
   };
@@ -58,6 +60,7 @@
         dustyWalks: Array.isArray(parsed.dustyWalks) ? parsed.dustyWalks : [],
         reformerSessions: Array.isArray(parsed.reformerSessions) ? parsed.reformerSessions : [],
         favoriteRecipes: Array.isArray(parsed.favoriteRecipes) ? parsed.favoriteRecipes : [],
+        savedFavoriteObjects: parsed.savedFavoriteObjects && typeof parsed.savedFavoriteObjects === "object" ? parsed.savedFavoriteObjects : {},
         dislikedRecipes: Array.isArray(parsed.dislikedRecipes) ? parsed.dislikedRecipes : []
       };
     } catch {
@@ -918,8 +921,23 @@
   }
 
   // ---------- Recipes Tab ----------
+  function getAllKnownRecipes() {
+    const byId = new Map();
+    RECIPES.forEach((r) => byId.set(r.id, r));
+    Object.values(state.savedFavoriteObjects || {}).forEach((fav) => {
+      if (fav && fav.id && !byId.has(fav.id)) {
+        byId.set(fav.id, fav);
+      }
+    });
+    return Array.from(byId.values());
+  }
+
+  function findKnownRecipe(recipeId) {
+    return RECIPES.find((r) => r.id === recipeId) || (state.savedFavoriteObjects && state.savedFavoriteObjects[recipeId]) || null;
+  }
+
   function isFavoriteRecipe(recipeId) {
-    return state.favoriteRecipes.includes(recipeId);
+    return state.favoriteRecipes.includes(recipeId) || Boolean(state.savedFavoriteObjects && state.savedFavoriteObjects[recipeId]);
   }
 
   function isDislikedRecipe(recipeId) {
@@ -929,11 +947,17 @@
   function toggleFavoriteRecipe(recipeId) {
     if (isFavoriteRecipe(recipeId)) {
       state.favoriteRecipes = state.favoriteRecipes.filter((id) => id !== recipeId);
+      if (state.savedFavoriteObjects) delete state.savedFavoriteObjects[recipeId];
       showToast("Removed from Favourites");
     } else {
+      const recipeObj = findKnownRecipe(recipeId);
       state.dislikedRecipes = state.dislikedRecipes.filter((id) => id !== recipeId);
-      state.favoriteRecipes.push(recipeId);
-      showToast("Saved to Favourites ♥");
+      if (!state.favoriteRecipes.includes(recipeId)) state.favoriteRecipes.push(recipeId);
+      if (recipeObj) {
+        if (!state.savedFavoriteObjects) state.savedFavoriteObjects = {};
+        state.savedFavoriteObjects[recipeId] = recipeObj;
+      }
+      showToast("Saved to Favourites ♥ (stays across daily updates)");
     }
     saveState();
     renderBanner();
@@ -950,6 +974,7 @@
     } else {
       state.dislikedRecipes.push(recipeId);
       state.favoriteRecipes = state.favoriteRecipes.filter((id) => id !== recipeId);
+      if (state.savedFavoriteObjects) delete state.savedFavoriteObjects[recipeId];
       showToast("Hidden — won't recommend this recipe again");
     }
     saveState();
@@ -1002,8 +1027,32 @@
       </div>`
     ).join("");
 
+    const allKnown = getAllKnownRecipes();
+    // Backfill savedFavoriteObjects for any legacy IDs still present in RECIPES
+    state.favoriteRecipes.forEach((id) => {
+      if (!state.savedFavoriteObjects[id]) {
+        const found = RECIPES.find((r) => r.id === id);
+        if (found) state.savedFavoriteObjects[id] = found;
+      }
+    });
+
+    const visiblePool = allKnown.filter((r) => !isDislikedRecipe(r.id));
+    const favCount = visiblePool.filter((r) => isFavoriteRecipe(r.id)).length;
     const favCountEl = document.getElementById("fav-count-badge");
-    if (favCountEl) favCountEl.textContent = state.favoriteRecipes.length;
+    if (favCountEl) favCountEl.textContent = favCount;
+
+    const countAllEl = document.getElementById("meal-count-all");
+    const countBEl = document.getElementById("meal-count-breakfast");
+    const countLEl = document.getElementById("meal-count-lunch");
+    const countDEl = document.getElementById("meal-count-dinner");
+    if (countAllEl) countAllEl.textContent = visiblePool.length;
+    if (countBEl) countBEl.textContent = visiblePool.filter((r) => r.mealType === "breakfast").length;
+    if (countLEl) countLEl.textContent = visiblePool.filter((r) => r.mealType === "lunch").length;
+    if (countDEl) countDEl.textContent = visiblePool.filter((r) => r.mealType === "dinner").length;
+
+    document.querySelectorAll("#meal-type-filters .meal-pill-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.meal === state.mealFilter);
+    });
 
     const dislikedChip = document.getElementById("disliked-filter-chip");
     const dislikedCountEl = document.getElementById("disliked-count-badge");
@@ -1035,10 +1084,11 @@
       restrictedNotes.push("Low-FODMAP tip: Use garlic-infused olive oil, spring onion green tops, chives, or asafoetida instead of onion/garlic bulbs.");
     }
 
-    let pool = RECIPES.filter((r) => {
+    let pool = allKnown.filter((r) => {
       const f = state.recipeFilter;
       if (f === "disliked") return isDislikedRecipe(r.id);
       if (isDislikedRecipe(r.id)) return false;
+      if (state.mealFilter !== "all" && r.mealType !== state.mealFilter) return false;
       if (f === "favorites" && !isFavoriteRecipe(r.id)) return false;
       if (f === "40plus" && r.protein < 40) return false;
       if (f === "quick" && r.prepMin > 20) return false;
@@ -1070,7 +1120,7 @@
 
     const favStrip = document.getElementById("saved-favorites-strip");
     if (favStrip) {
-      const favRecipes = RECIPES.filter((r) => isFavoriteRecipe(r.id));
+      const favRecipes = allKnown.filter((r) => isFavoriteRecipe(r.id) && !isDislikedRecipe(r.id));
       if (favRecipes.length > 0) {
         favStrip.innerHTML =
           `<strong class="small">♥ Your Favourites:</strong>` +
@@ -1107,11 +1157,16 @@
           tokens.length > 0 && matched.length > 0
             ? `<div class="match-pill">Matches ${matched.length}/${tokens.length}: ${escapeHtml(matched.join(", "))}</div>`
             : "";
+        const mealLbl = r.mealType ? r.mealType[0].toUpperCase() + r.mealType.slice(1) : "Meal";
+        const mealClass = r.mealType ? `meal-${r.mealType}` : "meal-dinner";
         return `
       <article class="recipe-card">
         <div class="recipe-card-clickable" data-open-id="${r.id}">
           <div class="recipe-card-badges">
-            <span class="protein-badge">${r.protein}g Protein</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="meal-type-badge ${mealClass}">${mealLbl}</span>
+              <span class="protein-badge">${r.protein}g Protein</span>
+            </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
               ${
                 disliked
@@ -1169,15 +1224,17 @@
   }
 
   function openRecipeModal(recipeId) {
-    const r = RECIPES.find((item) => item.id === recipeId);
+    const r = findKnownRecipe(recipeId);
     if (!r) return;
     const modal = document.getElementById("recipe-modal");
     const content = document.getElementById("modal-recipe-content");
     const saved = isFavoriteRecipe(r.id);
     const disliked = isDislikedRecipe(r.id);
+    const mealLbl = r.mealType ? r.mealType[0].toUpperCase() + r.mealType.slice(1) : "Meal";
 
     content.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-right:34px;">
+        <span class="meal-type-badge meal-${r.mealType || "dinner"}">${mealLbl}</span>
         <span class="pill pill-soft-emerald">Low-FODMAP · No Chicken · No Mushrooms</span>
         <button type="button" class="fav-btn ${saved ? "saved" : ""}" id="modal-fav-btn">${saved ? "♥ Saved to Favourites" : "☆ Save Favourite"}</button>
         <button type="button" class="dislike-btn" id="modal-dislike-btn">${disliked ? "↺ Restore Recipe" : "✕ Not for me (Hide)"}</button>
@@ -1268,7 +1325,7 @@
   }
 
   function addRecipeToShoppingList(recipeId) {
-    const r = RECIPES.find((item) => item.id === recipeId);
+    const r = findKnownRecipe(recipeId);
     if (!r) return;
     r.ingredients.forEach((ing) => {
       addItemToShoppingList({
@@ -2136,7 +2193,14 @@
       showToast("Workout history cleared");
     });
 
-    // Recipe filters & search
+    // Recipe meal-time tabs, filters & search
+    document.querySelectorAll("#meal-type-filters .meal-pill-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mealFilter = btn.dataset.meal;
+        saveState();
+        renderRecipesTab();
+      });
+    });
     document.querySelectorAll("#recipe-filters .chip-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.recipeFilter = btn.dataset.filter;
